@@ -12,23 +12,25 @@ Proyecto `calculadoras` del sitio Wolfgang Reséndiz. Entorno de Claude Code: `W
 
 | Ruta | Qué es |
 |---|---|
+| `calculadoras/index.html` | Portada del proyecto: enlaza la calculadora de caudal y HCanales. |
 | `calculadoras/caudal.html` | Calculadora de caudal en tuberías: $Q = \frac{\pi}{4} d^2 v$, con gráfica $V$ vs $Q$. |
-| `calculadoras/js/units.js` | Motor de unidades compartido por todas las calculadoras: magnitudes, conversiones a la base SI, barra de unidades y preferencias guardadas. |
+| `calculadoras/hcanales/` | Aplicación Hidráulica de canales (HCanales) en JavaScript puro (`Float64`, ES Modules), KaTeX y gráficos `<canvas>` para flujo uniforme y cauces naturales, flujo crítico, secciones óptimas, resalto hidráulico, curvas de remanso (5 métodos), estructuras hidráulicas y pérdidas. |
+| `calculadoras/js/units.js` | Motor de unidades compartido por las calculadoras clásicas: magnitudes, conversiones a la base SI, barra de unidades y preferencias guardadas. |
 | `calculadoras/js/caudal.js` | Declara entradas, magnitudes y cálculo de la calculadora de caudal. |
-| `calculadoras/herramientas/pruebas/` | Pruebas en Node del motor de unidades y del cálculo de caudal (`npm test`), con un `window` mínimo para los scripts clásicos. |
 | `calculadoras/js/grafica-caudal.js` | Gráfica SVG interactiva con los límites de velocidad de referencia (IWA, CONAGUA). |
+| `calculadoras/herramientas/pruebas/` | Pruebas en Node del motor de unidades, cálculo de caudal y motor hidráulico de HCanales (`npm test`). |
 
 ## Cómo se hace una calculadora
 
-- Cada calculadora es un HTML en `calculadoras/` que carga, con `defer` y en este orden, `js/units.js`, sus scripts propios y su script principal.
+- Cada calculadora clásica es un HTML en `calculadoras/` que carga, con `defer` y en este orden, `js/units.js`, sus scripts propios y su script principal.
 - Todo se calcula en unidades base (SI). La calculadora solo declara sus entradas (`magnitud`, `positivo`) y su función de cálculo en `crearCalculadora`; el motor arma la barra de unidades y convierte.
 - Una magnitud nueva se agrega en `MAGNITUDES` de `units.js` con su unidad base y factores.
 - Las ecuaciones se escriben en LaTeX (`data-latex`, con `data-display` en bloque) y las renderiza KaTeX (copia local en `../js/vendor/katex/`, 0.16.11; `../js/tema.js` y `units.js` las renderizan automáticamente), con texto de respaldo.
-- Los scripts son clásicos (IIFE y `window`), no módulos, para que la página funcione también abierta como archivo (`file://`).
+- Los scripts de las calculadoras simples son clásicos (IIFE y `window`), no módulos, para que funcionen también abiertos como archivo (`file://`). HCanales (`calculadoras/hcanales/`) usa módulos ES y se integra con `../../js/tema.js`, `../../js/darwin.js`, `../../js/vendor/katex/`, `../../../css/fuentes.css` y `../../../css/ajustes.css`.
 - Al terminar, abre la página en el navegador (Playwright) y comprueba un cálculo conocido, p. ej. $d = 100\ \text{mm}$, $v = 1\ \text{m/s} \Rightarrow Q \approx 7.85\ \text{L/s}$.
-- Cada página HTML sigue el encabezado de `../herramientas/plantilla/index.html`: marca «Wolfgang Reséndiz», bloque `.ajustes` (botones de acento y tema), favicon `../img/darwin-cara.svg` y enlace `← Inicio`. Las fuentes las trae `../css/styles.css` (autoalojadas; sin `preconnect`).
-- Cada página HTML carga `<script src="../js/tema.js"></script>` en el `<head>`, **sin** `defer` y antes de los demás scripts, para aplicar tema y acento antes de pintar (script de la zona general). Fuera de la gráfica, los colores salen de las variables del sitio (`--accent`, `--text`, …); la gráfica se queda en tema claro a propósito.
-- Cada página HTML incluye a Darwin, la gatita del sitio, con `<script src="../js/darwin.js" defer></script>` en el `<head>` (script de la zona general, no se edita desde aquí).
+- Cada página HTML sigue el encabezado de `../herramientas/plantilla/index.html`: marca «Wolfgang Reséndiz», bloque `.ajustes` (botones de acento y tema), favicon `../img/darwin-cara.svg` y enlace `← Inicio` o `← Calculadoras`. Las fuentes las trae `../css/styles.css` (o `../../../css/fuentes.css` desde `hcanales/`).
+- Cada página HTML carga `tema.js` en el `<head>`, **sin** `defer` y antes de los demás scripts, para aplicar tema y acento antes de pintar (script de la zona general). Fuera de la gráfica de caudal, los colores salen de las variables del sitio (`--accent`, `--text`, …); la gráfica de caudal se queda en tema claro a propósito y los `<canvas>` de HCanales siguen `data-tema` y `data-acento`.
+- Cada página HTML incluye a Darwin, la gatita del sitio, con `darwin.js` (`defer`) en el `<head>` (script de la zona general, no se edita desde aquí).
 
 ## Reglas heredadas del sitio
 

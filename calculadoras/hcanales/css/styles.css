@@ -1,5 +1,5 @@
-@import url("../../css/fuentes.css");
-@import url("../../css/ajustes.css");
+@import url("../../../css/fuentes.css");
+@import url("../../../css/ajustes.css");
 
 /* ---- Variables: tema claro (estética de paper técnico, alineada con css/base.css) ---- */
 :root {
@@ -250,13 +250,19 @@ body {
   gap: 12px;
 }
 
+.sidebar-links {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+}
+
 /* Marca del sitio con la cara de Darwin: enlace de regreso a la portada */
 .marca {
   display: inline-flex;
   align-items: center;
   min-height: 28px;
-  padding-bottom: 10px;
-  border-bottom: 1px solid var(--border);
   gap: 9px;
   font-family: var(--font-mono);
   font-size: 0.85rem;
@@ -272,7 +278,7 @@ body {
   width: 20px;
   height: 20px;
   flex: 0 0 auto;
-  background: url("../../img/darwin-cara.svg") center / contain no-repeat;
+  background: url("../../../img/darwin-cara.svg") center / contain no-repeat;
   image-rendering: pixelated;
   transition: transform 0.18s ease;
 }
@@ -283,6 +289,22 @@ body {
 
 .marca:hover::before {
   transform: rotate(-8deg) scale(1.08);
+}
+
+.volver-calculadoras {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.volver-calculadoras:hover {
+  color: var(--accent);
+  text-decoration: underline;
 }
 
 .hc-brand {
@@ -2028,6 +2050,7 @@ math msqrt {
   .ajustes,
   .sesion-panel,
   .marca,
+  .volver-calculadoras,
   .menu-toggle,
   .statusbar,
   .subtabs,
