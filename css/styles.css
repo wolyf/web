@@ -1,8 +1,9 @@
 /* ==========================================================================
    Estilos del sitio de Wolfgang Resendiz (zona general)
 
-   Inspiración gráfica: papel beige y grises cálidos, un color de acento,
-   títulos en Outfit y detalles en tipografía monoespaciada.
+   Inspiración gráfica: estética de paper técnico (estilo ar5iv), papel
+   claro frío y grises pizarra, un color de acento, títulos y texto en Inter
+   y detalles en Google Sans Code.
 
    Tema:   claro u oscuro según el sistema; js/tema.js permite fijarlo con
            <html data-tema="claro|oscuro">.

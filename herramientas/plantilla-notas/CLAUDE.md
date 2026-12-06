@@ -15,7 +15,7 @@ Español; sin guion largo (U+2014) en textos, interfaz, comentarios ni mensajes;
 
 ## Diseño
 
-Usa los estilos comunes: papel beige y grises cálidos, un color de acento, títulos en Outfit y detalles en monoespaciada.
+Usa los estilos comunes: estética de paper técnico (estilo ar5iv), papel claro frío y grises pizarra, un color de acento, títulos y texto en Inter y detalles en monoespaciada.
 
 - Variables principales: `--bg`, `--surface`, `--surface-2`, `--text`, `--text-strong`, `--muted`, `--border`, `--border-card`, `--border-strong`, `--accent`, `--accent-soft`, `--sobre-acento`, `--radius`, `--font-texto`, `--font-titulo`, `--font-mono`. Usa estas variables en el CSS propio para respetar el tema claro/oscuro y el acento que elija quien visita.
 - `<body class="ancho">` da una columna de lectura de 760 px; sin la clase, 480 px (formularios angostos).

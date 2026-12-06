@@ -14,7 +14,7 @@ h2,
 h3 {
   font-family: var(--font-titulo);
   color: var(--text-strong);
-  letter-spacing: -0.01em;
+  letter-spacing: -0.015em;
 }
 
 h1 {
@@ -70,8 +70,8 @@ nav {
   background: var(--surface);
   border: 1px solid var(--border-card);
   border-radius: var(--radius);
-  box-shadow: var(--shadow);
-  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+  box-shadow: none;
+  transition: border-color 0.18s ease;
 }
 
 .card::after {
@@ -82,9 +82,9 @@ nav {
 }
 
 .card:hover {
-  transform: translateY(-2px);
-  border-color: var(--border-strong);
-  box-shadow: var(--shadow-hover);
+  transform: none;
+  border-color: var(--accent);
+  box-shadow: none;
 }
 
 .card:hover::after {
@@ -115,16 +115,16 @@ nav {
   display: inline-flex;
   align-items: center;
   padding: 3px 9px;
-  font-family: var(--font-texto);
+  font-family: var(--font-mono);
   font-size: 0.75rem;
-  font-weight: 600;
+  font-weight: 500;
   letter-spacing: 0;
   line-height: 1.4;
-  color: var(--text-strong);
+  color: var(--muted);
   text-decoration: none;
-  background: var(--surface-2);
+  background: var(--surface);
   border: 1px solid var(--border-strong);
-  border-radius: 6px;
+  border-radius: var(--radius);
   vertical-align: middle;
 }
 
@@ -139,8 +139,9 @@ a.pastilla:hover {
   font-family: var(--font-mono);
   font-size: 0.8rem;
   color: var(--muted);
-  background: var(--surface-2);
-  border-radius: 4px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
 }
 
 /* ---- Formularios ---- */
@@ -148,10 +149,11 @@ form {
   display: grid;
   gap: 14px;
   padding: 24px;
-  background: var(--surface);
+  background: var(--bg);
   border: 1px solid var(--border-card);
+  border-top: 2px solid var(--text-strong);
   border-radius: var(--radius);
-  box-shadow: var(--shadow);
+  box-shadow: none;
 }
 
 label {
@@ -176,7 +178,7 @@ form label {
   color: var(--accent);
   background: var(--accent-soft);
   padding: 2px 8px;
-  border-radius: 6px;
+  border-radius: var(--radius);
 }
 
 .label-unidad:empty {
@@ -207,7 +209,8 @@ var {
   font-size: 1.2rem;
   color: var(--text-strong);
   background: var(--surface);
-  border: 1px solid var(--border-card);
+  border: 1px solid var(--border);
+  border-left: 2.5px solid var(--border-strong);
   border-radius: var(--radius);
 }
 
@@ -253,7 +256,7 @@ button {
   background: var(--accent);
   border: 0;
   cursor: pointer;
-  transition: filter 0.18s ease, transform 0.1s ease;
+  transition: filter 0.18s ease;
 }
 
 button:hover {
@@ -261,7 +264,7 @@ button:hover {
 }
 
 button:active {
-  transform: scale(0.99);
+  transform: none;
 }
 
 /* Espacio para el resultado */
