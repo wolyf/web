@@ -8,7 +8,7 @@
   display: inline-flex; align-items: center; gap: 0.5rem;
   font: inherit; font-family: var(--font-mono); font-size: 0.78rem;
   color: var(--muted); background: var(--surface); border: 1px solid var(--border-card);
-  border-radius: 999px; padding: 0.3rem 0.8rem; cursor: pointer;
+  border-radius: var(--radius); padding: 0.3rem 0.8rem; cursor: pointer;
 }
 .e-sync { width: auto; max-width: 100%; flex: none; }
 .e-sync:hover { border-color: var(--border-strong); color: var(--text); }
@@ -29,8 +29,8 @@
 .e-ficha[data-estado="leyendo"] strong { color: var(--accent); }
 @media (max-width: 520px) { .e-fichas { grid-template-columns: repeat(2, 1fr); } }
 
-.e-barra { height: 0.5rem; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border); overflow: hidden; margin: 0.3rem 0; }
-.e-barra__relleno { display: block; height: 100%; background: var(--accent); border-radius: 999px; transition: width 0.3s ease; }
+.e-barra { height: 0.5rem; border-radius: var(--radius); background: var(--surface-2); border: 1px solid var(--border); overflow: hidden; margin: 0.3rem 0; }
+.e-barra__relleno { display: block; height: 100%; background: var(--accent); border-radius: var(--radius); transition: width 0.3s ease; }
 @media (prefers-reduced-motion: reduce) { .e-barra__relleno { transition: none; } }
 
 .e-nota, .e-meta, .e-alcance { color: var(--muted); font-size: 0.9rem; margin: 0.2rem 0; }
@@ -46,14 +46,14 @@
 
 /* Materias */
 .e-materias { display: grid; gap: 0.8rem; }
-.e-materia { display: grid; gap: 0.3rem; background: var(--surface); border: 1px solid var(--border-card); border-radius: var(--radius); padding: 1rem 1.1rem; color: var(--text); text-decoration: none; transition: border-color 0.15s ease, transform 0.15s ease; }
-.e-materia:hover { border-color: var(--accent); transform: translateY(-1px); }
+.e-materia { display: grid; gap: 0.3rem; background: var(--surface); border: 1px solid var(--border-card); border-radius: var(--radius); padding: 1rem 1.1rem; color: var(--text); text-decoration: none; transition: border-color 0.15s ease; }
+.e-materia:hover { border-color: var(--accent); }
 .e-materia h3 { margin: 0; font-size: 1.05rem; color: var(--text-strong); }
 .e-materia p { margin: 0; color: var(--muted); font-size: 0.9rem; }
-@media (prefers-reduced-motion: reduce) { .e-materia { transition: none; } .e-materia:hover { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .e-materia { transition: none; } }
 
 /* Entradas de la ruta */
-.e-entrada { background: var(--surface); border: 1px solid var(--border-card); border-left: 4px solid var(--border-strong); border-radius: var(--radius); padding: 0.9rem 1rem; margin: 0 0 0.7rem; }
+.e-entrada { background: var(--surface); border: 1px solid var(--border-card); border-left: 3px solid var(--border-strong); border-radius: var(--radius); padding: 0.9rem 1rem; margin: 0 0 0.7rem; }
 .e-entrada[data-estado="leyendo"] { border-left-color: var(--accent); }
 .e-entrada[data-estado="leida"], .e-entrada[data-estado="apuntada"] { border-left-color: #4c9a63; }
 .e-entrada__cabeza { display: flex; align-items: baseline; gap: 0.6rem; flex-wrap: wrap; }
@@ -61,7 +61,7 @@
 .e-acciones { display: flex; align-items: center; gap: 0.7rem; flex-wrap: wrap; margin-top: 0.6rem; }
 
 /* Controles */
-.e-estado { font: inherit; font-size: 0.88rem; color: var(--text); background: var(--surface-2); border: 1px solid var(--border-strong); border-radius: var(--radius); padding: 0.35rem 0.6rem; }
+.e-estado { font: inherit; font-size: 0.88rem; color: var(--text); background: var(--surface-2); border: 1px solid var(--border-control); border-radius: var(--radius); padding: 0.35rem 0.6rem; }
 .e-estado:disabled { opacity: 0.6; cursor: not-allowed; }
 .e-estado:focus-visible, .e-boton:focus-visible, .e-sync:focus-visible, .e-materia:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .e-boton { display: inline-block; background: var(--accent); color: var(--sobre-acento); text-decoration: none; border-radius: var(--radius); padding: 0.4rem 0.9rem; font-weight: 600; font-size: 0.9rem; }
