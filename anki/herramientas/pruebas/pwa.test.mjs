@@ -36,7 +36,7 @@ test("el manifiesto, el icono de iOS y el color del tema están enlazados desde 
   const html = leer("index.html");
   assert.match(html, /<link rel="manifest" href="manifest\.webmanifest">/);
   assert.match(html, /<link rel="apple-touch-icon" href="img\/apple-touch-icon\.png">/);
-  assert.match(html, /<meta name="theme-color" content="#f8f4e6">/);
+  assert.match(html, /<meta name="theme-color" content="#fafbfd">/);
   assert.match(html, /<meta name="mobile-web-app-capable" content="yes">/);
 });
 

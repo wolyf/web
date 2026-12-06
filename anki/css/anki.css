@@ -63,7 +63,7 @@
 .anki-cuenta strong { font-family: var(--font-titulo); font-size: 1.9rem; line-height: 1.1; color: var(--text-strong); }
 .anki-cuenta span { font-size: 0.78rem; color: var(--muted); }
 .anki-acciones { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-.anki-select { width: 100%; margin: 0 0 16px; padding: 10px 12px; font: inherit; color: var(--text-strong); background: var(--bg); border: 1px solid var(--border-strong); border-radius: var(--radius); min-height: 44px; }
+.anki-select { width: 100%; margin: 0 0 16px; padding: 10px 12px; font: inherit; color: var(--text-strong); background: var(--bg); border: 1px solid var(--border-control); border-radius: var(--radius); min-height: 44px; }
 
 /* Estudio */
 .anki-encabezado { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; margin-bottom: 14px; }
@@ -95,7 +95,7 @@
 .anki .anki-formulario { display: grid; gap: 16px; padding: 0; background: none; border: 0; box-shadow: none; border-radius: 0; }
 .anki .anki-grupo { display: grid; gap: 6px; }
 .anki label { display: block; font-size: 0.88rem; font-weight: 600; color: var(--muted); }
-.anki .anki-campo { display: block; width: 100%; min-height: 44px; padding: 10px 12px; font: inherit; line-height: 1.5; color: var(--text-strong); background: var(--bg); border: 1px solid var(--border-strong); border-radius: var(--radius); }
+.anki .anki-campo { display: block; width: 100%; min-height: 44px; padding: 10px 12px; font: inherit; line-height: 1.5; color: var(--text-strong); background: var(--bg); border: 1px solid var(--border-control); border-radius: var(--radius); }
 .anki textarea.anki-campo { resize: vertical; }
 .anki .anki-campo:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
 .anki-error { margin: 0; color: var(--anki-error); font-size: 0.92rem; }
