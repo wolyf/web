@@ -13,7 +13,7 @@ import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
-const FONDO = "#f8f4e6"; // --bg del tema claro (css/base.css)
+const FONDO = "#fafbfd"; // --bg del tema claro (css/base.css)
 const ICONOS = [
   { archivo: "icono-192.png", lado: 192, celda: 15 },
   { archivo: "icono-512.png", lado: 512, celda: 40 },

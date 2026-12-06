@@ -21,7 +21,7 @@
 // La lista PRECARGA se guarda al instalar (mejor esfuerzo) para que la primera visita ya sirva sin
 // red; una prueba (anki/herramientas/pruebas/pwa.test.mjs) la mantiene al día con los archivos.
 
-const CACHE = "wr-anki-v1";
+const CACHE = "wr-anki-v2";
 const LIMITE_RED_MS = 4000;
 const VENTANA_LENTA_MS = 30_000;
 let lentaHasta = 0; // marca de tiempo hasta la que dura el modo lento (se pierde si el navegador apaga el worker: no importa)
