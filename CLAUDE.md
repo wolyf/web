@@ -169,7 +169,7 @@ Con la sesión iniciada se puede subrayar texto en **cualquier página de cualqu
 
 ## Diseño
 
-Inspirado gráficamente en un jardín digital: papel beige y grises cálidos, un solo color de acento, títulos en **Outfit**, texto en **Inter** y detalles (marca, fechas, etiquetas) en **Google Sans Code**. Las fuentes las trae `css/fuentes.css` (autoalojadas) a través de `css/styles.css`, así que basta enlazarlo.
+Inspirado gráficamente en la estética de un paper técnico (estilo ar5iv): papel claro frío y grises pizarra, un solo color de acento, títulos y texto en **Inter** y detalles (marca, numeración, fechas, etiquetas) en **Google Sans Code**. Las fuentes las trae `css/fuentes.css` (autoalojadas) a través de `css/styles.css`, así que basta enlazarlo.
 
 - **Tema**: sigue al sistema; `js/tema.js` permite fijarlo (`<html data-tema="claro|oscuro">`). El bloque oscuro de variables está dos veces en el CSS (sistema y elección manual): si cambias un color, cambia ambos.
 - **Acento**: rosa por defecto; `data-acento="azul|verde|lavanda|ambar"`. Cada acento tiene versión clara y oscura (`--acento-claro`, `--acento-oscuro`); el resto del sitio usa `--accent`.

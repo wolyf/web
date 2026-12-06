@@ -9,19 +9,19 @@
 @import url("ajustes.css");
 
 :root {
-  --bg: #fdfcf8;
-  --surface: #f1ead5;
-  --surface-2: #ece4ca;
-  --text: #28282e;
-  --text-strong: #1d1d22;
-  --muted: #5a5a61;
-  --border: #e5dcbd;
-  --border-card: #ded4b2;
-  --border-strong: #c6ba93;
-  --accent: #b12d6c;
+  --bg: #fafbfd;
+  --surface: #f1f4f8;
+  --surface-2: #e7ecf2;
+  --text: #1c2128;
+  --text-strong: #0d1117;
+  --muted: #4f5866;
+  --border: #dce2ea;
+  --border-card: #cfd7e2;
+  --border-strong: #aeb9c7;
+  --accent: #a1235a;
   --sobre-acento: #ffffff;
-  --shadow-hover: rgba(124, 114, 76, 0.35) 0 5px 15px 0;
-  --radius: 8px;
+  --shadow-hover: 0 4px 14px rgba(13, 17, 23, 0.12);
+  --radius: 2px;
   --font-texto: system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
   --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
 }

@@ -46,9 +46,9 @@ body.con-lateral {
   align-items: center;
   flex-wrap: wrap;
   justify-content: space-between;
-  gap: 0 8px;
-  min-height: 60px;
-  padding: 0;
+  gap: 6px 8px;
+  min-height: 54px;
+  padding: 12px 0;
 }
 
 .lateral__cabeza .brand {
@@ -61,46 +61,70 @@ body.con-lateral {
 .lateral__nav {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 1px;
+  counter-reset: toc-area;
 }
 
 .lateral__titulo {
-  margin: 12px 0 4px;
+  counter-increment: toc-area;
+  counter-reset: toc-item;
+  margin: 14px 0 3px;
   font-family: var(--font-mono);
-  font-size: 0.8rem;
+  font-size: 0.76rem;
   font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  text-transform: none;
   color: var(--muted);
+}
+
+.lateral__titulo::before {
+  content: counter(toc-area) ". ";
 }
 
 .lateral__nav a {
   display: flex;
-  align-items: center;
-  gap: 10px;
-  margin: 0 -8px;
+  align-items: baseline;
+  gap: 7px;
+  margin: 0;
   padding: 5px 8px;
-  font-size: 0.95rem;
+  font-size: 0.88rem;
   color: var(--text);
   text-decoration: none;
-  border-radius: var(--radius);
-  transition: background 0.15s ease, color 0.15s ease;
+  border-left: 2px solid transparent;
+  border-radius: 0;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.lateral__nav a[href="#proyectos"]::before {
+  content: "0.";
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  color: var(--muted);
+  min-width: 1.8em;
+  flex: 0 0 auto;
+}
+
+.lateral__nav a:not([href="#proyectos"]) {
+  counter-increment: toc-item;
+}
+
+.lateral__nav a:not([href="#proyectos"])::before {
+  content: counter(toc-area) "." counter(toc-item);
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  color: var(--muted);
+  min-width: 1.8em;
+  flex: 0 0 auto;
 }
 
 .lateral__nav a:hover {
-  color: var(--text-strong);
-  background: var(--surface-2);
+  color: var(--accent);
+  background: transparent;
+  border-left-color: var(--accent);
 }
 
 .lateral__icono {
-  display: inline-grid;
-  place-items: center;
-  width: 22px;
-  height: 22px;
-  flex: 0 0 auto;
-  font-size: 1rem;
-  line-height: 1;
-  color: var(--muted);
+  display: none;
 }
 
 .lateral__icono svg {
@@ -145,8 +169,13 @@ body.con-lateral {
 
 .seccion {
   max-width: var(--ancho-contenido);
-  padding: 48px 0;
+  margin: 0 auto;
+  padding: 44px 0;
   border-bottom: 1px solid var(--border);
+}
+
+#proyectos {
+  counter-reset: area-num;
 }
 
 .seccion:last-child {
@@ -158,7 +187,7 @@ body.con-lateral {
   align-items: center;
   flex-wrap: wrap;
   gap: 4px 14px;
-  margin-bottom: 4px;
+  margin-bottom: 6px;
 }
 
 .seccion__cabeza h1,
@@ -168,14 +197,17 @@ body.con-lateral {
 
 /* En la portada, «Proyectos» es el título principal (h1) con tamaño de sección */
 .seccion__cabeza h1 {
-  font-size: 1.6rem;
-  font-weight: 600;
+  font-size: 1.75rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
   line-height: 1.25;
 }
 
 .seccion__desc {
-  margin: 0 0 24px;
+  margin: 0 0 28px;
+  padding-bottom: 16px;
   color: var(--muted);
+  border-bottom: 1px solid var(--border);
 }
 
 .contenido > main h3,
@@ -206,17 +238,32 @@ body.con-lateral {
 }
 
 /* Áreas de la portada (las genera herramientas/proyectos.mjs) */
+.area {
+  counter-increment: area-num;
+  counter-reset: proj-num;
+}
+
 .area + .area {
-  margin-top: 32px;
+  margin-top: 34px;
 }
 
 .area__titulo {
-  margin: 0 0 12px;
+  margin: 0 0 4px;
+  padding-bottom: 6px;
+  font-family: var(--font-titulo);
+  font-size: 1.08rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  text-transform: none;
+  color: var(--text-strong);
+  border-bottom: 1px solid var(--border-strong);
+}
+
+.area__titulo::before {
+  content: counter(area-num) ". ";
   font-family: var(--font-mono);
-  font-size: 0.78rem;
-  font-weight: 500;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-size: 0.9em;
+  font-weight: 600;
   color: var(--muted);
 }
 
@@ -300,54 +347,77 @@ body.con-lateral {
 .bitacora time {
   font-family: var(--font-mono);
   font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
   color: var(--muted);
   white-space: nowrap;
 }
 
-/* ---- Tarjetas de proyecto (las genera herramientas/proyectos.mjs) ---- */
+/* ---- Entradas de proyecto (lista editorial ar5iv; generada por herramientas/proyectos.mjs) ---- */
 .proyectos {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
-  gap: 16px;
+  display: block;
 }
 
 .proyecto {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 18px;
-  background: var(--surface);
-  border: 1px solid var(--border-card);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
-  transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "titulo meta"
+    "desc desc"
+    "etiquetas enlaces";
+  gap: 6px 16px;
+  align-items: baseline;
+  padding: 16px 0;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+  box-shadow: none;
+  counter-increment: proj-num;
+}
+
+.proyecto:last-child {
+  border-bottom: 0;
 }
 
 .proyecto:hover {
-  border-color: var(--border-strong);
-  box-shadow: var(--shadow-hover);
-  transform: translateY(-2px);
+  border-color: var(--border);
+  box-shadow: none;
+  transform: none;
 }
 
 .proyecto__meta {
+  grid-area: meta;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: 8px;
   margin: 0;
   font-family: var(--font-mono);
-  font-size: 0.8rem;
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
   color: var(--muted);
+  white-space: nowrap;
 }
 
 .proyecto__icono {
-  font-size: 1.15rem;
-  line-height: 1;
+  display: none;
 }
 
 .proyecto__titulo {
+  grid-area: titulo;
   margin: 0;
-  font-size: 1.15rem;
+  font-size: 1.08rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.area .proyecto__titulo::before {
+  content: counter(area-num) "." counter(proj-num) " ";
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--muted);
+  margin-right: 4px;
 }
 
 .proyecto__titulo a {
@@ -360,25 +430,59 @@ body.con-lateral {
 }
 
 .proyecto__desc {
+  grid-area: desc;
   margin: 0;
-  font-size: 0.95rem;
+  max-width: 66ch;
+  font-size: 0.96rem;
+  line-height: 1.65;
   color: var(--text);
 }
 
 .proyecto__etiquetas {
+  grid-area: etiquetas;
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
-  margin: 4px 0 0;
+  gap: 2px 10px;
+  margin: 2px 0 0;
+}
+
+.proyecto__etiquetas .etiqueta {
+  padding: 0;
+  background: transparent;
+  border: 0;
+  font-size: 0.78rem;
+  color: var(--muted);
 }
 
 .proyecto__enlaces {
+  grid-area: enlaces;
   display: flex;
-  gap: 16px;
-  margin: auto 0 0;
-  padding-top: 7px;
-  font-size: 0.85rem;
-  font-weight: 600;
+  justify-content: flex-end;
+  gap: 14px;
+  margin: 2px 0 0;
+  padding: 0;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+@media (max-width: 560px) {
+  .proyecto {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "meta"
+      "titulo"
+      "desc"
+      "etiquetas"
+      "enlaces";
+    gap: 5px;
+  }
+
+  .proyecto__meta,
+  .proyecto__enlaces {
+    justify-content: flex-start;
+  }
 }
 
 /* ---- Pie de página ---- */
@@ -390,11 +494,17 @@ body.con-lateral {
   border-top: 1px solid var(--border);
 }
 
+.pie > * {
+  max-width: var(--ancho-contenido);
+  margin-left: auto;
+  margin-right: auto;
+}
+
 .pie__enlaces {
   display: flex;
   flex-wrap: wrap;
   gap: 8px 20px;
-  margin: 0 0 12px;
+  margin: 0 auto 12px;
   padding: 0;
   list-style: none;
 }
@@ -409,7 +519,7 @@ body.con-lateral {
 }
 
 .pie p {
-  margin: 0;
+  margin: 0 auto;
 }
 
 /* ---- Portada en celular: la barra lateral se vuelve barra superior ---- */
@@ -445,7 +555,7 @@ body.con-lateral {
   /* Menú en una fila desplazable */
   .lateral__nav {
     flex-direction: row;
-    gap: 4px;
+    gap: 6px;
     margin: 0;
     padding: 0 14px 10px;
     overflow-x: auto;
@@ -455,10 +565,17 @@ body.con-lateral {
   .lateral__nav a {
     flex: 0 0 auto;
     margin: 0;
-    font-size: 0.9rem;
+    padding: 5px 10px;
+    font-size: 0.86rem;
     white-space: nowrap;
     background: var(--surface);
     border: 1px solid var(--border-card);
+    border-radius: var(--radius);
+  }
+
+  .lateral__nav a[href="#proyectos"]::before,
+  .lateral__nav a:not([href="#proyectos"])::before {
+    content: none;
   }
 
   .seccion {
