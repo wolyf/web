@@ -3,9 +3,9 @@
    variables del sitio (ver herramientas/importar.mjs). Aquí solo va lo que todas comparten. */
 
 .lt {
-  font-family: Georgia, "Times New Roman", serif;
-  font-size: 1.06rem;
-  line-height: 1.75;
+  font-family: var(--font-texto);
+  font-size: 1.02rem;
+  line-height: 1.72;
   color: var(--text);
   overflow-wrap: break-word;
   scroll-margin-top: 1rem;
@@ -18,7 +18,7 @@
 .lt h2 { font-size: 1.35rem; margin: 1.8em 0 0.6em; }
 .lt h3 { font-size: 1.15rem; margin: 1.5em 0 0.5em; }
 .lt p { margin: 0 0 1em; }
-.lt blockquote { margin: 1.2em 0; padding: 0.2em 1em; border-left: 3px solid var(--border-strong); }
+.lt blockquote { margin: 1.2em 0; padding: 0.2em 1em; border-left: 2.5px solid var(--border-strong); }
 .lt table { display: block; max-width: 100%; overflow-x: auto; border-collapse: collapse; }
 .lt hr { border: 0; border-top: 1px solid var(--border); margin: 2em 0; }
 .lt [id] { scroll-margin-top: 1rem; }
@@ -28,7 +28,7 @@
 
 /* Notas y marcas de página: discretas en cualquier lectura */
 .lt sup { line-height: 0; }
-.lt :target { background: var(--accent-soft); border-radius: 3px; }
+.lt :target { background: var(--accent-soft); border-radius: var(--radius); }
 
 @media (max-width: 560px) {
   .lt { font-size: 1.02rem; }
