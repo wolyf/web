@@ -49,6 +49,23 @@
         "calculadora"
       ]
     },
+    "hcanales": {
+      "nombre": "Hidráulica de canales (HCanales)",
+      "carpetas": [
+        "hcanales"
+      ],
+      "corto": "HCanales",
+      "inicio": "hcanales/",
+      "descripcion": "Cálculo hidráulico de canales abiertos: flujo uniforme y secciones naturales, flujo crítico y energía específica, secciones óptimas, resalto hidráulico, curvas de remanso (5 métodos), estructuras hidráulicas y pérdidas, con gráficos interactivos y ecuaciones en LaTeX.",
+      "anio": 2026,
+      "icono": "🌊",
+      "area": "ingenieria",
+      "tipo": "app",
+      "etiquetas": [
+        "hidráulica",
+        "canales"
+      ]
+    },
     "catalogo": {
       "nombre": "Catálogo de cotizaciones de agua potable",
       "carpetas": [
