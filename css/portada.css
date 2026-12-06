@@ -104,16 +104,34 @@ body.con-lateral {
   flex: 0 0 auto;
 }
 
-.lateral__nav a:not([href="#proyectos"]) {
+.lateral__nav a:not([href="#proyectos"]):not(.lateral__sub) {
   counter-increment: toc-item;
+  counter-reset: toc-sub;
 }
 
-.lateral__nav a:not([href="#proyectos"])::before {
+.lateral__nav a:not([href="#proyectos"]):not(.lateral__sub)::before {
   content: counter(toc-area) "." counter(toc-item);
   font-family: var(--font-mono);
   font-size: 0.76rem;
   color: var(--muted);
   min-width: 1.8em;
+  flex: 0 0 auto;
+}
+
+.lateral__nav a.lateral__sub {
+  padding: 4px 8px 4px 18px;
+  font-size: 0.82rem;
+  line-height: 1.4;
+  color: var(--muted);
+  counter-increment: toc-sub;
+}
+
+.lateral__nav a.lateral__sub::before {
+  content: counter(toc-area) "." counter(toc-item) "." counter(toc-sub);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--muted);
+  min-width: 2.6em;
   flex: 0 0 auto;
 }
 
@@ -467,6 +485,56 @@ body.con-lateral {
   white-space: nowrap;
 }
 
+.proyecto__subproyectos {
+  grid-column: 1 / -1;
+  margin: 8px 0 2px;
+  padding: 2px 0 2px 16px;
+  list-style: none;
+  border-left: 1px solid var(--border-strong);
+  display: grid;
+  gap: 10px;
+  counter-reset: subproj-num;
+}
+
+.proyecto__subproyecto {
+  counter-increment: subproj-num;
+}
+
+.proyecto__subproyecto-titulo {
+  margin: 0;
+  font-family: var(--font-titulo);
+  font-size: 0.96rem;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.area .proyecto__subproyecto-titulo::before {
+  content: counter(area-num) "." counter(proj-num) "." counter(subproj-num) " ";
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--muted);
+  margin-right: 4px;
+}
+
+.proyecto__subproyecto-titulo a {
+  padding: 2px 0;
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.proyecto__subproyecto-titulo a:hover {
+  text-decoration: underline;
+}
+
+.proyecto__subproyecto-desc {
+  margin: 2px 0 0;
+  max-width: 64ch;
+  font-size: 0.88rem;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
 @media (max-width: 560px) {
   .proyecto {
     grid-template-columns: minmax(0, 1fr);
@@ -548,7 +616,8 @@ body.con-lateral {
   }
 
   .lateral__pie,
-  .lateral__titulo {
+  .lateral__titulo,
+  .lateral__nav a.lateral__sub {
     display: none;
   }
 
@@ -574,7 +643,8 @@ body.con-lateral {
   }
 
   .lateral__nav a[href="#proyectos"]::before,
-  .lateral__nav a:not([href="#proyectos"])::before {
+  .lateral__nav a:not([href="#proyectos"]):not(.lateral__sub)::before,
+  .lateral__nav a.lateral__sub::before {
     content: none;
   }
 
