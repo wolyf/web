@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <!-- Política de contenido: solo recursos del propio sitio (ver CLAUDE.md, «Endurecimiento del sitio») -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.github.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>4. Cinemática de fluidos · Mecánica de fluidos · Wolfgang Reséndiz</title>
+  <meta name="description" content="Descripción lagrangiana y euleriana, derivada material, líneas de corriente, vorticidad y Reynolds.">
+
+  <!-- Buscadores: dirección principal y vista previa al compartir -->
+  <link rel="canonical" href="https://wolyf.github.io/web/guia-fluidos/cap04.html">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="es_MX">
+  <meta property="og:site_name" content="Wolfgang Reséndiz">
+  <meta property="og:title" content="4. Cinemática de fluidos · Mecánica de fluidos">
+  <meta property="og:description" content="Descripción lagrangiana y euleriana, derivada material, líneas de corriente, vorticidad y Reynolds.">
+  <meta property="og:url" content="https://wolyf.github.io/web/guia-fluidos/cap04.html">
+  <meta property="og:image" content="https://wolyf.github.io/web/img/vista-previa.png">
+
+  <!-- Color de la barra del navegador en celular -->
+  <meta name="theme-color" content="#fafbfd" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#14161a" media="(prefers-color-scheme: dark)">
+
+  <!-- Ícono: la cara de Darwin (zona general) -->
+  <link rel="icon" href="../img/darwin-cara.svg" type="image/svg+xml">
+
+  <!-- KaTeX 0.16.11 (copia local en js/vendor/katex/) y estilos del proyecto -->
+  <link rel="stylesheet" href="../js/vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="css/fluidos.css">
+
+  <!-- Tema y color de acento (zona general): sin defer, para aplicarlos antes de pintar -->
+  <script src="../js/tema.js"></script>
+
+  <!-- Darwin, la gatita del sitio (zona general, no se edita desde aquí) -->
+  <script src="../js/darwin.js" defer></script>
+
+  <!-- KaTeX y scripts del capítulo -->
+  <script src="../js/vendor/katex/katex.min.js" defer></script>
+  <script src="js/core.js" defer></script>
+  <script src="js/cap04.js" defer></script>
+</head>
+<body>
+  <a class="saltar" href="#vista">Saltar al contenido</a>
+
+  <header class="top" data-no-subrayar>
+    <div class="top__barra">
+      <div class="top__izquierda">
+        <a class="brand" href="../index.html">Wolfgang Reséndiz</a>
+        <span class="top__sep" aria-hidden="true">/</span>
+        <a class="guia-marca" href="index.html">Mecánica de fluidos</a>
+      </div>
+      <div class="ajustes">
+        <button class="ajuste" type="button" data-tema-accion="acento" aria-label="Cambiar color de acento">
+          <span class="ajuste__punto"></span>
+        </button>
+        <button class="ajuste" type="button" data-tema-accion="tema" aria-label="Cambiar tema">
+          <svg class="icono-luna" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+          <svg class="icono-sol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        </button>
+      </div>
+    </div>
+    <nav class="caps scroll" id="nav" aria-label="Capítulos"></nav>
+  </header>
+
+  <div class="marco">
+    <aside class="lado" aria-label="Índice de capítulos" data-no-subrayar>
+      <ol id="indice"></ol>
+    </aside>
+
+    <main id="vista" tabindex="-1">
+      <article class="cap" data-cap="4">
+      <header class="cap-head">
+          <p class="num">Capítulo 4</p>
+          <h1>Cinemática de fluidos</h1>
+          <p class="lead">Describir cómo se mueve el fluido sin preguntar todavía por las fuerzas. El puente entre partículas y espacio fijo es la derivada material <span data-latex="\dfrac{D}{Dt}=\dfrac{\partial}{\partial t}+(\vec V\cdot\nabla)">\dfrac{D}{Dt}=\dfrac{\partial}{\partial t}+(\vec V\cdot\nabla)</span>, y su versión integral es el teorema de transporte de Reynolds.</p>
+        </header>
+
+        <section>
+          <h2>En mecánica de fluidos se describen campos, no partículas</h2>
+          <p>Hay dos formas de describir un flujo. En la <em>descripción lagrangiana</em> se sigue la trayectoria <span data-latex="\vec x_p(t)">\vec x_p(t)</span> y la velocidad <span data-latex="\vec V_p(t)">\vec V_p(t)</span> de cada partícula material, como en la mecánica de una pelota. En la <em>descripción euleriana</em> se fija una región del espacio y se miden las propiedades en cada punto <span data-latex="(x,y,z)">(x,y,z)</span> e instante <span data-latex="t">t</span> como <em>campos</em>:</p>
+          <div class="clave"><b>Variables de campo (descripción euleriana)</b><span data-latex="\vec V(x,y,z,t)=u\,\hat i+v\,\hat j+w\,\hat k,\qquad P=P(x,y,z,t)\tag{4.1}" data-display>\vec V(x,y,z,t)=u\,\hat i+v\,\hat j+w\,\hat k,\qquad P=P(x,y,z,t)\tag{4.1}</span></div>
+          <dl class="donde">
+            <dt><span data-latex="\vec V(x,y,z,t)">\vec V(x,y,z,t)</span></dt><dd>campo vectorial de velocidad en el punto <span data-latex="(x,y,z)">(x,y,z)</span> e instante <span data-latex="t">t</span>, <span data-latex="\mathrm{m/s}">\mathrm{m/s}</span></dd>
+            <dt><span data-latex="u,\ v,\ w">u,\ v,\ w</span></dt><dd>componentes cartesianas de <span data-latex="\vec V">\vec V</span> según los ejes <span data-latex="x,y,z">x,y,z</span>, <span data-latex="\mathrm{m/s}">\mathrm{m/s}</span></dd>
+            <dt><span data-latex="\hat i,\ \hat j,\ \hat k">\hat i,\ \hat j,\ \hat k</span></dt><dd>vectores unitarios cartesianos, adimensionales</dd>
+            <dt><span data-latex="P(x,y,z,t)">P(x,y,z,t)</span></dt><dd>campo escalar de presión, <span data-latex="\mathrm{Pa}">\mathrm{Pa}</span></dd>
+          </dl>
+          <p>Un fluido contiene demasiadas moléculas para seguirlas una por una, así que casi todo el análisis es euleriano. Sin embargo, las leyes físicas (<span data-latex="\vec F=m\vec a">\vec F=m\vec a</span>, conservación de masa y energía) valen para partículas o masas fijas. Este capítulo construye los dos puentes entre ambas visiones: la derivada material (para un elemento fluido) y el teorema de transporte de Reynolds (para un volumen finito).</p>
+          <div class="nota"><b>Flujo estacionario.</b> Significa <span data-latex="\partial/\partial t=0">\partial/\partial t=0</span> en cada punto fijo del espacio. No significa que las partículas tengan aceleración nula: pueden acelerar fuertemente al pasar a zonas más rápidas.</div>
+        </section>
+
+        <section>
+          <h2>La aceleración de una partícula suma un cambio local y uno convectivo</h2>
+          <p>Considera una partícula que en el instante <span data-latex="t">t</span> ocupa la posición <span data-latex="\vec x_p(t)=(x_p,y_p,z_p)">\vec x_p(t)=(x_p,y_p,z_p)</span> y lleva la velocidad del campo en ese punto, <span data-latex="\vec V_p(t)=\vec V(x_p(t),y_p(t),z_p(t),t)">\vec V_p(t)=\vec V(x_p(t),y_p(t),z_p(t),t)</span>:</p>
+          <ol>
+            <li>Aplicando la regla de la cadena respecto a <span data-latex="t">t</span>: <span data-latex="\dfrac{d\vec V_p}{dt}=\dfrac{\partial\vec V}{\partial t}+\dfrac{\partial\vec V}{\partial x}\dfrac{dx_p}{dt}+\dfrac{\partial\vec V}{\partial y}\dfrac{dy_p}{dt}+\dfrac{\partial\vec V}{\partial z}\dfrac{dz_p}{dt}">\dfrac{d\vec V_p}{dt}=\dfrac{\partial\vec V}{\partial t}+\dfrac{\partial\vec V}{\partial x}\dfrac{dx_p}{dt}+\dfrac{\partial\vec V}{\partial y}\dfrac{dy_p}{dt}+\dfrac{\partial\vec V}{\partial z}\dfrac{dz_p}{dt}</span>.</li>
+            <li>Como la partícula viaja con el fluido, <span data-latex="dx_p/dt=u">dx_p/dt=u</span>, <span data-latex="dy_p/dt=v">dy_p/dt=v</span> y <span data-latex="dz_p/dt=w">dz_p/dt=w</span>, lo que agrupa las tres derivadas espaciales en <span data-latex="(\vec V\cdot\nabla)\vec V">(\vec V\cdot\nabla)\vec V</span>:</li>
+          </ol>
+          <div class="clave"><b>Aceleración euleriana</b><span data-latex="\begin{aligned}\vec a&amp;=\underbrace{\frac{\partial\vec V}{\partial t}}_{\text{local}}+\underbrace{(\vec V\cdot\nabla)\vec V}_{\text{convectiva}}\\ a_x&amp;=\frac{\partial u}{\partial t}+u\frac{\partial u}{\partial x}+v\frac{\partial u}{\partial y}+w\frac{\partial u}{\partial z}\end{aligned}\tag{4.2}" data-display>\begin{aligned}\vec a&amp;=\underbrace{\frac{\partial\vec V}{\partial t}}_{\text{local}}+\underbrace{(\vec V\cdot\nabla)\vec V}_{\text{convectiva}}\\ a_x&amp;=\frac{\partial u}{\partial t}+u\frac{\partial u}{\partial x}+v\frac{\partial u}{\partial y}+w\frac{\partial u}{\partial z}\end{aligned}\tag{4.2}</span></div>
+          <dl class="donde">
+            <dt><span data-latex="\vec a,\ a_x">\vec a,\ a_x</span></dt><dd>vector aceleración de la partícula fluida y su componente en <span data-latex="x">x</span>, <span data-latex="\mathrm{m/s^2}">\mathrm{m/s^2}</span></dd>
+            <dt><span data-latex="\partial\vec V/\partial t">\partial\vec V/\partial t</span></dt><dd>aceleración local (nula si el flujo es estacionario), <span data-latex="\mathrm{m/s^2}">\mathrm{m/s^2}</span></dd>
+            <dt><span data-latex="(\vec V\cdot\nabla)\vec V">(\vec V\cdot\nabla)\vec V</span></dt><dd>aceleración convectiva por cambio espacial de velocidad, <span data-latex="\mathrm{m/s^2}">\mathrm{m/s^2}</span></dd>
+            <dt><span data-latex="\nabla">\nabla</span></dt><dd>operador gradiente, <span data-latex="(\partial/\partial x,\,\partial/\partial y,\,\partial/\partial z)">(\partial/\partial x,\,\partial/\partial y,\,\partial/\partial z)</span>, <span data-latex="\mathrm{m^{-1}}">\mathrm{m^{-1}}</span></dd>
+          </dl>
+          <p>El mismo operador aplicado a cualquier propiedad intensiva <span data-latex="b">b</span> (temperatura, densidad, concentración) define la <em>derivada material</em> (material derivative), la tasa de cambio que experimenta un observador que viaja con la partícula:</p>
+          <div class="clave"><b>Derivada material</b><span data-latex="\frac{Db}{Dt}=\frac{\partial b}{\partial t}+(\vec V\cdot\nabla)\,b\tag{4.3}" data-display>\frac{Db}{Dt}=\frac{\partial b}{\partial t}+(\vec V\cdot\nabla)\,b\tag{4.3}</span></div>
+          <dl class="donde">
+            <dt><span data-latex="Db/Dt">Db/Dt</span></dt><dd>derivada material (o total siguiendo al fluido) de la propiedad <span data-latex="b">b</span></dd>
+            <dt><span data-latex="b(x,y,z,t)">b(x,y,z,t)</span></dt><dd>cualquier campo escalar o componente vectorial (p. ej. <span data-latex="T">T</span>, <span data-latex="P">P</span>, <span data-latex="u">u</span>)</dd>
+            <dt><span data-latex="\vec V">\vec V</span></dt><dd>campo de velocidad, <span data-latex="(u,v,w)">(u,v,w)</span>, <span data-latex="\mathrm{m/s}">\mathrm{m/s}</span></dd>
+          </dl>
+          <p>En una tobera estacionaria <span data-latex="\partial\vec V/\partial t=0">\partial\vec V/\partial t=0</span>, pero el área se estrecha, la rapidez crece aguas abajo y el fluido acelera. Sobre el eje de simetría (<span data-latex="v=w=0">v=w=0</span>), sobrevive únicamente <span data-latex="a_x=u\,du/dx">a_x=u\,du/dx</span>.</p>
+          <div class="sim" id="c04-tob">
+            <h3>Aceleración convectiva en una tobera de manguera</h3>
+            <div class="fig alta"><svg role="img" aria-label="Forma de la tobera, velocidad y aceleración a lo largo del eje"></svg></div>
+            <div class="ctls" data-no-subrayar>
+              <label class="ctl"><span>Caudal <span data-latex="Q">Q</span> <output data-u=" L/min" data-d="2"></output></span><input type="range" name="Q" min="1" max="10" step="0.01" value="3.18"></label>
+              <label class="ctl"><span>Diámetro de entrada <span data-latex="D_1">D_1</span> <output data-u=" mm"></output></span><input type="range" name="D1" min="6" max="20" step="0.1" value="10.7"></label>
+              <label class="ctl"><span>Diámetro de salida <span data-latex="D_2">D_2</span> <output data-u=" mm"></output></span><input type="range" name="D2" min="2" max="10" step="0.1" value="4.6"></label>
+              <label class="ctl"><span>Longitud <span data-latex="L">L</span> <output data-u=" mm"></output></span><input type="range" name="L" min="40" max="200" step="1" value="99"></label>
+              <dl class="lectura">
+                <div><dt><span data-latex="u_1">u_1</span> / <span data-latex="u_2">u_2</span></dt><dd id="c04-u"></dd></div>
+                <div><dt><span data-latex="a_x">a_x</span> media</dt><dd id="c04-am"></dd></div>
+                <div><dt><span data-latex="a_x">a_x</span> salida</dt><dd id="c04-a2"></dd></div>
+                <div><dt>Tiempo de tránsito</dt><dd id="c04-tr"></dd></div>
+              </dl>
+            </div>
+            <p class="pie">Tobera cónica (<span data-latex="D">D</span> lineal en <span data-latex="x">x</span>). Resuelve <span data-latex="u=4Q/(\pi D^2)">u=4Q/(\pi D^2)</span> y <span data-latex="a_x=u\,du/dx=-(2u^2/D)\,dD/dx">a_x=u\,du/dx=-(2u^2/D)\,dD/dx</span>; la aceleración media es <span data-latex="(u_2^2-u_1^2)/(2L)">(u_2^2-u_1^2)/(2L)</span> (con los valores iniciales: <span data-latex="\approx 49.6\ \mathrm{m/s^2}">\approx 49.6\ \mathrm{m/s^2}</span>, cinco veces <span data-latex="g">g</span>). También se calcula el perfil cónico local y el tiempo de tránsito <span data-latex="\int dx/u">\int dx/u</span>.</p>
+          </div>
+          <div class="nota"><b>Error típico.</b> Afirmar que en un flujo estacionario la aceleración es cero. Lo estacionario anula <span data-latex="\partial\vec V/\partial t">\partial\vec V/\partial t</span>, no <span data-latex="(\vec V\cdot\nabla)\vec V">(\vec V\cdot\nabla)\vec V</span>. Como <span data-latex="a_x\propto 1/D^5">a_x\propto 1/D^5</span> en una tobera cónica, la aceleración en la salida supera varias veces a la media.</div>
+        </section>
+
+        <section>
+          <h2>Líneas de corriente, trayectorias y trazas solo coinciden en flujo estacionario</h2>
+          <p>Para visualizar un flujo se usan tres curvas distintas que la intuición tiende a confundir:</p>
+          <ul>
+            <li><em>Línea de corriente</em> (streamline): curva tangente en cada punto a la velocidad <em>instantánea</em>, es decir, <span data-latex="\dfrac{dx}{u}=\dfrac{dy}{v}=\dfrac{dz}{w}">\dfrac{dx}{u}=\dfrac{dy}{v}=\dfrac{dz}{w}</span> con <span data-latex="t">t</span> congelado.</li>
+            <li><em>Trayectoria</em> (pathline): camino real recorrido por una misma partícula fluida a lo largo del tiempo.</li>
+            <li><em>Línea de traza</em> (streakline): lugar geométrico, en un instante dado, de todas las partículas que pasaron sucesivamente por un mismo punto fijo (lo que dibuja el humo o un tinte inyectado de forma continua).</li>
+          </ul>
+          <div class="clave"><b>Ecuaciones de líneas de corriente y trayectorias</b><span data-latex="\begin{aligned}\text{corriente:}\quad &amp;\frac{d\vec x}{ds}\parallel\vec V(\vec x,t_0)\\ \text{trayectoria:}\quad &amp;\vec x_p(t)=\vec x_0+\int_{t_0}^{t}\vec V\big(\vec x_p(t'),t'\big)\,dt'\end{aligned}\tag{4.4}" data-display>\begin{aligned}\text{corriente:}\quad &amp;\frac{d\vec x}{ds}\parallel\vec V(\vec x,t_0)\\ \text{trayectoria:}\quad &amp;\vec x_p(t)=\vec x_0+\int_{t_0}^{t}\vec V\big(\vec x_p(t'),t'\big)\,dt'\end{aligned}\tag{4.4}</span></div>
+          <dl class="donde">
+            <dt><span data-latex="\vec x(s)">\vec x(s)</span></dt><dd>posición a lo largo de la línea de corriente parametrizada por <span data-latex="s">s</span> a tiempo fijo <span data-latex="t_0">t_0</span>, <span data-latex="\mathrm{m}">\mathrm{m}</span></dd>
+            <dt><span data-latex="\vec x_p(t)">\vec x_p(t)</span></dt><dd>posición en el instante <span data-latex="t">t</span> de la partícula que partió de <span data-latex="\vec x_0">\vec x_0</span> en <span data-latex="t_0">t_0</span>, <span data-latex="\mathrm{m}">\mathrm{m}</span></dd>
+            <dt><span data-latex="\vec V(\vec x,t)">\vec V(\vec x,t)</span></dt><dd>campo euleriano de velocidad, <span data-latex="\mathrm{m/s}">\mathrm{m/s}</span></dd>
+          </dl>
+          <p>La simulación muestra el campo oscilante <span data-latex="u=0.5+0.8x">u=0.5+0.8x</span>, <span data-latex="v=1.5+A\sin(2\pi f t)-0.8y">v=1.5+A\sin(2\pi f t)-0.8y</span> (<span data-latex="\mathrm{m/s}">\mathrm{m/s}</span>), con tres puntos de liberación en <span data-latex="x=0.5\ \mathrm{m}">x=0.5\ \mathrm{m}</span>. Si <span data-latex="A=0">A=0</span> el flujo es estacionario y las tres curvas se superponen; si <span data-latex="A\neq 0">A\neq 0</span> se separan.</p>
+          <div class="sim" id="c04-lin">
+            <h3>Campo oscilante: tres maneras de ver el mismo flujo</h3>
+            <div class="fig alta"><svg role="img" aria-label="Líneas de corriente, trayectorias y líneas de traza en un campo no estacionario"></svg></div>
+            <div class="ctls" data-no-subrayar>
+              <label class="ctl"><span>Amplitud <span data-latex="A">A</span> <output data-u=" m/s"></output></span><input type="range" name="A" min="0" max="3" step="0.1" value="2.5"></label>
+              <label class="ctl"><span>Frecuencia <span data-latex="f">f</span> <output data-u=" Hz" data-d="2"></output></span><input type="range" name="f" min="0.25" max="2" step="0.05" value="1"></label>
+              <label class="ctl"><span>Instante <span data-latex="t">t</span> <output data-u=" s" data-d="2"></output></span><input type="range" name="t" min="0" max="2" step="0.02" value="2"></label>
+              <div class="btns"><button class="btn" type="button" data-a="play">Animar</button></div>
+              <ul class="ley">
+                <li><i style="border-color:var(--ink2);border-top-style:dashed"></i>corriente en <span data-latex="t">t</span></li>
+                <li><i style="border-color:var(--mar)"></i>trayectoria</li>
+                <li><i style="border-color:var(--acento)"></i>traza</li>
+              </ul>
+              <dl class="lectura">
+                <div><dt><span data-latex="v">v</span> en <span data-latex="(0.5,\ 2.5)">(0.5,\ 2.5)</span></dt><dd id="c04-v"></dd></div>
+                <div><dt>Separación traza y trayectoria</dt><dd id="c04-sep"></dd></div>
+              </dl>
+            </div>
+            <p class="pie">Trayectorias: integra <span data-latex="d\vec x_p/dt=\vec V(\vec x_p,t)">d\vec x_p/dt=\vec V(\vec x_p,t)</span> con RK4 desde <span data-latex="t=0">t=0</span>. Trazas: integra partículas soltadas cada <span data-latex="0.02\ \mathrm{s}">0.02\ \mathrm{s}</span> entre <span data-latex="0">0</span> y <span data-latex="t">t</span>. Corrientes: integra <span data-latex="d\vec x/ds=\vec V/|\vec V|">d\vec x/ds=\vec V/|\vec V|</span> con el campo congelado en <span data-latex="t">t</span>.</p>
+          </div>
+          <p>Otras herramientas experimentales y gráficas del capítulo: las <em>líneas de tiempo</em> (timelines, partículas marcadas a la vez para mostrar perfiles); técnicas ópticas refractivas por cambio de densidad (<em>shadowgraph</em>, <em>schlieren</em> e interferometría) y de superficie (penachos o <em>tufts</em>, película de aceite y pinturas sensibles a presión o temperatura); y los tres tipos de gráfica de datos: de <em>perfil</em> (<span data-latex="u(y)">u(y)</span>), de <em>vectores</em> (<span data-latex="\vec V">\vec V</span> en malla) y de <em>contornos</em> (curvas o bandas de nivel constante).</p>
+          <div class="nota"><b>Intuición.</b> En flujo estacionario la velocidad en cada punto no cambia con <span data-latex="t">t</span>, así que toda partícula que pasa por él recorre el mismo camino: corriente, trayectoria y traza coinciden. Una fotografía de humo solo muestra líneas de corriente si el flujo es estacionario.</div>
+        </section>
+
+        <section>
+          <h2>Todo movimiento local es traslación, rotación y dos tipos de deformación</h2>
+          <p>Alrededor de un punto, el campo de velocidad se aproxima linealmente como <span data-latex="\vec V\approx\vec V_0+\nabla\vec V\cdot\delta\vec x">\vec V\approx\vec V_0+\nabla\vec V\cdot\delta\vec x</span>. Las derivadas espaciales de <span data-latex="\nabla\vec V">\nabla\vec V</span> descomponen el movimiento de un elemento fluido en cuatro partes independientes, representadas en 3D por el tensor simétrico de rapidez de deformación <span data-latex="\varepsilon_{ij}=\tfrac12(\partial u_i/\partial x_j+\partial u_j/\partial x_i)">\varepsilon_{ij}=\tfrac12(\partial u_i/\partial x_j+\partial u_j/\partial x_i)</span> (incluidas <span data-latex="\varepsilon_{zx}">\varepsilon_{zx}</span> y <span data-latex="\varepsilon_{yz}">\varepsilon_{yz}</span>) y el vector de rotación <span data-latex="\vec\omega=\tfrac12(\nabla\times\vec V)">\vec\omega=\tfrac12(\nabla\times\vec V)</span> (en 2D):</p>
+          <div class="clave"><b>Tasas de movimiento y deformación (2D)</b><span data-latex="\begin{aligned}\omega_z&amp;=\tfrac{1}{2}\left(\frac{\partial v}{\partial x}-\frac{\partial u}{\partial y}\right), &amp; \varepsilon_{xy}&amp;=\tfrac{1}{2}\left(\frac{\partial u}{\partial y}+\frac{\partial v}{\partial x}\right)\\ \varepsilon_{xx}&amp;=\frac{\partial u}{\partial x}, &amp; \varepsilon_{yy}&amp;=\frac{\partial v}{\partial y}\end{aligned}\tag{4.5}" data-display>\begin{aligned}\omega_z&amp;=\tfrac{1}{2}\left(\frac{\partial v}{\partial x}-\frac{\partial u}{\partial y}\right), &amp; \varepsilon_{xy}&amp;=\tfrac{1}{2}\left(\frac{\partial u}{\partial y}+\frac{\partial v}{\partial x}\right)\\ \varepsilon_{xx}&amp;=\frac{\partial u}{\partial x}, &amp; \varepsilon_{yy}&amp;=\frac{\partial v}{\partial y}\end{aligned}\tag{4.5}</span></div>
+          <dl class="donde">
+            <dt><span data-latex="\omega_z">\omega_z</span></dt><dd>velocidad angular media de rotación alrededor del eje <span data-latex="z">z</span>, <span data-latex="\mathrm{rad/s}">\mathrm{rad/s}</span></dd>
+            <dt><span data-latex="\varepsilon_{xy}">\varepsilon_{xy}</span></dt><dd>tasa de deformación angular (mitad de la rapidez con que se cierra un ángulo recto), <span data-latex="\mathrm{s^{-1}}">\mathrm{s^{-1}}</span></dd>
+            <dt><span data-latex="\varepsilon_{xx},\ \varepsilon_{yy}">\varepsilon_{xx},\ \varepsilon_{yy}</span></dt><dd>tasas de estiramiento lineal según <span data-latex="x">x</span> e <span data-latex="y">y</span>, <span data-latex="\mathrm{s^{-1}}">\mathrm{s^{-1}}</span></dd>
+            <dt><span data-latex="u,\ v">u,\ v</span></dt><dd>componentes de velocidad según <span data-latex="x">x</span> e <span data-latex="y">y</span>, <span data-latex="\mathrm{m/s}">\mathrm{m/s}</span></dd>
+          </dl>
+          <p>La suma de las tasas de estiramiento en las tres direcciones mide la rapidez relativa con que cambia el volumen <span data-latex="\mathcal{V}">\mathcal{V}</span> del elemento (<em>tasa de deformación volumétrica</em>), idénticamente nula en flujo incompresible:</p>
+          <div class="clave"><b>Tasa de deformación volumétrica</b><span data-latex="\frac{1}{\mathcal{V}}\frac{D\mathcal{V}}{Dt}=\varepsilon_{xx}+\varepsilon_{yy}+\varepsilon_{zz}=\nabla\cdot\vec V\tag{4.6}" data-display>\frac{1}{\mathcal{V}}\frac{D\mathcal{V}}{Dt}=\varepsilon_{xx}+\varepsilon_{yy}+\varepsilon_{zz}=\nabla\cdot\vec V\tag{4.6}</span></div>
+          <dl class="donde">
+            <dt><span data-latex="\mathcal{V}">\mathcal{V}</span></dt><dd>volumen del elemento material fluido, <span data-latex="\mathrm{m^3}">\mathrm{m^3}</span></dd>
+            <dt><span data-latex="\varepsilon_{xx},\ \varepsilon_{yy},\ \varepsilon_{zz}">\varepsilon_{xx},\ \varepsilon_{yy},\ \varepsilon_{zz}</span></dt><dd>tasas de deformación lineal en <span data-latex="x,y,z">x,y,z</span> (<span data-latex="\partial u/\partial x">\partial u/\partial x</span>, <span data-latex="\partial v/\partial y">\partial v/\partial y</span>, <span data-latex="\partial w/\partial z">\partial w/\partial z</span>), <span data-latex="\mathrm{s^{-1}}">\mathrm{s^{-1}}</span></dd>
+            <dt><span data-latex="\nabla\cdot\vec V">\nabla\cdot\vec V</span></dt><dd>divergencia del campo de velocidad (<span data-latex="0">0</span> si el flujo es incompresible), <span data-latex="\mathrm{s^{-1}}">\mathrm{s^{-1}}</span></dd>
+          </dl>
+          <div class="sim" id="c04-def">
+            <h3>Deformación de un elemento cuadrado de fluido</h3>
+            <div class="fig alta"><svg role="img" aria-label="Elemento de fluido inicialmente cuadrado deformado por un campo lineal"></svg></div>
+            <div class="ctls" data-no-subrayar>
+              <label class="ctl"><span>Campo</span><select name="p"><option value="0">Cizalla simple (Couette)</option><option value="1">Deformación pura (ej. 4–6)</option><option value="2">Rotación de sólido rígido</option><option value="3">Expansión (compresible)</option><option value="9">Personalizado</option></select></label>
+              <label class="ctl"><span><span data-latex="\partial u/\partial x">\partial u/\partial x</span> <output data-u=" s⁻¹"></output></span><input type="range" name="ux" min="-0.8" max="0.8" step="0.1" value="0"></label>
+              <label class="ctl"><span><span data-latex="\partial u/\partial y">\partial u/\partial y</span> <output data-u=" s⁻¹"></output></span><input type="range" name="uy" min="-0.8" max="0.8" step="0.1" value="0.8"></label>
+              <label class="ctl"><span><span data-latex="\partial v/\partial x">\partial v/\partial x</span> <output data-u=" s⁻¹"></output></span><input type="range" name="vx" min="-0.8" max="0.8" step="0.1" value="0"></label>
+              <label class="ctl"><span><span data-latex="\partial v/\partial y">\partial v/\partial y</span> <output data-u=" s⁻¹"></output></span><input type="range" name="vy" min="-0.8" max="0.8" step="0.1" value="0"></label>
+              <label class="ctl"><span>Tiempo <span data-latex="t">t</span> <output data-u=" s"></output></span><input type="range" name="t" min="0" max="2" step="0.1" value="1.5"></label>
+              <dl class="lectura">
+                <div><dt><span data-latex="\omega_z">\omega_z</span></dt><dd id="c04-w"></dd></div>
+                <div><dt><span data-latex="\varepsilon_{xy}">\varepsilon_{xy}</span></dt><dd id="c04-exy"></dd></div>
+                <div><dt><span data-latex="\nabla\cdot\vec V">\nabla\cdot\vec V</span></dt><dd id="c04-div"></dd></div>
+                <div><dt>Área <span data-latex="A/A_0">A/A_0</span></dt><dd id="c04-ar"></dd></div>
+                <div><dt>Ángulo entre ejes</dt><dd id="c04-ang"></dd></div>
+                <div><dt>Giro medio</dt><dd id="c04-rot"></dd></div>
+              </dl>
+            </div>
+            <p class="pie">Marco que acompaña al centro del elemento. Integra con RK4 <span data-latex="d\delta\vec x/dt=\nabla\vec V\cdot\delta\vec x">d\delta\vec x/dt=\nabla\vec V\cdot\delta\vec x</span> para <span data-latex="160">160</span> puntos del borde de un cuadrado de <span data-latex="1\ \mathrm{m}">1\ \mathrm{m}</span>. El área evoluciona como <span data-latex="e^{(\nabla\cdot\vec V)t}">e^{(\nabla\cdot\vec V)t}</span>.</p>
+          </div>
+          <div class="nota"><b>Intuición.</b> La cizalla simple <span data-latex="u=\dot\gamma y">u=\dot\gamma y</span> no es deformación pura: es mitad deformación angular (<span data-latex="\varepsilon_{xy}=\dot\gamma/2">\varepsilon_{xy}=\dot\gamma/2</span>) y mitad rotación (<span data-latex="\omega_z=-\dot\gamma/2">\omega_z=-\dot\gamma/2</span>). Por eso el cuadrado se inclina y a la vez gira en sentido horario.</div>
+        </section>
+
+        <section>
+          <h2>La vorticidad es el doble de la velocidad angular de la partícula</h2>
+          <p>La <em>vorticidad</em> (vorticity) <span data-latex="\vec\zeta">\vec\zeta</span> es el rotacional del campo de velocidad y mide la rotación local de las partículas fluidas sobre sí mismas:</p>
+          <div class="clave"><b>Vorticidad</b><span data-latex="\begin{aligned}\vec\zeta&amp;=\nabla\times\vec V=2\vec\omega\\ \zeta_z&amp;=\frac{\partial v}{\partial x}-\frac{\partial u}{\partial y}=\frac{1}{r}\left(\frac{\partial(r u_\theta)}{\partial r}-\frac{\partial u_r}{\partial\theta}\right)\end{aligned}\tag{4.7}" data-display>\begin{aligned}\vec\zeta&amp;=\nabla\times\vec V=2\vec\omega\\ \zeta_z&amp;=\frac{\partial v}{\partial x}-\frac{\partial u}{\partial y}=\frac{1}{r}\left(\frac{\partial(r u_\theta)}{\partial r}-\frac{\partial u_r}{\partial\theta}\right)\end{aligned}\tag{4.7}</span></div>
+          <dl class="donde">
+            <dt><span data-latex="\vec\zeta,\ \zeta_z">\vec\zeta,\ \zeta_z</span></dt><dd>vector vorticidad y su componente en <span data-latex="z">z</span>, <span data-latex="\mathrm{s^{-1}}">\mathrm{s^{-1}}</span></dd>
+            <dt><span data-latex="\vec\omega">\vec\omega</span></dt><dd>velocidad angular de giro de la partícula fluida, <span data-latex="\mathrm{rad/s}">\mathrm{rad/s}</span></dd>
+            <dt><span data-latex="r,\ \theta">r,\ \theta</span></dt><dd>coordenadas polares: radio (<span data-latex="\mathrm{m}">\mathrm{m}</span>) y ángulo (<span data-latex="\mathrm{rad}">\mathrm{rad}</span>)</dd>
+            <dt><span data-latex="u_r,\ u_\theta">u_r,\ u_\theta</span></dt><dd>componentes radial y tangencial de la velocidad, <span data-latex="\mathrm{m/s}">\mathrm{m/s}</span></dd>
+          </dl>
+          <p>Un flujo con <span data-latex="\vec\zeta=0">\vec\zeta=0</span> es <em>irrotacional</em>. La vorticidad nace principalmente de la fricción viscosa en las paredes (capa límite y estelas); lejos de ellas, los flujos que arrancan del reposo suelen mantenerse irrotacionales, lo que simplifica radicalmente las ecuaciones (capítulo 10).</p>
+          <div class="tabla"><table>
+            <thead><tr><th>Flujo</th><th>Campo</th><th>Líneas de corriente</th><th><span data-latex="\zeta_z">\zeta_z</span></th></tr></thead>
+            <tbody>
+              <tr><td>Rotación de sólido rígido</td><td><span data-latex="u_\theta=\omega r">u_\theta=\omega r</span></td><td>círculos</td><td><span data-latex="2\omega">2\omega</span> (rotacional)</td></tr>
+              <tr><td>Vórtice libre (irrotacional)</td><td><span data-latex="u_\theta=K/r">u_\theta=K/r</span></td><td>círculos</td><td><span data-latex="0">0</span> salvo en <span data-latex="r=0">r=0</span></td></tr>
+              <tr><td>Cizalla simple</td><td><span data-latex="u=\dot\gamma y">u=\dot\gamma y</span></td><td>rectas</td><td><span data-latex="-\dot\gamma">-\dot\gamma</span> (rotacional)</td></tr>
+              <tr><td>Deformación pura (ej. 4–6)</td><td><span data-latex="u=0.5+0.8x,\ v=1.5-0.8y">u=0.5+0.8x,\ v=1.5-0.8y</span></td><td>hipérbolas</td><td><span data-latex="0">0</span></td></tr>
+            </tbody>
+          </table></div>
+          <div class="nota"><b>Error típico.</b> Creer que líneas de corriente curvas implican rotación. El vórtice libre tiene trayectorias circulares pero es irrotacional (como las cabinas de una noria, que no giran sobre sí mismas); la cizalla tiene rectas y sí es rotacional.</div>
+        </section>
+
+        <section>
+          <h2>El teorema de transporte de Reynolds pasa de un sistema a un volumen de control</h2>
+          <p>Las leyes fundamentales se formulan para un <em>sistema</em> (masa fija), pero en ingeniería se analiza un <em>volumen de control</em> (<span data-latex="\mathrm{VC}">\mathrm{VC}</span>, región fija o móvil que el fluido atraviesa). Sea <span data-latex="B">B</span> cualquier propiedad extensiva (masa, cantidad de movimiento, momento angular o energía) y <span data-latex="b=B/m">b=B/m</span> su valor por unidad de masa. La tasa de cambio de <span data-latex="B">B</span> del sistema que coincide en ese instante con el <span data-latex="\mathrm{VC}">\mathrm{VC}</span> iguala la variación dentro del <span data-latex="\mathrm{VC}">\mathrm{VC}</span> más el flujo neto que sale por la superficie de control (<span data-latex="\mathrm{SC}">\mathrm{SC}</span>):</p>
+          <div class="clave"><b>Teorema de transporte de Reynolds (RTT)</b><span data-latex="\begin{aligned}\frac{dB_{\text{sis}}}{dt}&amp;=\frac{d}{dt}\int_{\mathrm{VC}}\rho b\,d\mathcal{V}+\int_{\mathrm{SC}}\rho b\,\vec V_r\cdot\vec n\,dA,\qquad \vec V_r=\vec V-\vec V_{\mathrm{SC}}\\ &amp;=\int_{\mathrm{VC}}\frac{\partial(\rho b)}{\partial t}\,d\mathcal{V}+\int_{\mathrm{SC}}\rho b\,\vec V\cdot\vec n\,dA\quad(\text{VC fijo})\end{aligned}\tag{4.8}" data-display>\begin{aligned}\frac{dB_{\text{sis}}}{dt}&amp;=\frac{d}{dt}\int_{\mathrm{VC}}\rho b\,d\mathcal{V}+\int_{\mathrm{SC}}\rho b\,\vec V_r\cdot\vec n\,dA,\qquad \vec V_r=\vec V-\vec V_{\mathrm{SC}}\\ &amp;=\int_{\mathrm{VC}}\frac{\partial(\rho b)}{\partial t}\,d\mathcal{V}+\int_{\mathrm{SC}}\rho b\,\vec V\cdot\vec n\,dA\quad(\text{VC fijo})\end{aligned}\tag{4.8}</span></div>
+          <dl class="donde">
+            <dt><span data-latex="B_{\text{sis}},\ b">B_{\text{sis}},\ b</span></dt><dd>propiedad extensiva del sistema y su densidad por unidad de masa (<span data-latex="b=dB/dm">b=dB/dm</span>)</dd>
+            <dt><span data-latex="\mathrm{VC},\ \mathrm{SC}">\mathrm{VC},\ \mathrm{SC}</span></dt><dd>volumen de control y su superficie de control que lo encierra</dd>
+            <dt><span data-latex="\rho,\ d\mathcal{V},\ dA">\rho,\ d\mathcal{V},\ dA</span></dt><dd>densidad (<span data-latex="\mathrm{kg/m^3}">\mathrm{kg/m^3}</span>), elemento de volumen (<span data-latex="\mathrm{m^3}">\mathrm{m^3}</span>) y elemento de área (<span data-latex="\mathrm{m^2}">\mathrm{m^2}</span>)</dd>
+            <dt><span data-latex="\vec V_r">\vec V_r</span></dt><dd>velocidad relativa del fluido respecto a la frontera (<span data-latex="\vec V_{\mathrm{SC}}=0">\vec V_{\mathrm{SC}}=0</span> si el <span data-latex="\mathrm{VC}">\mathrm{VC}</span> es fijo), <span data-latex="\mathrm{m/s}">\mathrm{m/s}</span></dd>
+            <dt><span data-latex="\vec n">\vec n</span></dt><dd>vector unitario normal hacia afuera de la <span data-latex="\mathrm{SC}">\mathrm{SC}</span> (<span data-latex="\vec V_r\cdot\vec n&gt;0">\vec V_r\cdot\vec n&gt;0</span> en salidas, <span data-latex="&lt;0">&lt;0</span> en entradas), adimensional</dd>
+          </dl>
+          <p>En flujo estacionario la derivada respecto a <span data-latex="t">t</span> del primer término se anula y, con entradas y salidas de propiedades uniformes, el RTT se reduce a <span data-latex="\dfrac{dB_{\text{sis}}}{dt}=\sum_{\mathrm{sal}}\dot m_r\,b-\sum_{\mathrm{ent}}\dot m_r\,b">\dfrac{dB_{\text{sis}}}{dt}=\sum_{\mathrm{sal}}\dot m_r\,b-\sum_{\mathrm{ent}}\dot m_r\,b</span>, donde <span data-latex="\dot m_r=\rho V_{r,n} A">\dot m_r=\rho V_{r,n} A</span> es el flujo másico relativo a la frontera (<span data-latex="\mathrm{kg/s}">\mathrm{kg/s}</span>; igual a <span data-latex="\dot m=\rho V_n A">\dot m=\rho V_n A</span> si el <span data-latex="\mathrm{VC}">\mathrm{VC}</span> es fijo).</p>
+          <div class="tabla"><table>
+            <thead><tr><th>Ley física (sistema)</th><th><span data-latex="B">B</span></th><th><span data-latex="b">b</span></th><th>Ecuación en <span data-latex="\mathrm{VC}">\mathrm{VC}</span></th></tr></thead>
+            <tbody>
+              <tr><td>Conservación de masa</td><td><span data-latex="m">m</span></td><td><span data-latex="1">1</span></td><td>continuidad (capítulo 5)</td></tr>
+              <tr><td>Segunda ley de Newton</td><td><span data-latex="m\vec V">m\vec V</span></td><td><span data-latex="\vec V">\vec V</span></td><td>cantidad de movimiento (capítulo 6)</td></tr>
+              <tr><td>Momento angular</td><td><span data-latex="\vec H">\vec H</span></td><td><span data-latex="\vec r\times\vec V">\vec r\times\vec V</span></td><td>momento angular (capítulo 6)</td></tr>
+              <tr><td>Primera ley</td><td><span data-latex="E">E</span></td><td><span data-latex="e">e</span></td><td>energía (capítulo 5)</td></tr>
+            </tbody>
+          </table></div>
+          <p>El RTT es al volumen finito lo que la derivada material es a la partícula: la integral sobre el <span data-latex="\mathrm{VC}">\mathrm{VC}</span> recoge el cambio local (<span data-latex="\partial/\partial t">\partial/\partial t</span>) y la integral sobre la <span data-latex="\mathrm{SC}">\mathrm{SC}</span> el transporte convectivo (<span data-latex="\vec V\cdot\nabla">\vec V\cdot\nabla</span>). De hecho, al reducir el <span data-latex="\mathrm{VC}">\mathrm{VC}</span> a un punto se recupera <span data-latex="\rho\,Db/Dt">\rho\,Db/Dt</span>.</p>
+          <div class="nota"><b>Volumen móvil.</b> En la superficie siempre entra la velocidad <em>relativa</em> <span data-latex="\vec V_r">\vec V_r</span>. Un chorro a <span data-latex="25\ \mathrm{km/h}">25\ \mathrm{km/h}</span> que golpea un carro que avanza a <span data-latex="10\ \mathrm{km/h}">10\ \mathrm{km/h}</span> entra en su volumen de control a <span data-latex="15\ \mathrm{km/h}">15\ \mathrm{km/h}</span>.</div>
+        </section>
+
+        <section class="resumen">
+          <h2>Lo esencial</h2>
+          <ul>
+            <li>Euleriano: campos <span data-latex="\vec V(x,y,z,t)">\vec V(x,y,z,t)</span> y <span data-latex="P(x,y,z,t)">P(x,y,z,t)</span>. Lagrangiano: <span data-latex="\vec x_p(t)">\vec x_p(t)</span> y <span data-latex="\vec V_p(t)">\vec V_p(t)</span> de cada partícula.</li>
+            <li>Derivada material: <span data-latex="\dfrac{D}{Dt}=\dfrac{\partial}{\partial t}+(\vec V\cdot\nabla)">\dfrac{D}{Dt}=\dfrac{\partial}{\partial t}+(\vec V\cdot\nabla)</span> (cambio local más convectivo).</li>
+            <li>Aceleración: <span data-latex="\vec a=\dfrac{\partial\vec V}{\partial t}+(\vec V\cdot\nabla)\vec V">\vec a=\dfrac{\partial\vec V}{\partial t}+(\vec V\cdot\nabla)\vec V</span>; un flujo estacionario puede tener gran aceleración convectiva.</li>
+            <li>Línea de corriente (<span data-latex="dx/u=dy/v=dz/w">dx/u=dy/v=dz/w</span> a <span data-latex="t">t</span> fijo), trayectoria y línea de traza solo coinciden si el flujo es estacionario.</li>
+            <li>Rotación <span data-latex="\omega_z=\tfrac{1}{2}(\partial v/\partial x-\partial u/\partial y)">\omega_z=\tfrac{1}{2}(\partial v/\partial x-\partial u/\partial y)</span>, deformación angular <span data-latex="\varepsilon_{xy}=\tfrac{1}{2}(\partial u/\partial y+\partial v/\partial x)">\varepsilon_{xy}=\tfrac{1}{2}(\partial u/\partial y+\partial v/\partial x)</span> y deformación lineal <span data-latex="\varepsilon_{xx}=\partial u/\partial x">\varepsilon_{xx}=\partial u/\partial x</span>.</li>
+            <li>Deformación volumétrica <span data-latex="\dfrac{1}{\mathcal{V}}\dfrac{D\mathcal{V}}{Dt}=\nabla\cdot\vec V">\dfrac{1}{\mathcal{V}}\dfrac{D\mathcal{V}}{Dt}=\nabla\cdot\vec V</span> (<span data-latex="=0">=0</span> si es incompresible).</li>
+            <li>Vorticidad <span data-latex="\vec\zeta=\nabla\times\vec V=2\vec\omega">\vec\zeta=\nabla\times\vec V=2\vec\omega</span>; flujo irrotacional si <span data-latex="\vec\zeta=0">\vec\zeta=0</span>.</li>
+            <li>RTT: <span data-latex="\dfrac{dB_{\text{sis}}}{dt}=\dfrac{d}{dt}\displaystyle\int_{\mathrm{VC}}\rho b\,d\mathcal{V}+\int_{\mathrm{SC}}\rho b\,\vec V_r\cdot\vec n\,dA">\dfrac{dB_{\text{sis}}}{dt}=\dfrac{d}{dt}\displaystyle\int_{\mathrm{VC}}\rho b\,d\mathcal{V}+\int_{\mathrm{SC}}\rho b\,\vec V_r\cdot\vec n\,dA</span>, con <span data-latex="\vec V_r=\vec V-\vec V_{\mathrm{SC}}">\vec V_r=\vec V-\vec V_{\mathrm{SC}}</span>.</li>
+          </ul>
+          <h3>Errores típicos</h3>
+          <ul>
+            <li>Confundir flujo estacionario con aceleración nula.</li>
+            <li>Interpretar una fotografía de humo en flujo no estacionario como líneas de corriente.</li>
+            <li>Asociar curvatura de las líneas de corriente con vorticidad.</li>
+            <li>Usar la velocidad absoluta en lugar de <span data-latex="\vec V_r">\vec V_r</span> sobre la frontera de un <span data-latex="\mathrm{VC}">\mathrm{VC}</span> móvil.</li>
+          </ul>
+          <h3>Comprueba</h3>
+          <details class="prob"><summary>Una tobera de <span data-latex="99\ \mathrm{mm}">99\ \mathrm{mm}</span> reduce el diámetro de <span data-latex="10.7">10.7</span> a <span data-latex="4.6\ \mathrm{mm}">4.6\ \mathrm{mm}</span> con <span data-latex="Q=3.18\ \mathrm{L/min}">Q=3.18\ \mathrm{L/min}</span>. Estima la aceleración media en el eje.</summary>
+            <p><span data-latex="Q=5.30\times 10^{-5}\ \mathrm{m^3/s}">Q=5.30\times 10^{-5}\ \mathrm{m^3/s}</span>. Entonces <span data-latex="u_1=4Q/(\pi D_1^2)=5.30\times 10^{-5}/8.99\times 10^{-5}=0.589\ \mathrm{m/s}">u_1=4Q/(\pi D_1^2)=5.30\times 10^{-5}/8.99\times 10^{-5}=0.589\ \mathrm{m/s}</span> y <span data-latex="u_2=5.30\times 10^{-5}/1.66\times 10^{-5}=3.19\ \mathrm{m/s}">u_2=5.30\times 10^{-5}/1.66\times 10^{-5}=3.19\ \mathrm{m/s}</span>. Luego <span data-latex="a_{x,\mathrm{med}}\approx (u_2^2-u_1^2)/(2L)=(10.17-0.35)/0.198\approx 49.6\ \mathrm{m/s^2}">a_{x,\mathrm{med}}\approx (u_2^2-u_1^2)/(2L)=(10.17-0.35)/0.198\approx 49.6\ \mathrm{m/s^2}</span>, unas cinco veces <span data-latex="g">g</span>, pese a ser estacionario.</p></details>
+          <details class="prob"><summary>Para <span data-latex="\vec V=(0.5+0.8x)\,\hat i+(1.5-0.8y)\,\hat j\ \mathrm{m/s}">\vec V=(0.5+0.8x)\,\hat i+(1.5-0.8y)\,\hat j\ \mathrm{m/s}</span>, calcula la aceleración en <span data-latex="(2,\ 3)\ \mathrm{m}">(2,\ 3)\ \mathrm{m}</span>.</summary>
+            <p>Flujo estacionario 2D: <span data-latex="a_x=u\,\partial u/\partial x=(0.5+1.6)(0.8)=1.68\ \mathrm{m/s^2}">a_x=u\,\partial u/\partial x=(0.5+1.6)(0.8)=1.68\ \mathrm{m/s^2}</span>; <span data-latex="a_y=v\,\partial v/\partial y=(1.5-2.4)(-0.8)=0.72\ \mathrm{m/s^2}">a_y=v\,\partial v/\partial y=(1.5-2.4)(-0.8)=0.72\ \mathrm{m/s^2}</span>. Magnitud <span data-latex="|\vec a|=\sqrt{1.68^2+0.72^2}=1.83\ \mathrm{m/s^2}">|\vec a|=\sqrt{1.68^2+0.72^2}=1.83\ \mathrm{m/s^2}</span>.</p></details>
+          <details class="prob"><summary>Obtén las líneas de corriente del campo anterior.</summary>
+            <p><span data-latex="\dfrac{dy}{dx}=\dfrac{v}{u}=\dfrac{1.5-0.8y}{0.5+0.8x}">\dfrac{dy}{dx}=\dfrac{v}{u}=\dfrac{1.5-0.8y}{0.5+0.8x}</span>. Separando variables, <span data-latex="\dfrac{dy}{1.5-0.8y}=\dfrac{dx}{0.5+0.8x}">\dfrac{dy}{1.5-0.8y}=\dfrac{dx}{0.5+0.8x}</span>, que integra a <span data-latex="-\ln|1.5-0.8y|=\ln|0.5+0.8x|+c">-\ln|1.5-0.8y|=\ln|0.5+0.8x|+c</span>, es decir <span data-latex="(0.5+0.8x)(1.5-0.8y)=C">(0.5+0.8x)(1.5-0.8y)=C</span>: hipérbolas centradas en el punto de estancamiento <span data-latex="(-0.625,\ 1.875)\ \mathrm{m}">(-0.625,\ 1.875)\ \mathrm{m}</span>.</p></details>
+          <details class="prob"><summary>Aceite entre dos placas separadas <span data-latex="h=4\ \mathrm{mm}">h=4\ \mathrm{mm}</span>; la superior se mueve a <span data-latex="U=2\ \mathrm{m/s}">U=2\ \mathrm{m/s}</span> con perfil <span data-latex="u=Uy/h">u=Uy/h</span>. ¿Vorticidad y velocidad angular de las partículas?</summary>
+            <p><span data-latex="\zeta_z=\partial v/\partial x-\partial u/\partial y=0-U/h=-2/0.004=-500\ \mathrm{s^{-1}}">\zeta_z=\partial v/\partial x-\partial u/\partial y=0-U/h=-2/0.004=-500\ \mathrm{s^{-1}}</span>. La velocidad angular es <span data-latex="\omega_z=\zeta_z/2=-250\ \mathrm{rad/s}">\omega_z=\zeta_z/2=-250\ \mathrm{rad/s}</span>: las partículas giran en sentido horario aunque las líneas de corriente sean rectas.</p></details>
+        </section>
+      </article>
+      <nav class="sigue" aria-label="Navegación entre capítulos" data-no-subrayar>
+        <a href="cap03.html">← 3. Presión y estática de fluidos</a>
+        <a href="cap05.html">5. Masa, Bernoulli y energía →</a>
+      </nav>
+    </main>
+  </div>
+</body>
+</html>

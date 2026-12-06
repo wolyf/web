@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <!-- Política de contenido: solo recursos del propio sitio (ver CLAUDE.md, «Endurecimiento del sitio») -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.github.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>5. Masa, Bernoulli y energía · Mecánica de fluidos · Wolfgang Reséndiz</title>
+  <meta name="description" content="Conservación de masa, ecuación de Bernoulli, línea de energía y balance de energía con pérdidas.">
+
+  <!-- Buscadores: dirección principal y vista previa al compartir -->
+  <link rel="canonical" href="https://wolyf.github.io/web/guia-fluidos/cap05.html">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="es_MX">
+  <meta property="og:site_name" content="Wolfgang Reséndiz">
+  <meta property="og:title" content="5. Masa, Bernoulli y energía · Mecánica de fluidos">
+  <meta property="og:description" content="Conservación de masa, ecuación de Bernoulli, línea de energía y balance de energía con pérdidas.">
+  <meta property="og:url" content="https://wolyf.github.io/web/guia-fluidos/cap05.html">
+  <meta property="og:image" content="https://wolyf.github.io/web/img/vista-previa.png">
+
+  <!-- Color de la barra del navegador en celular -->
+  <meta name="theme-color" content="#fafbfd" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#14161a" media="(prefers-color-scheme: dark)">
+
+  <!-- Ícono: la cara de Darwin (zona general) -->
+  <link rel="icon" href="../img/darwin-cara.svg" type="image/svg+xml">
+
+  <!-- KaTeX 0.16.11 (copia local en js/vendor/katex/) y estilos del proyecto -->
+  <link rel="stylesheet" href="../js/vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="css/fluidos.css">
+
+  <!-- Tema y color de acento (zona general): sin defer, para aplicarlos antes de pintar -->
+  <script src="../js/tema.js"></script>
+
+  <!-- Darwin, la gatita del sitio (zona general, no se edita desde aquí) -->
+  <script src="../js/darwin.js" defer></script>
+
+  <!-- KaTeX y scripts del capítulo -->
+  <script src="../js/vendor/katex/katex.min.js" defer></script>
+  <script src="js/core.js" defer></script>
+  <script src="js/cap05.js" defer></script>
+</head>
+<body>
+  <a class="saltar" href="#vista">Saltar al contenido</a>
+
+  <header class="top" data-no-subrayar>
+    <div class="top__barra">
+      <div class="top__izquierda">
+        <a class="brand" href="../index.html">Wolfgang Reséndiz</a>
+        <span class="top__sep" aria-hidden="true">/</span>
+        <a class="guia-marca" href="index.html">Mecánica de fluidos</a>
+      </div>
+      <div class="ajustes">
+        <button class="ajuste" type="button" data-tema-accion="acento" aria-label="Cambiar color de acento">
+          <span class="ajuste__punto"></span>
+        </button>
+        <button class="ajuste" type="button" data-tema-accion="tema" aria-label="Cambiar tema">
+          <svg class="icono-luna" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+          <svg class="icono-sol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        </button>
+      </div>
+    </div>
+    <nav class="caps scroll" id="nav" aria-label="Capítulos"></nav>
+  </header>
+
+  <div class="marco">
+    <aside class="lado" aria-label="Índice de capítulos" data-no-subrayar>
+      <ol id="indice"></ol>
+    </aside>
+
+    <main id="vista" tabindex="-1">
+      <article class="cap" data-cap="5">
+        <header class="cap-head">
+          <p class="num">Capítulo 5</p>
+          <h1>Ecuaciones de masa, Bernoulli y energía</h1>
+          <p class="lead">Tres balances resuelven casi todo el flujo en conductos: la masa se conserva (<span data-latex="\dot m=\rho V A">\dot m=\rho V A</span>), la energía mecánica se intercambia entre presión, velocidad y altura (<span data-latex="P/\rho g+V^2/2g+z">P/\rho g+V^2/2g+z</span>), y bombas, turbinas y fricción la elevan o la disipan.</p>
+        </header>
+
+        <section>
+          <h2>Lo que entra menos lo que sale es lo que se acumula</h2>
+          <p>El flujo másico (mass flow rate) que cruza una sección transversal <span data-latex="A_c">A_c</span> es <span data-latex="\dot m=\int_{A_c}\rho V_n\,dA">\dot m=\int_{A_c}\rho V_n\,dA</span>, donde <span data-latex="V_n">V_n</span> es la velocidad normal al área. Con la velocidad media <span data-latex="V">V</span> se escribe <span data-latex="\dot m=\rho V A_c">\dot m=\rho V A_c</span>, y el caudal volumétrico es <span data-latex="\dot V=V A_c">\dot V=V A_c</span> (<span data-latex="\mathrm{m^3/s}">\mathrm{m^3/s}</span>). Aplicando el teorema de transporte de Reynolds (<span data-latex="b=1">b=1</span>) a un volumen de control (<span data-latex="\mathrm{VC}">\mathrm{VC}</span>):</p>
+          <div class="clave"><b>Conservación de la masa</b><span data-latex="\begin{aligned}\frac{d}{dt}\int_{\mathrm{VC}}\rho\,d\mathcal{V}+\int_{\mathrm{SC}}\rho(\vec V_r\cdot\vec n)\,dA&amp;=0\\ \frac{dm_{\mathrm{VC}}}{dt}=\sum_{\mathrm{ent}}\dot m-\sum_{\mathrm{sal}}\dot m\quad\Longrightarrow\quad \rho_1V_1A_1&amp;=\rho_2V_2A_2\ \ (\text{estacionario, 1 ent./sal.})\end{aligned}\tag{5.1}" data-display>\begin{aligned}\frac{d}{dt}\int_{\mathrm{VC}}\rho\,d\mathcal{V}+\int_{\mathrm{SC}}\rho(\vec V_r\cdot\vec n)\,dA&amp;=0\\ \frac{dm_{\mathrm{VC}}}{dt}=\sum_{\mathrm{ent}}\dot m-\sum_{\mathrm{sal}}\dot m\quad\Longrightarrow\quad \rho_1V_1A_1&amp;=\rho_2V_2A_2\ \ (\text{estacionario, 1 ent./sal.})\end{aligned}\tag{5.1}</span></div>
+          <dl class="donde">
+            <dt><span data-latex="m_{\mathrm{VC}}">m_{\mathrm{VC}}</span></dt><dd>masa instantánea contenida dentro del volumen de control, <span data-latex="\mathrm{kg}">\mathrm{kg}</span></dd>
+            <dt><span data-latex="\dot m">\dot m</span></dt><dd>flujo másico, <span data-latex="\dot m=\rho V A_c">\dot m=\rho V A_c</span>, <span data-latex="\mathrm{kg/s}">\mathrm{kg/s}</span></dd>
+            <dt><span data-latex="\rho,\ V,\ A">\rho,\ V,\ A</span></dt><dd>densidad (<span data-latex="\mathrm{kg/m^3}">\mathrm{kg/m^3}</span>), velocidad media (<span data-latex="\mathrm{m/s}">\mathrm{m/s}</span>) y área transversal (<span data-latex="\mathrm{m^2}">\mathrm{m^2}</span>)</dd>
+            <dt><span data-latex="\vec V_r,\ \vec n">\vec V_r,\ \vec n</span></dt><dd>velocidad relativa a la <span data-latex="\mathrm{SC}">\mathrm{SC}</span> (<span data-latex="\mathrm{m/s}">\mathrm{m/s}</span>) y normal unitaria saliente</dd>
+          </dl>
+          <p>Si además el flujo es incompresible (<span data-latex="\rho_1=\rho_2">\rho_1=\rho_2</span>), se conserva el caudal volumétrico: <span data-latex="V_1A_1=V_2A_2">V_1A_1=V_2A_2</span>. Reducir el diámetro a la mitad multiplica la velocidad por cuatro.</p>
+          <div class="nota"><b>Error típico.</b> Aplicar <span data-latex="V_1A_1=V_2A_2">V_1A_1=V_2A_2</span> a un gas cuya densidad cambia mucho (toberas, compresores). En flujo estacionario lo que siempre se conserva es la masa (<span data-latex="\rho_1V_1A_1=\rho_2V_2A_2">\rho_1V_1A_1=\rho_2V_2A_2</span>), no el volumen.</div>
+        </section>
+
+        <section>
+          <h2>La energía mecánica es la parte útil y la eficiencia mide cuánta se conserva</h2>
+          <p>La <em>energía mecánica</em> por unidad de masa de un fluido que fluye es aquella que un dispositivo ideal podría convertir íntegramente en trabajo de eje: suma energía de flujo (<span data-latex="P/\rho">P/\rho</span>), energía cinética (<span data-latex="V^2/2">V^2/2</span>) y energía potencial (<span data-latex="gz">gz</span>). La energía térmica interna no cuenta porque no se convierte directamente en trabajo mecánico.</p>
+          <div class="clave"><b>Energía mecánica por unidad de masa</b><span data-latex="e_{\mathrm{mec}}=\frac{P}{\rho}+\frac{V^2}{2}+gz,\qquad \Delta\dot E_{\mathrm{mec}}=\dot m\,(e_{\mathrm{mec,sal}}-e_{\mathrm{mec,ent}})\tag{5.2}" data-display>e_{\mathrm{mec}}=\frac{P}{\rho}+\frac{V^2}{2}+gz,\qquad \Delta\dot E_{\mathrm{mec}}=\dot m\,(e_{\mathrm{mec,sal}}-e_{\mathrm{mec,ent}})\tag{5.2}</span></div>
+          <dl class="donde">
+            <dt><span data-latex="e_{\mathrm{mec}}">e_{\mathrm{mec}}</span></dt><dd>energía mecánica específica del fluido en movimiento, <span data-latex="\mathrm{J/kg}=\mathrm{m^2/s^2}">\mathrm{J/kg}=\mathrm{m^2/s^2}</span></dd>
+            <dt><span data-latex="P,\ \rho,\ V,\ z">P,\ \rho,\ V,\ z</span></dt><dd>presión (<span data-latex="\mathrm{Pa}">\mathrm{Pa}</span>), densidad (<span data-latex="\mathrm{kg/m^3}">\mathrm{kg/m^3}</span>), rapidez (<span data-latex="\mathrm{m/s}">\mathrm{m/s}</span>) y elevación (<span data-latex="\mathrm{m}">\mathrm{m}</span>)</dd>
+            <dt><span data-latex="\Delta\dot E_{\mathrm{mec}}">\Delta\dot E_{\mathrm{mec}}</span></dt><dd>tasa neta de aumento o pérdida de energía mecánica en el flujo, <span data-latex="\mathrm{W}">\mathrm{W}</span></dd>
+          </dl>
+          <p>Una bomba entrega energía mecánica al fluido (<span data-latex="\Delta\dot E_{\mathrm{mec}}&gt;0">\Delta\dot E_{\mathrm{mec}}&gt;0</span>) y una turbina la extrae (<span data-latex="\Delta\dot E_{\mathrm{mec}}&lt;0">\Delta\dot E_{\mathrm{mec}}&lt;0</span>). Sus eficiencias comparan lo que el fluido gana o cede con la potencia mecánica en el eje:</p>
+          <div class="clave"><b>Eficiencias de bomba y turbina</b><span data-latex="\eta_{\mathrm{bomba}}=\frac{\Delta\dot E_{\mathrm{mec}}}{\dot W_{\mathrm{eje}}}=\frac{\dot W_{\mathrm{bomba,u}}}{\dot W_{\mathrm{bomba}}},\qquad \eta_{\mathrm{turbina}}=\frac{\dot W_{\mathrm{eje}}}{|\Delta\dot E_{\mathrm{mec}}|}=\frac{\dot W_{\mathrm{turbina}}}{\dot W_{\mathrm{turbina,e}}}\tag{5.3}" data-display>\eta_{\mathrm{bomba}}=\frac{\Delta\dot E_{\mathrm{mec}}}{\dot W_{\mathrm{eje}}}=\frac{\dot W_{\mathrm{bomba,u}}}{\dot W_{\mathrm{bomba}}},\qquad \eta_{\mathrm{turbina}}=\frac{\dot W_{\mathrm{eje}}}{|\Delta\dot E_{\mathrm{mec}}|}=\frac{\dot W_{\mathrm{turbina}}}{\dot W_{\mathrm{turbina,e}}}\tag{5.3}</span></div>
+          <dl class="donde">
+            <dt><span data-latex="\eta_{\mathrm{bomba}},\ \eta_{\mathrm{turbina}}">\eta_{\mathrm{bomba}},\ \eta_{\mathrm{turbina}}</span></dt><dd>eficiencias mecánicas de bomba y turbina (<span data-latex="0&lt;\eta&lt;1">0&lt;\eta&lt;1</span>), adimensionales</dd>
+            <dt><span data-latex="\dot W_{\mathrm{eje}}">\dot W_{\mathrm{eje}}</span></dt><dd>potencia transmitida por el eje rotatorio, <span data-latex="\mathrm{W}">\mathrm{W}</span></dd>
+            <dt><span data-latex="\dot W_{\mathrm{bomba,u}},\ \dot W_{\mathrm{turbina,e}}">\dot W_{\mathrm{bomba,u}},\ \dot W_{\mathrm{turbina,e}}</span></dt><dd>potencia útil entregada al fluido (<span data-latex="\Delta\dot E_{\mathrm{mec}}">\Delta\dot E_{\mathrm{mec}}</span>) o extraída de él (<span data-latex="|\Delta\dot E_{\mathrm{mec}}|">|\Delta\dot E_{\mathrm{mec}}|</span>), <span data-latex="\mathrm{W}">\mathrm{W}</span></dd>
+          </dl>
+          <p>Si hay motor o generador eléctrico acoplado (<span data-latex="\eta_{\mathrm{motor}}=\dot W_{\mathrm{eje,sal}}/\dot W_{\text{eléc,ent}}">\eta_{\mathrm{motor}}=\dot W_{\mathrm{eje,sal}}/\dot W_{\text{eléc,ent}}</span>, <span data-latex="\eta_{\mathrm{gen}}=\dot W_{\text{eléc,sal}}/\dot W_{\mathrm{eje,ent}}">\eta_{\mathrm{gen}}=\dot W_{\text{eléc,sal}}/\dot W_{\mathrm{eje,ent}}</span>), las eficiencias se multiplican: <span data-latex="\eta_{\text{bomba-motor}}=\eta_{\mathrm{bomba}}\,\eta_{\mathrm{motor}}">\eta_{\text{bomba-motor}}=\eta_{\mathrm{bomba}}\,\eta_{\mathrm{motor}}</span> y <span data-latex="\eta_{\text{turbina-gen}}=\eta_{\mathrm{turbina}}\,\eta_{\mathrm{gen}}">\eta_{\text{turbina-gen}}=\eta_{\mathrm{turbina}}\,\eta_{\mathrm{gen}}</span>. Las grandes turbinas hidráulicas superan el <span data-latex="90\,\%">90\,\%</span>; una bomba pequeña ronda entre <span data-latex="50">50</span> y <span data-latex="70\,\%">70\,\%</span>.</p>
+          <div class="nota"><b>Regla para no invertirla.</b> La eficiencia siempre es menor que <span data-latex="1">1</span>: la bomba exige en el eje más potencia de la que recibe el fluido (<span data-latex="\dot W_{\mathrm{eje}}=\dot W_u/\eta">\dot W_{\mathrm{eje}}=\dot W_u/\eta</span>); la turbina entrega en el eje menos de lo que cede el fluido (<span data-latex="\dot W_{\mathrm{eje}}=\eta\,\dot W_e">\dot W_{\mathrm{eje}}=\eta\,\dot W_e</span>).</div>
+        </section>
+
+        <section>
+          <h2>Sin fricción, presión, velocidad y altura se intercambian a suma constante</h2>
+          <p>Aplica la segunda ley de Newton a una partícula fluida sobre una línea de corriente de coordenada <span data-latex="s">s</span>, sin fuerzas viscosas:</p>
+          <ol>
+            <li>En flujo estacionario, las fuerzas de presión y peso equilibran a la aceleración convectiva: <span data-latex="\rho V\,\dfrac{dV}{ds}=-\dfrac{dP}{ds}-\rho g\,\dfrac{dz}{ds}">\rho V\,\dfrac{dV}{ds}=-\dfrac{dP}{ds}-\rho g\,\dfrac{dz}{ds}</span>.</li>
+            <li>Multiplicando por <span data-latex="ds/\rho">ds/\rho</span> se obtiene <span data-latex="\dfrac{dP}{\rho}+d\!\left(\tfrac{1}{2}V^2\right)+g\,dz=0">\dfrac{dP}{\rho}+d\!\left(\tfrac{1}{2}V^2\right)+g\,dz=0</span>, que con <span data-latex="\rho">\rho</span> constante se integra directo y, dividida entre <span data-latex="g">g</span>, expresa cada término en metros de columna de fluido (<em>carga</em> o head):</li>
+          </ol>
+          <div class="clave"><b>Ecuación de Bernoulli</b><span data-latex="\frac{P_1}{\rho g}+\frac{V_1^2}{2g}+z_1=\frac{P_2}{\rho g}+\frac{V_2^2}{2g}+z_2=H\tag{5.4}" data-display>\frac{P_1}{\rho g}+\frac{V_1^2}{2g}+z_1=\frac{P_2}{\rho g}+\frac{V_2^2}{2g}+z_2=H\tag{5.4}</span></div>
+          <dl class="donde">
+            <dt><span data-latex="P/(\rho g)">P/(\rho g)</span></dt><dd>carga de presión (presión estática en metros de columna), <span data-latex="\mathrm{m}">\mathrm{m}</span></dd>
+            <dt><span data-latex="V^2/(2g)">V^2/(2g)</span></dt><dd>carga de velocidad (energía cinética por unidad de peso), <span data-latex="\mathrm{m}">\mathrm{m}</span></dd>
+            <dt><span data-latex="z">z</span></dt><dd>carga de elevación respecto a un nivel de referencia, <span data-latex="\mathrm{m}">\mathrm{m}</span></dd>
+            <dt><span data-latex="H">H</span></dt><dd>carga total mecánica constante a lo largo de la línea de corriente, <span data-latex="\mathrm{m}">\mathrm{m}</span></dd>
+          </dl>
+          <p>Bernoulli solo vale si se cumplen todas sus hipótesis: flujo estacionario, incompresible (<span data-latex="\mathrm{Ma}&lt;0.3">\mathrm{Ma}&lt;0.3</span> en gases), fricción despreciable, sin trabajo de eje ni transferencia de calor entre <span data-latex="1">1</span> y <span data-latex="2">2</span>, y ambos puntos sobre la misma línea de corriente (o en flujo irrotacional). En dirección <em>normal</em> a las líneas de corriente de radio de curvatura <span data-latex="R">R</span> en flujo plano horizontal se cumple <span data-latex="\partial P/\partial n=\rho V^2/R">\partial P/\partial n=\rho V^2/R</span>: la presión es menor en el lado cóncavo (interior de la curva) que en el exterior. Multiplicada por <span data-latex="\rho">\rho</span>, la suma <span data-latex="P+\tfrac{1}{2}\rho V^2+\rho g z">P+\tfrac{1}{2}\rho V^2+\rho g z</span> representa la presión total.</p>
+          <p>Su aplicación clásica es el chorro de un tanque abierto: entre la superficie libre (<span data-latex="V\approx 0">V\approx 0</span>, <span data-latex="P_{\mathrm{atm}}">P_{\mathrm{atm}}</span>) y el chorro (<span data-latex="P_{\mathrm{atm}}">P_{\mathrm{atm}}</span>) da la rapidez de Torricelli <span data-latex="V=\sqrt{2gh}">V=\sqrt{2gh}</span>. Combinada con la conservación de masa <span data-latex="A_t\,dh/dt=-C_d A_o V">A_t\,dh/dt=-C_d A_o V</span>, donde <span data-latex="C_d">C_d</span> es el coeficiente de descarga, determina el vaciado:</p>
+          <div class="sim" id="c05-tanque">
+            <h3>Vaciado de un tanque por un orificio</h3>
+            <div class="fig"><svg role="img" aria-label="Nivel del tanque contra el tiempo: solución exacta y RK4"></svg></div>
+            <div class="ctls" data-no-subrayar>
+              <label class="ctl"><span>Diámetro del tanque <span data-latex="D_t">D_t</span> <output data-u=" m"></output></span><input type="range" name="Dt" min="0.3" max="2" step="0.05" value="1"></label>
+              <label class="ctl"><span>Diámetro del orificio <span data-latex="d">d</span> <output data-u=" cm"></output></span><input type="range" name="d" min="1" max="10" step="0.5" value="3"></label>
+              <label class="ctl"><span>Altura inicial <span data-latex="h_0">h_0</span> <output data-u=" m"></output></span><input type="range" name="h0" min="0.5" max="5" step="0.1" value="2"></label>
+              <label class="ctl"><span>Coeficiente de descarga <span data-latex="C_d">C_d</span> <output></output></span><input type="range" name="Cd" min="0.6" max="1" step="0.01" value="1"></label>
+              <label class="ctl"><span>Pasos de RK4 <span data-latex="N">N</span> <output></output></span><input type="range" name="N" min="3" max="40" step="1" value="8"></label>
+              <div class="btns"><button class="btn" type="button" data-a="play">Animar</button></div>
+              <dl class="lectura"><div><dt>Tiempo de vaciado</dt><dd id="c05-te"></dd></div><div><dt>Chorro inicial <span data-latex="V_0">V_0</span></dt><dd id="c05-v0"></dd></div><div><dt>Caudal inicial</dt><dd id="c05-q0"></dd></div><div><dt>Error máx. RK4</dt><dd id="c05-er"></dd></div></dl>
+            </div>
+            <p class="pie">Integra <span data-latex="dh/dt=-C_d(A_o/A_t)\sqrt{2gh}">dh/dt=-C_d(A_o/A_t)\sqrt{2gh}</span> con RK4 (puntos) frente a la solución exacta <span data-latex="\sqrt{h}=\sqrt{h_0}-\tfrac{1}{2}C_d(A_o/A_t)\sqrt{2g}\,t">\sqrt{h}=\sqrt{h_0}-\tfrac{1}{2}C_d(A_o/A_t)\sqrt{2g}\,t</span> (curva). El caudal decrece como <span data-latex="\sqrt{h}">\sqrt{h}</span>: vaciar la segunda mitad tarda más que la primera. (Incluye coeficiente de descarga <span data-latex="C_d">C_d</span> e integración numérica RK4.)</p>
+          </div>
+          <div class="nota"><b>Intuición.</b> El tiempo total de vaciado es <span data-latex="t_v=\dfrac{A_t}{C_d A_o}\sqrt{\dfrac{2h_0}{g}}">t_v=\dfrac{A_t}{C_d A_o}\sqrt{\dfrac{2h_0}{g}}</span>: crece con <span data-latex="\sqrt{h_0}">\sqrt{h_0}</span> y con <span data-latex="(D_t/d)^2">(D_t/d)^2</span>. Un orificio de arista viva tiene <span data-latex="C_d\approx 0.61">C_d\approx 0.61</span> por la contracción del chorro (vena contracta).</div>
+        </section>
+
+        <section>
+          <h2>Donde el fluido acelera la presión cae, y eso permite medir caudales</h2>
+          <p>En un tubo de Venturi horizontal, la continuidad impone <span data-latex="V_1=V_2(A_2/A_1)=V_2\beta^2">V_1=V_2(A_2/A_1)=V_2\beta^2</span> (con <span data-latex="\beta=d/D">\beta=d/D</span>) y Bernoulli convierte esa aceleración en una caída de presión <span data-latex="P_1-P_2=\tfrac{1}{2}\rho(V_2^2-V_1^2)=\tfrac{1}{2}\rho V_2^2(1-\beta^4)">P_1-P_2=\tfrac{1}{2}\rho(V_2^2-V_1^2)=\tfrac{1}{2}\rho V_2^2(1-\beta^4)</span>. Despejando <span data-latex="\dot V=A_2 V_2">\dot V=A_2 V_2</span>:</p>
+          <div class="clave"><b>Medidor Venturi (ideal)</b><span data-latex="\dot V=A_2\sqrt{\frac{2\,(P_1-P_2)}{\rho\,(1-\beta^4)}},\qquad \beta=\frac{d}{D}\tag{5.5}" data-display>\dot V=A_2\sqrt{\frac{2\,(P_1-P_2)}{\rho\,(1-\beta^4)}},\qquad \beta=\frac{d}{D}\tag{5.5}</span></div>
+          <dl class="donde">
+            <dt><span data-latex="\dot V">\dot V</span></dt><dd>caudal volumétrico ideal en el conducto, <span data-latex="\mathrm{m^3/s}">\mathrm{m^3/s}</span></dd>
+            <dt><span data-latex="A_2">A_2</span></dt><dd>área de la sección de garganta (<span data-latex="\pi d^2/4">\pi d^2/4</span>), <span data-latex="\mathrm{m^2}">\mathrm{m^2}</span></dd>
+            <dt><span data-latex="P_1-P_2">P_1-P_2</span></dt><dd>diferencia de presión estática entre la entrada y la garganta, <span data-latex="\mathrm{Pa}">\mathrm{Pa}</span></dd>
+            <dt><span data-latex="\beta">\beta</span></dt><dd>razón de diámetros garganta a tubo (<span data-latex="d/D">d/D</span>), adimensional</dd>
+            <dt><span data-latex="\rho">\rho</span></dt><dd>densidad del fluido, <span data-latex="\mathrm{kg/m^3}">\mathrm{kg/m^3}</span></dd>
+          </dl>
+          <p>La presión en la garganta no puede caer sin límite: si alcanza la presión de vapor <span data-latex="P_v">P_v</span> (<span data-latex="2.34\ \mathrm{kPa}">2.34\ \mathrm{kPa}</span> para agua a <span data-latex="20\ ^\circ\mathrm{C}">20\ ^\circ\mathrm{C}</span>), aparece <em>cavitación</em> y Bernoulli deja de aplicarse.</p>
+          <div class="sim" id="c05-venturi">
+            <h3>Tubo de Venturi y cavitación</h3>
+            <div class="fig alta"><svg role="img" aria-label="Geometría del Venturi y presión absoluta a lo largo del eje"></svg></div>
+            <div class="ctls" data-no-subrayar>
+              <label class="ctl"><span>Caudal <span data-latex="\dot V">\dot V</span> <output data-u=" L/s"></output></span><input type="range" name="Q" min="2" max="60" step="1" value="30"></label>
+              <label class="ctl"><span>Diámetro de garganta <span data-latex="d">d</span> <output data-u=" cm"></output></span><input type="range" name="d" min="3" max="9" step="0.1" value="5"></label>
+              <label class="ctl"><span>Presión de entrada <span data-latex="P_1">P_1</span> (abs.) <output data-u=" kPa"></output></span><input type="range" name="P1" min="100" max="400" step="5" value="150"></label>
+              <dl class="lectura"><div><dt><span data-latex="V_1">V_1</span> entrada</dt><dd id="c05-v1"></dd></div><div><dt><span data-latex="V_2">V_2</span> garganta</dt><dd id="c05-v2"></dd></div><div><dt><span data-latex="P_1-P_2">P_1-P_2</span></dt><dd id="c05-dp"></dd></div><div><dt><span data-latex="P_2">P_2</span> absoluta</dt><dd id="c05-p2"></dd></div><div><dt>Estado</dt><dd id="c05-cav"></dd></div></dl>
+            </div>
+            <p class="pie">Agua a <span data-latex="20\ ^\circ\mathrm{C}">20\ ^\circ\mathrm{C}</span>, <span data-latex="D=10\ \mathrm{cm}">D=10\ \mathrm{cm}</span>. Resuelve <span data-latex="V(x)=\dot V/A(x)">V(x)=\dot V/A(x)</span> y <span data-latex="P(x)=P_1+\tfrac{1}{2}\rho\,(V_1^2-V(x)^2)">P(x)=P_1+\tfrac{1}{2}\rho\,(V_1^2-V(x)^2)</span>. Cavita si <span data-latex="P_2&lt;P_v=2.34\ \mathrm{kPa}">P_2&lt;P_v=2.34\ \mathrm{kPa}</span>. (El medidor Venturi se retoma en el capítulo 8.)</p>
+          </div>
+          <p>El <em>tubo de Pitot</em> aplica la misma idea al revés: detiene el fluido en un punto de estancamiento hasta <span data-latex="V=0">V=0</span>, alcanzando la presión de estancamiento <span data-latex="P_0=P+\tfrac{1}{2}\rho V^2">P_0=P+\tfrac{1}{2}\rho V^2</span>. Midiendo también la presión estática <span data-latex="P">P</span>:</p>
+          <div class="clave"><b>Tubo de Pitot</b><span data-latex="V=\sqrt{\frac{2\,(P_0-P)}{\rho}}\tag{5.6}" data-display>V=\sqrt{\frac{2\,(P_0-P)}{\rho}}\tag{5.6}</span></div>
+          <dl class="donde">
+            <dt><span data-latex="V">V</span></dt><dd>rapidez local del flujo sin perturbar, <span data-latex="\mathrm{m/s}">\mathrm{m/s}</span></dd>
+            <dt><span data-latex="P_0,\ P">P_0,\ P</span></dt><dd>presión de estancamiento (total) y presión estática en el punto, <span data-latex="\mathrm{Pa}">\mathrm{Pa}</span></dd>
+            <dt><span data-latex="\rho">\rho</span></dt><dd>densidad del fluido, <span data-latex="\mathrm{kg/m^3}">\mathrm{kg/m^3}</span></dd>
+          </dl>
+          <div class="nota"><b>Error típico.</b> Mezclar presión manométrica y absoluta en un mismo balance. Para diferencias <span data-latex="P_1-P_2">P_1-P_2</span> sirven ambas siempre que seas consistente, pero verificar cavitación (<span data-latex="P_2&gt;P_v">P_2&gt;P_v</span>) exige siempre presión absoluta.</div>
+        </section>
+
+        <section>
+          <h2>La ecuación de energía suma lo que dan las bombas y resta turbinas y pérdidas</h2>
+          <p>Por la primera ley de la termodinámica en un volumen de control (RTT con <span data-latex="b=e=u+V^2/2+gz">b=e=u+V^2/2+gz</span>), el flujo que cruza la frontera realiza trabajo de flujo <span data-latex="P/\rho">P/\rho</span>, que se agrupa con <span data-latex="u">u</span> en la entalpía <span data-latex="h=u+P/\rho">h=u+P/\rho</span>. Con trabajo de eje (<span data-latex="\dot W_{\mathrm{eje}}=\omega T_{\mathrm{eje}}">\dot W_{\mathrm{eje}}=\omega T_{\mathrm{eje}}</span>) y transferencia neta de calor <span data-latex="\dot Q_{\mathrm{net,ent}}">\dot Q_{\mathrm{net,ent}}</span>:</p>
+          <div class="clave"><b>Ecuación general de la energía (primera ley en <span data-latex="\mathrm{VC}">\mathrm{VC}</span>)</b><span data-latex="\dot Q_{\mathrm{net,ent}}+\dot W_{\mathrm{eje,ent}}+\sum_{\mathrm{ent}}\dot m\Big(h+\frac{V^2}{2}+gz\Big)=\frac{dE_{\mathrm{VC}}}{dt}+\sum_{\mathrm{sal}}\dot m\Big(h+\frac{V^2}{2}+gz\Big)\tag{5.7}" data-display>\dot Q_{\mathrm{net,ent}}+\dot W_{\mathrm{eje,ent}}+\sum_{\mathrm{ent}}\dot m\Big(h+\frac{V^2}{2}+gz\Big)=\frac{dE_{\mathrm{VC}}}{dt}+\sum_{\mathrm{sal}}\dot m\Big(h+\frac{V^2}{2}+gz\Big)\tag{5.7}</span></div>
+          <dl class="donde">
+            <dt><span data-latex="\dot Q_{\mathrm{net,ent}},\ \dot W_{\mathrm{eje,ent}}">\dot Q_{\mathrm{net,ent}},\ \dot W_{\mathrm{eje,ent}}</span></dt><dd>tasa neta de entrada de calor y potencia neta de eje (<span data-latex="\omega T_{\mathrm{eje}}">\omega T_{\mathrm{eje}}</span>), <span data-latex="\mathrm{W}">\mathrm{W}</span></dd>
+            <dt><span data-latex="h">h</span></dt><dd>entalpía específica del fluido, <span data-latex="h=u+P/\rho">h=u+P/\rho</span>, <span data-latex="\mathrm{J/kg}">\mathrm{J/kg}</span></dd>
+            <dt><span data-latex="E_{\mathrm{VC}}">E_{\mathrm{VC}}</span></dt><dd>energía total instantánea dentro del volumen de control (<span data-latex="0">0</span> si el flujo es estacionario), <span data-latex="\mathrm{J}">\mathrm{J}</span></dd>
+          </dl>
+          <p>En flujo estacionario incompresible con una entrada <span data-latex="1">1</span> y una salida <span data-latex="2">2</span>, la fricción convierte parte de la energía mecánica en energía interna o calor perdido: <span data-latex="e_{\text{mec,pérdida}}=(u_2-u_1)-q_{\mathrm{net,ent}}=c_v(T_2-T_1)-q_{\mathrm{net,ent}}=g\,h_L">e_{\text{mec,pérdida}}=(u_2-u_1)-q_{\mathrm{net,ent}}=c_v(T_2-T_1)-q_{\mathrm{net,ent}}=g\,h_L</span>. Dividiendo entre <span data-latex="g">g</span> queda el balance en cargas:</p>
+          <div class="clave"><b>Ecuación de energía en cargas</b><span data-latex="\frac{P_1}{\rho g}+\alpha_1\frac{V_1^2}{2g}+z_1+h_{\mathrm{bomba,u}}=\frac{P_2}{\rho g}+\alpha_2\frac{V_2^2}{2g}+z_2+h_{\mathrm{turbina,e}}+h_L\tag{5.8}" data-display>\frac{P_1}{\rho g}+\alpha_1\frac{V_1^2}{2g}+z_1+h_{\mathrm{bomba,u}}=\frac{P_2}{\rho g}+\alpha_2\frac{V_2^2}{2g}+z_2+h_{\mathrm{turbina,e}}+h_L\tag{5.8}</span></div>
+          <dl class="donde">
+            <dt><span data-latex="h_{\mathrm{bomba,u}}">h_{\mathrm{bomba,u}}</span></dt><dd>carga útil entregada por la bomba, <span data-latex="\dot W_{\mathrm{bomba,u}}/(\dot m g)=\eta_{\mathrm{bomba}}\dot W_{\mathrm{bomba}}/(\dot m g)">\dot W_{\mathrm{bomba,u}}/(\dot m g)=\eta_{\mathrm{bomba}}\dot W_{\mathrm{bomba}}/(\dot m g)</span>, <span data-latex="\mathrm{m}">\mathrm{m}</span></dd>
+            <dt><span data-latex="h_{\mathrm{turbina,e}}">h_{\mathrm{turbina,e}}</span></dt><dd>carga extraída por la turbina, <span data-latex="\dot W_{\mathrm{turbina}}/(\eta_{\mathrm{turbina}}\,\dot m g)">\dot W_{\mathrm{turbina}}/(\eta_{\mathrm{turbina}}\,\dot m g)</span>, <span data-latex="\mathrm{m}">\mathrm{m}</span></dd>
+            <dt><span data-latex="h_L">h_L</span></dt><dd>pérdida total de carga por fricción y accesorios entre <span data-latex="1">1</span> y <span data-latex="2">2</span>, <span data-latex="\mathrm{m}">\mathrm{m}</span></dd>
+            <dt><span data-latex="\alpha_1,\ \alpha_2">\alpha_1,\ \alpha_2</span></dt><dd>factor de corrección cinética, <span data-latex="\alpha=\frac{1}{A}\int_A(V/V_{\mathrm{prom}})^3dA">\alpha=\frac{1}{A}\int_A(V/V_{\mathrm{prom}})^3dA</span> (<span data-latex="2">2</span> laminar; <span data-latex="\approx 1.05">\approx 1.05</span> turbulento, suele tomarse <span data-latex="1">1</span>), adimensional</dd>
+          </dl>
+          <p>Gráficamente se trazan dos líneas: la <em>línea piezométrica</em> (<span data-latex="\mathrm{HGL}=P/\rho g+z">\mathrm{HGL}=P/\rho g+z</span>) y la <em>línea de energía</em> (<span data-latex="\mathrm{EGL}=P/\rho g+V^2/2g+z">\mathrm{EGL}=P/\rho g+V^2/2g+z</span>). La <span data-latex="\mathrm{EGL}">\mathrm{EGL}</span> está siempre <span data-latex="V^2/(2g)">V^2/(2g)</span> arriba de la <span data-latex="\mathrm{HGL}">\mathrm{HGL}</span>; ambas caen en el sentido del flujo debido a <span data-latex="h_L">h_L</span>, saltan hacia arriba en una bomba y caen en una turbina. Donde la <span data-latex="\mathrm{HGL}">\mathrm{HGL}</span> pasa bajo la tubería, la presión manométrica es negativa (vacío).</p>
+          <div class="sim" id="c05-lineas">
+            <h3>Líneas de energía y piezométrica entre dos depósitos</h3>
+            <div class="fig alta"><svg role="img" aria-label="Perfil de la tubería con líneas de energía y piezométrica"></svg></div>
+            <div class="ctls" data-no-subrayar>
+              <label class="ctl"><span>Máquina</span><select name="maq"><option value="1">Bomba</option><option value="2">Turbina</option><option value="0">Ninguna</option></select></label>
+              <label class="ctl"><span>Carga de la máquina <span data-latex="h">h</span> <output data-u=" m"></output></span><input type="range" name="hm" min="0" max="20" step="0.5" value="12"></label>
+              <label class="ctl"><span>Eficiencia <span data-latex="\eta">\eta</span> <output></output></span><input type="range" name="eta" min="0.5" max="0.95" step="0.01" value="0.75"></label>
+              <label class="ctl"><span>Nivel del depósito B <span data-latex="z_B">z_B</span> <output data-u=" m"></output></span><input type="range" name="zB" min="6" max="22" step="0.5" value="14"></label>
+              <label class="ctl"><span>Diámetro del tramo 2 <span data-latex="D_2">D_2</span> <output data-u=" cm"></output></span><input type="range" name="D2" min="5" max="12" step="0.5" value="8"></label>
+              <dl class="lectura"><div><dt>Caudal <span data-latex="\dot V">\dot V</span></dt><dd id="c05-q"></dd></div><div><dt><span data-latex="V_2">V_2</span></dt><dd id="c05-vv"></dd></div><div><dt>Pérdida <span data-latex="h_L">h_L</span></dt><dd id="c05-hl"></dd></div><div><dt>Potencia en el eje</dt><dd id="c05-w"></dd></div><div><dt><span data-latex="P_{\text{mín}}">P_{\text{mín}}</span> (man.)</dt><dd id="c05-pm"></dd></div></dl>
+            </div>
+            <p class="pie">Depósito A a <span data-latex="z_A=10\ \mathrm{m}">z_A=10\ \mathrm{m}</span>, tramo 1 con <span data-latex="D_1=12\ \mathrm{cm}">D_1=12\ \mathrm{cm}</span>, factor de fricción de referencia fijo <span data-latex="f=0.02">f=0.02</span>, entrada <span data-latex="K=0.5">K=0.5</span>, contracción <span data-latex="K=0.42(1-D_2^2/D_1^2)">K=0.42(1-D_2^2/D_1^2)</span> y salida <span data-latex="K=1">K=1</span> (estas pérdidas anticipan el capítulo 8 y una correlación de White). Resuelve (5.8) para <span data-latex="V_2">V_2</span> y traza <span data-latex="\mathrm{EGL}">\mathrm{EGL}</span> y <span data-latex="\mathrm{HGL}">\mathrm{HGL}</span>.</p>
+          </div>
+          <div class="nota"><b>Intuición.</b> La <span data-latex="\mathrm{EGL}">\mathrm{EGL}</span> termina en la superficie de B porque la salida disipa toda la carga cinética (<span data-latex="K=1">K=1</span>). Con turbina y <span data-latex="z_B">z_B</span> bajo, observa la loma: la <span data-latex="\mathrm{HGL}">\mathrm{HGL}</span> cae por debajo del tubo y entra en vacío, antesala de la cavitación.</div>
+        </section>
+
+        <section class="resumen">
+          <h2>Lo esencial</h2>
+          <ul>
+            <li>Masa: <span data-latex="dm_{\mathrm{VC}}/dt=\sum\dot m_{\mathrm{ent}}-\sum\dot m_{\mathrm{sal}}">dm_{\mathrm{VC}}/dt=\sum\dot m_{\mathrm{ent}}-\sum\dot m_{\mathrm{sal}}</span>; estacionario <span data-latex="\rho_1V_1A_1=\rho_2V_2A_2">\rho_1V_1A_1=\rho_2V_2A_2</span>; incompresible <span data-latex="V_1A_1=V_2A_2">V_1A_1=V_2A_2</span>.</li>
+            <li>Energía mecánica: <span data-latex="e_{\mathrm{mec}}=P/\rho+V^2/2+gz">e_{\mathrm{mec}}=P/\rho+V^2/2+gz</span>; <span data-latex="\eta_{\mathrm{bomba}}=\dot W_u/\dot W_{\mathrm{eje}}">\eta_{\mathrm{bomba}}=\dot W_u/\dot W_{\mathrm{eje}}</span>, <span data-latex="\eta_{\mathrm{turbina}}=\dot W_{\mathrm{eje}}/\dot W_e">\eta_{\mathrm{turbina}}=\dot W_{\mathrm{eje}}/\dot W_e</span>.</li>
+            <li>Bernoulli: <span data-latex="P/(\rho g)+V^2/(2g)+z=\mathrm{cte}">P/(\rho g)+V^2/(2g)+z=\mathrm{cte}</span> (estacionario, incompresible, sin fricción ni máquinas, misma línea de corriente).</li>
+            <li>Torricelli: <span data-latex="V=\sqrt{2gh}">V=\sqrt{2gh}</span>; vaciado <span data-latex="t_v=\dfrac{A_t}{C_d A_o}\sqrt{2h_0/g}">t_v=\dfrac{A_t}{C_d A_o}\sqrt{2h_0/g}</span>.</li>
+            <li>Venturi: <span data-latex="\dot V=A_2\sqrt{2\Delta P/[\rho(1-\beta^4)]}">\dot V=A_2\sqrt{2\Delta P/[\rho(1-\beta^4)]}</span>; Pitot: <span data-latex="V=\sqrt{2(P_0-P)/\rho}">V=\sqrt{2(P_0-P)/\rho}</span>.</li>
+            <li>Cavitación si la presión absoluta local cae hasta <span data-latex="P_v=P_{\mathrm{sat}}(T)">P_v=P_{\mathrm{sat}}(T)</span>.</li>
+            <li>Energía en cargas: <span data-latex="H_1+h_{\mathrm{bomba,u}}=H_2+h_{\mathrm{turbina,e}}+h_L">H_1+h_{\mathrm{bomba,u}}=H_2+h_{\mathrm{turbina,e}}+h_L</span>, con <span data-latex="H=P/(\rho g)+\alpha V^2/(2g)+z">H=P/(\rho g)+\alpha V^2/(2g)+z</span>.</li>
+            <li><span data-latex="\mathrm{EGL}=\mathrm{HGL}+V^2/(2g)">\mathrm{EGL}=\mathrm{HGL}+V^2/(2g)</span>; ambas caen con <span data-latex="h_L">h_L</span>, suben en bombas y bajan en turbinas.</li>
+          </ul>
+          <div class="tabla"><table>
+            <thead><tr><th>Ecuación</th><th>Qué conserva</th><th>Cuándo usarla</th></tr></thead>
+            <tbody>
+              <tr><td>Masa</td><td>Masa</td><td>Siempre; relaciona velocidades, densidades y áreas</td></tr>
+              <tr><td>Bernoulli</td><td>Energía mecánica, sin pérdidas</td><td>Tramos cortos acelerando (toberas, Venturi, chorros), fuera de capas límite</td></tr>
+              <tr><td>Energía</td><td>Energía total, con <span data-latex="h_L">h_L</span> y máquinas</td><td>Sistemas de tuberías, redes, bombas y turbinas</td></tr>
+            </tbody>
+          </table></div>
+          <h3>Errores típicos</h3>
+          <ul>
+            <li>Aplicar Bernoulli a través de una bomba, una turbina o una tubería larga con fricción.</li>
+            <li>Olvidar que la superficie libre de un depósito grande tiene <span data-latex="V\approx 0">V\approx 0</span> y <span data-latex="P=P_{\mathrm{atm}}">P=P_{\mathrm{atm}}</span>.</li>
+            <li>Invertir <span data-latex="\eta">\eta</span>: la bomba consume más potencia en el eje de la que da al fluido; la turbina entrega menos de la que extrae.</li>
+          </ul>
+          <h3>Comprueba</h3>
+          <details class="prob"><summary>Un tanque cilíndrico abierto de <span data-latex="0.914\ \mathrm{m}">0.914\ \mathrm{m}</span> de diámetro tiene <span data-latex="1.219\ \mathrm{m}">1.219\ \mathrm{m}</span> de agua y se vacía por un chorro de <span data-latex="1.27\ \mathrm{cm}">1.27\ \mathrm{cm}</span> de diámetro (<span data-latex="C_d=1">C_d=1</span>). ¿Cuánto tarda en bajar a <span data-latex="0.610\ \mathrm{m}">0.610\ \mathrm{m}</span>?</summary>
+            <p>Integrando <span data-latex="dh/dt=-(d/D_t)^2\sqrt{2gh}">dh/dt=-(d/D_t)^2\sqrt{2gh}</span>: <span data-latex="t=\dfrac{\sqrt{h_0}-\sqrt{h_2}}{\sqrt{g/2}}\left(\dfrac{D_t}{d}\right)^2=\dfrac{1.1041-0.7810}{2.2147}\,(71.97)^2=0.1459\cdot 5180\approx 756\ \mathrm{s}\approx 12.6\ \mathrm{min}">t=\dfrac{\sqrt{h_0}-\sqrt{h_2}}{\sqrt{g/2}}\left(\dfrac{D_t}{d}\right)^2=\dfrac{1.1041-0.7810}{2.2147}\,(71.97)^2=0.1459\cdot 5180\approx 756\ \mathrm{s}\approx 12.6\ \mathrm{min}</span>.</p></details>
+          <details class="prob"><summary>Un embalse alimenta una turbina con <span data-latex="5000\ \mathrm{kg/s}">5000\ \mathrm{kg/s}</span> y <span data-latex="50\ \mathrm{m}">50\ \mathrm{m}</span> de carga neta. El generador (<span data-latex="\eta_{\mathrm{gen}}=0.95">\eta_{\mathrm{gen}}=0.95</span>) produce <span data-latex="1862\ \mathrm{kW}">1862\ \mathrm{kW}</span>. Halla <span data-latex="\eta_{\mathrm{global}}">\eta_{\mathrm{global}}</span>, <span data-latex="\eta_{\mathrm{turbina}}">\eta_{\mathrm{turbina}}</span> y <span data-latex="\dot W_{\mathrm{eje}}">\dot W_{\mathrm{eje}}</span>.</summary>
+            <p><span data-latex="|\Delta\dot E_{\mathrm{mec}}|=\dot m g h=5000\cdot 9.81\cdot 50=2452.5\ \mathrm{kW}">|\Delta\dot E_{\mathrm{mec}}|=\dot m g h=5000\cdot 9.81\cdot 50=2452.5\ \mathrm{kW}</span>. <span data-latex="\eta_{\mathrm{global}}=1862/2452.5=0.759">\eta_{\mathrm{global}}=1862/2452.5=0.759</span>; <span data-latex="\eta_{\mathrm{turbina}}=0.759/0.95=0.799\approx 0.80">\eta_{\mathrm{turbina}}=0.759/0.95=0.799\approx 0.80</span>; <span data-latex="\dot W_{\mathrm{eje}}=1862/0.95=1960\ \mathrm{kW}">\dot W_{\mathrm{eje}}=1862/0.95=1960\ \mathrm{kW}</span>.</p></details>
+          <details class="prob"><summary>Un tubo de Pitot en agua marca <span data-latex="12\ \mathrm{cm}">12\ \mathrm{cm}</span> de columna de agua entre la toma de estancamiento y la estática. ¿Cuál es la velocidad del flujo?</summary>
+            <p><span data-latex="P_0-P=\rho g\,\Delta h">P_0-P=\rho g\,\Delta h</span>, luego <span data-latex="V=\sqrt{2g\,\Delta h}=\sqrt{2\cdot 9.81\cdot 0.12}=1.53\ \mathrm{m/s}">V=\sqrt{2g\,\Delta h}=\sqrt{2\cdot 9.81\cdot 0.12}=1.53\ \mathrm{m/s}</span>.</p></details>
+          <details class="prob"><summary>Una bomba con <span data-latex="\eta=0.75">\eta=0.75</span> eleva <span data-latex="0.05\ \mathrm{m^3/s}">0.05\ \mathrm{m^3/s}</span> de agua entre dos depósitos con <span data-latex="20\ \mathrm{m}">20\ \mathrm{m}</span> de desnivel; la pérdida total es <span data-latex="3\ \mathrm{m}">3\ \mathrm{m}</span>. ¿Potencia en el eje?</summary>
+            <p>Entre superficies libres (<span data-latex="P=P_{\mathrm{atm}}">P=P_{\mathrm{atm}}</span>, <span data-latex="V\approx 0">V\approx 0</span>): <span data-latex="h_{\mathrm{bomba,u}}=\Delta z+h_L=23\ \mathrm{m}">h_{\mathrm{bomba,u}}=\Delta z+h_L=23\ \mathrm{m}</span>. <span data-latex="\dot W_u=\rho g\dot V h_{\mathrm{bomba,u}}=1000\cdot 9.81\cdot 0.05\cdot 23=11.28\ \mathrm{kW}">\dot W_u=\rho g\dot V h_{\mathrm{bomba,u}}=1000\cdot 9.81\cdot 0.05\cdot 23=11.28\ \mathrm{kW}</span>; <span data-latex="\dot W_{\mathrm{eje}}=11.28/0.75=15.0\ \mathrm{kW}">\dot W_{\mathrm{eje}}=11.28/0.75=15.0\ \mathrm{kW}</span>.</p></details>
+        </section>
+      </article>
+      <nav class="sigue" aria-label="Navegación entre capítulos" data-no-subrayar>
+        <a href="cap04.html">← 4. Cinemática de fluidos</a>
+        <a href="cap06.html">6. Cantidad de movimiento →</a>
+      </nav>
+    </main>
+  </div>
+</body>
+</html>
