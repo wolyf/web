@@ -78,7 +78,7 @@
   color: var(--accent);
   background: var(--accent-soft);
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--radius);
   padding: .05rem .4rem;
   cursor: pointer;
 }
@@ -147,7 +147,7 @@
   background: var(--accent-soft);
   color: var(--text-strong);
   font-weight: 600;
-  border-radius: 3px;
+  border-radius: var(--radius);
   padding: 0 .1em;
 }
 .mapas__resto a { color: var(--accent); font-family: var(--font-mono); font-size: .8rem; }
@@ -161,7 +161,7 @@
   color: var(--accent);
   background: none;
   border: 1px solid var(--border);
-  border-radius: 999px;
+  border-radius: var(--radius);
   padding: .2rem .7rem;
   cursor: pointer;
 }
