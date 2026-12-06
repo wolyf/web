@@ -15,7 +15,7 @@ Español; sin guion largo (U+2014) en textos, interfaz, comentarios ni mensajes;
 
 ## Diseño
 
-Usa los estilos comunes (papel beige, un color de acento, Outfit, Inter y monoespaciada) y solo sus variables: `--bg`, `--surface`, `--surface-2`, `--text`, `--text-strong`, `--muted`, `--border`, `--border-card`, `--border-strong`, `--accent`, `--accent-soft`, `--sobre-acento`, `--radius`, `--font-texto`, `--font-titulo`, `--font-mono`. Cada página incluye `../js/tema.js` (sin `defer`, en el `<head>`) y `../js/darwin.js` (con `defer`).
+Usa los estilos comunes (estética de paper técnico estilo ar5iv: papel claro frío y grises pizarra, un color de acento, títulos y texto en Inter y detalles en monoespaciada) y solo sus variables: `--bg`, `--surface`, `--surface-2`, `--text`, `--text-strong`, `--muted`, `--border`, `--border-card`, `--border-strong`, `--accent`, `--accent-soft`, `--sobre-acento`, `--radius`, `--font-texto`, `--font-titulo`, `--font-mono`. Cada página incluye `../js/tema.js` (sin `defer`, en el `<head>`) y `../js/darwin.js` (con `defer`).
 
 ## Qué es
 
