@@ -39,7 +39,7 @@ body.libro #mapas-hallazgos input {
   color: var(--text-strong);
   background: var(--bg);
   border: 1px solid var(--border-card);
-  border-radius: 6px;
+  border-radius: var(--radius);
 }
 
 body.libro #mapas-hallazgos input { width: 15em; padding: 4px 8px; }
@@ -214,7 +214,7 @@ body.libro #mapas-hallazgos .mapas-volver { color: var(--accent); }
   gap: .6rem;
   align-items: baseline;
   padding: .22rem .4rem;
-  border-radius: 6px;
+  border-radius: var(--radius);
   color: var(--text);
   text-decoration: none;
   line-height: 1.4;
@@ -359,7 +359,7 @@ span.pag[data-p]::before { margin-top: .15em; }
   font-size: .78rem;
   line-height: 1.4;
   background: var(--surface-2);
-  border-radius: 4px;
+  border-radius: var(--radius);
 }
 
 /* ---- Tablas: tarjeta con encabezado marcado; se desplazan a lo ancho en celular ---- */
@@ -448,6 +448,7 @@ span.pag[data-p]::before { margin-top: .15em; }
   padding: .9rem 1.1rem;
   background: var(--surface);
   border: 1px solid var(--border-card);
+  border-left: 2.5px solid var(--border-strong);
   border-radius: var(--radius);
   scroll-margin-top: calc(var(--alto-barra) + 16px);
 }
@@ -494,7 +495,7 @@ span.pag[data-p]::before { margin-top: .15em; }
   line-height: 1.5;
   color: #b3141f;
   background: color-mix(in srgb, #d23 9%, transparent);
-  border-radius: 6px;
+  border-radius: var(--radius);
 }
 
 :root[data-tema="oscuro"] .posible-error { color: #ff8a8f; }
@@ -506,7 +507,7 @@ span.pag[data-p]::before { margin-top: .15em; }
 .figura__imagen {
   display: block;
   margin: .7rem 0 .2rem;
-  border-radius: 6px;
+  border-radius: var(--radius);
   overflow: hidden;
   background: #fff;            /* las ilustraciones del original van sobre blanco */
   cursor: zoom-in;
@@ -540,7 +541,7 @@ span.pag[data-p]::before { margin-top: .15em; }
 .libro__texto tr.grupo-inicio td { border-top: 2px solid var(--border-card); }
 .libro__texto tbody tr.grupo-inicio:first-child td { border-top: 0; }
 .libro__texto td.foto { padding: .3rem; width: 150px; }
-.libro__texto td.foto img { display: block; width: 140px; height: auto; border-radius: 4px; }
+.libro__texto td.foto img { display: block; width: 140px; height: auto; border-radius: var(--radius); }
 .tabla-organismos td.n { width: 2.4rem; color: var(--muted); font-family: var(--font-mono); font-size: .8rem; }
 
 /* Aviso en línea (por ejemplo, un inciso que falta en el original) */
@@ -652,7 +653,7 @@ a.ref:hover { color: var(--accent); text-decoration-style: solid; }
   color: var(--text-strong);
   background: var(--surface);
   border: 1px solid var(--border-card);
-  border-radius: 6px;
+  border-radius: var(--radius);
   cursor: pointer;
 }
 
@@ -696,7 +697,7 @@ a.ref:hover { color: var(--accent); text-decoration-style: solid; }
 
 .panel-indice[open] { display: flex; flex-direction: column; }
 
-.panel-indice::backdrop { background: rgba(20, 20, 24, .35); }
+.panel-indice::backdrop { background: rgba(13, 17, 23, .38); }
 
 .panel-indice__cabeza {
   display: flex;
@@ -782,7 +783,7 @@ a.ref:hover { color: var(--accent); text-decoration-style: solid; }
   color: var(--accent);
   background: var(--bg);
   border: 1px dashed color-mix(in srgb, var(--accent) 50%, var(--border-strong));
-  border-radius: 6px;
+  border-radius: var(--radius);
   cursor: pointer;
 }
 

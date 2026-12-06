@@ -43,7 +43,7 @@ figure > .grafica-libro {
   min-height: 32px;
   padding: 0.2rem 0.65rem 0.2rem 0.45rem;
   border: 1px solid var(--border-strong);
-  border-radius: 999px;
+  border-radius: var(--radius);
   background: var(--bg);
   color: var(--text-strong);
   font: 500 0.85rem/1.2 var(--font-texto);
