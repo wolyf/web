@@ -18,7 +18,6 @@ El sitio se divide en **proyectos**, uno por carpeta, registrados en `proyectos.
 |---|---|---|
 | `general` | `index.html`, `sobre-mi.html`, `css/`, `js/`, `img/`, `herramientas/`, `.claude/`, `.github/`, `proyectos.json`, `package.json`, `README.md` | Este archivo |
 | `calculadoras` | `calculadoras/` | `calculadoras/CLAUDE.md` |
-| `hcanales` | `hcanales/` | `hcanales/CLAUDE.md` |
 | `catalogo` | `catalogo/`, `.catalogo/` (privada) | `catalogo/CLAUDE.md` |
 | `manuales-conagua` | `manuales-conagua/` | `manuales-conagua/CLAUDE.md` |
 | `anki` | `anki/` | `anki/CLAUDE.md` |

@@ -5,9 +5,10 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { HCanalesEngine } from "../../js/engine/index.js";
+import { HCanalesEngine } from "../../hcanales/js/engine/index.js";
 
 const RAIZ_PROYECTO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
+const RAIZ_HCANALES = path.join(RAIZ_PROYECTO, "hcanales");
 const RAIZ_SITIO = path.resolve(RAIZ_PROYECTO, "..");
 
 function near(actual, expected, tol = 1e-8, label = "value") {
@@ -431,9 +432,12 @@ test("23. Elementos hidráulicos circulares (nPts=60): picos de Q/Qfull y V/Vful
 
 // ---- Pruebas de integración con el sitio ----
 
-test("ningún archivo en hcanales/ contiene el guion largo (U+2014)", () => {
+test("ningún archivo en calculadoras/hcanales/, calculadoras/index.html o calculadoras/CLAUDE.md contiene el guion largo (U+2014)", () => {
   const raya = "\u2014";
-  const archivos = [];
+  const archivos = [
+    path.join(RAIZ_PROYECTO, "index.html"),
+    path.join(RAIZ_PROYECTO, "CLAUDE.md"),
+  ];
   const recorrer = (dir) => {
     for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
       const ruta = path.join(dir, e.name);
@@ -441,28 +445,37 @@ test("ningún archivo en hcanales/ contiene el guion largo (U+2014)", () => {
       else if (/\.(html|css|mjs|js|json|md)$/.test(e.name)) archivos.push(ruta);
     }
   };
-  recorrer(RAIZ_PROYECTO);
+  recorrer(RAIZ_HCANALES);
   assert.ok(archivos.length >= 20);
   for (const ruta of archivos) {
     assert.ok(!fs.readFileSync(ruta, "utf8").includes(raya), `${path.relative(RAIZ_SITIO, ruta)} contiene un guion largo`);
   }
 });
 
-test("hcanales/index.html usa los recursos compartidos del sitio y no tiene vendor propio", () => {
-  const html = fs.readFileSync(path.join(RAIZ_PROYECTO, "index.html"), "utf8");
-  assert.match(html, /href="\.\.\/js\/vendor\/katex\/katex\.min\.css"/);
-  assert.match(html, /src="\.\.\/js\/vendor\/katex\/katex\.min\.js"/);
-  assert.match(html, /src="\.\.\/js\/darwin\.js"/);
+test("calculadoras/hcanales/index.html usa los recursos compartidos del sitio y no tiene vendor propio", () => {
+  const html = fs.readFileSync(path.join(RAIZ_HCANALES, "index.html"), "utf8");
+  assert.match(html, /href="\.\.\/\.\.\/js\/vendor\/katex\/katex\.min\.css"/);
+  assert.match(html, /src="\.\.\/\.\.\/js\/vendor\/katex\/katex\.min\.js"/);
+  assert.match(html, /src="\.\.\/\.\.\/js\/darwin\.js"/);
+  assert.match(html, /href="\.\.\/\.\.\/index\.html"/);
   assert.match(html, /href="\.\.\/index\.html"/);
-  assert.equal(fs.existsSync(path.join(RAIZ_PROYECTO, "vendor")), false);
+  assert.equal(fs.existsSync(path.join(RAIZ_HCANALES, "vendor")), false);
 });
 
-test("hcanales figura como proyecto público en proyectos.json dentro del área ingenieria", () => {
+test("calculadoras/index.html enlaza tanto a caudal.html como a hcanales/", () => {
+  const html = fs.readFileSync(path.join(RAIZ_PROYECTO, "index.html"), "utf8");
+  assert.match(html, /href="caudal\.html"/);
+  assert.match(html, /href="hcanales\/"/);
+});
+
+test("calculadoras apunta a calculadoras/ en proyectos.json y no existe entrada independiente hcanales", () => {
   const registro = JSON.parse(fs.readFileSync(path.join(RAIZ_SITIO, "proyectos.json"), "utf8"));
-  const proyecto = registro.proyectos?.hcanales;
-  assert.ok(proyecto, "Falta «hcanales» en proyectos.json");
+  const proyecto = registro.proyectos?.calculadoras;
+  assert.ok(proyecto, "Falta «calculadoras» en proyectos.json");
+  assert.equal(proyecto.inicio, "calculadoras/");
   assert.equal(proyecto.area, "ingenieria");
   assert.notEqual(proyecto.privado, true);
   assert.notEqual(proyecto.oculto, true);
-  assert.deepEqual(proyecto.carpetas, ["hcanales"]);
+  assert.deepEqual(proyecto.carpetas, ["calculadoras"]);
+  assert.equal(registro.proyectos?.hcanales, undefined);
 });
