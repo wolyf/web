@@ -88,6 +88,24 @@
         "biblioteca"
       ]
     },
+    "guia-fluidos": {
+      "nombre": "Mecánica de fluidos",
+      "carpetas": [
+        "guia-fluidos"
+      ],
+      "corto": "Fluidos",
+      "inicio": "guia-fluidos/",
+      "descripcion": "Notas de estudio en quince capítulos basadas en Fluid Mechanics: Fundamentals and Applications (Çengel y Cimbala): ideas clave, ecuaciones en LaTeX y simulaciones interactivas.",
+      "anio": 2026,
+      "icono": "🌊",
+      "area": "ingenieria",
+      "tipo": "notas",
+      "etiquetas": [
+        "hidráulica",
+        "fluidos",
+        "notas"
+      ]
+    },
     "anki": {
       "nombre": "Anki personal",
       "carpetas": [

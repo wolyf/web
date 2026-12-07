@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <!-- Política de contenido: solo recursos del propio sitio (ver CLAUDE.md, «Endurecimiento del sitio») -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.github.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>1. Introducción y conceptos básicos · Mecánica de fluidos · Wolfgang Reséndiz</title>
+  <meta name="description" content="Qué es un fluido, el continuo, clasificación de flujos, no deslizamiento y homogeneidad dimensional.">
+
+  <!-- Buscadores: dirección principal y vista previa al compartir -->
+  <link rel="canonical" href="https://wolyf.github.io/web/guia-fluidos/cap01.html">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="es_MX">
+  <meta property="og:site_name" content="Wolfgang Reséndiz">
+  <meta property="og:title" content="1. Introducción y conceptos básicos · Mecánica de fluidos">
+  <meta property="og:description" content="Qué es un fluido, el continuo, clasificación de flujos, no deslizamiento y homogeneidad dimensional.">
+  <meta property="og:url" content="https://wolyf.github.io/web/guia-fluidos/cap01.html">
+  <meta property="og:image" content="https://wolyf.github.io/web/img/vista-previa.png">
+
+  <!-- Color de la barra del navegador en celular -->
+  <meta name="theme-color" content="#fafbfd" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#14161a" media="(prefers-color-scheme: dark)">
+
+  <!-- Ícono: la cara de Darwin (zona general) -->
+  <link rel="icon" href="../img/darwin-cara.svg" type="image/svg+xml">
+
+  <!-- KaTeX 0.16.11 (copia local en js/vendor/katex/) y estilos del proyecto -->
+  <link rel="stylesheet" href="../js/vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="css/fluidos.css">
+
+  <!-- Tema y color de acento (zona general): sin defer, para aplicarlos antes de pintar -->
+  <script src="../js/tema.js"></script>
+
+  <!-- Darwin, la gatita del sitio (zona general, no se edita desde aquí) -->
+  <script src="../js/darwin.js" defer></script>
+
+  <!-- KaTeX y scripts del capítulo -->
+  <script src="../js/vendor/katex/katex.min.js" defer></script>
+  <script src="js/core.js" defer></script>
+  <script src="js/cap01.js" defer></script>
+</head>
+<body>
+  <a class="saltar" href="#vista">Saltar al contenido</a>
+
+  <header class="top" data-no-subrayar>
+    <div class="top__barra">
+      <div class="top__izquierda">
+        <a class="brand" href="../index.html">Wolfgang Reséndiz</a>
+        <span class="top__sep" aria-hidden="true">/</span>
+        <a class="guia-marca" href="index.html">Mecánica de fluidos</a>
+      </div>
+      <div class="ajustes">
+        <button class="ajuste" type="button" data-tema-accion="acento" aria-label="Cambiar color de acento">
+          <span class="ajuste__punto"></span>
+        </button>
+        <button class="ajuste" type="button" data-tema-accion="tema" aria-label="Cambiar tema">
+          <svg class="icono-luna" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+          <svg class="icono-sol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        </button>
+      </div>
+    </div>
+    <nav class="caps scroll" id="nav" aria-label="Capítulos"></nav>
+  </header>
+
+  <div class="marco">
+    <aside class="lado" aria-label="Índice de capítulos" data-no-subrayar>
+      <ol id="indice"></ol>
+    </aside>
+
+    <main id="vista" tabindex="-1">
+      <article class="cap" data-cap="1">
+        <header class="cap-head">
+          <p class="num">Capítulo 1</p>
+          <h1>Introducción y conceptos básicos</h1>
+          <p class="lead">Un fluido es una sustancia que se deforma sin cesar ante cualquier esfuerzo cortante. Lo tratamos como un medio continuo, se pega a las paredes (<span data-latex="\vec V_{\text{fluido}}=\vec V_{\text{pared}}">\vec V_{\text{fluido}}=\vec V_{\text{pared}}</span>) y su régimen lo decide un número adimensional: <span data-latex="\mathrm{Re}=VD/\nu">\mathrm{Re}=VD/\nu</span>.</p>
+        </header>
+
+        <section>
+          <h2>Un fluido no resiste el corte: se deforma mientras dure el esfuerzo</h2>
+          <p>Empecemos por dos definiciones que suelen mezclarse. El <em>esfuerzo cortante</em> (shear stress) es una fuerza tangencial repartida sobre un área: si sobre una superficie de área <span data-latex="A">A</span> actúa una fuerza <span data-latex="F">F</span> paralela a ella,</p>
+          <div class="clave"><b>Definición de esfuerzo cortante</b><span data-latex="\tau=\frac{F}{A}\tag{1.1}" data-display>\tau=\frac{F}{A}\tag{1.1}</span></div>
+          <dl class="donde">
+            <dt><span data-latex="\tau">\tau</span></dt><dd>esfuerzo cortante, <span data-latex="\mathrm{Pa}=\mathrm{N/m^2}">\mathrm{Pa}=\mathrm{N/m^2}</span></dd>
+            <dt><span data-latex="F">F</span></dt><dd>fuerza tangente (paralela) a la superficie, <span data-latex="\mathrm{N}">\mathrm{N}</span></dd>
+            <dt><span data-latex="A">A</span></dt><dd>área de la superficie sobre la que se reparte <span data-latex="F">F</span>, <span data-latex="\mathrm{m^2}">\mathrm{m^2}</span></dd>
+          </dl>
+          <p>Esto es solo una definición: no dice nada todavía sobre el material. Lo que distingue a un sólido de un fluido es <em>cómo responde</em> a ese esfuerzo. Un sólido se deforma un ángulo fijo <span data-latex="\alpha">\alpha</span> y se detiene: su esfuerzo es proporcional a la <em>deformación</em>, <span data-latex="\tau\propto\alpha">\tau\propto\alpha</span>. Un fluido no se detiene nunca: mientras haya <span data-latex="\tau">\tau</span>, el ángulo sigue creciendo. Por eso en un fluido lo que importa no es cuánto se ha deformado, sino qué tan rápido: la <em>rapidez de deformación</em> <span data-latex="d\alpha/dt">d\alpha/dt</span>, el ángulo que gira por segundo un elemento de fluido.</p>
+
+          <h3>Por qué la rapidez de deformación es <span data-latex="du/dy">du/dy</span></h3>
+          <p>Pon fluido entre dos placas paralelas separadas una distancia <span data-latex="\ell">\ell</span>. La de abajo está quieta; a la de arriba le aplicas una fuerza <span data-latex="F">F</span> y se mueve a velocidad constante <span data-latex="V">V</span>. Por no deslizamiento, el fluido pegado a cada placa tiene la velocidad de esa placa, y entre ellas el perfil es lineal: <span data-latex="u(y)=V\,y/\ell">u(y)=V\,y/\ell</span>. Sigue un elemento de fluido que en <span data-latex="t=0">t=0</span> es un rectángulo:</p>
+          <ol>
+            <li>En un intervalo <span data-latex="dt">dt</span> su lado superior avanza <span data-latex="V\,dt">V\,dt</span> y su lado inferior no avanza. El rectángulo se inclina un ángulo <span data-latex="d\alpha">d\alpha</span>.</li>
+            <li>Por geometría, <span data-latex="\tan d\alpha=V\,dt/\ell">\tan d\alpha=V\,dt/\ell</span>. Para ángulos pequeños <span data-latex="\tan d\alpha\approx d\alpha">\tan d\alpha\approx d\alpha</span>, así que <span data-latex="d\alpha=V\,dt/\ell">d\alpha=V\,dt/\ell</span>.</li>
+            <li>Dividiendo entre <span data-latex="dt">dt</span>: <span data-latex="d\alpha/dt=V/\ell">d\alpha/dt=V/\ell</span>. Y como el perfil es lineal, <span data-latex="V/\ell">V/\ell</span> es justo la pendiente <span data-latex="du/dy">du/dy</span>.</li>
+            <li>Si el perfil no es lineal, el mismo razonamiento aplicado a una capa delgada de espesor <span data-latex="dy">dy</span>, cuya cara superior va <span data-latex="du">du</span> más rápido que la inferior, da <span data-latex="d\alpha=du\,dt/dy">d\alpha=du\,dt/dy</span>, es decir <span data-latex="d\alpha/dt=du/dy">d\alpha/dt=du/dy</span> en cada punto.</li>
+          </ol>
+          <div class="sim" id="c01-cz">
+            <h3>Elemento de fluido entre dos placas</h3>
+            <div class="fig"><svg role="img" aria-label="Elemento rectangular de fluido que se inclina entre una placa fija y una placa móvil"></svg></div>
+            <div class="ctls" data-no-subrayar>
+              <label class="ctl"><span>Fluido (20 °C)</span><select name="f"><option value="0">Agua</option><option value="2">Aceite de motor</option><option value="3">Glicerina</option></select></label>
+              <label class="ctl"><span>Velocidad de la placa <span data-latex="V">V</span> <output data-u=" m/s"></output></span><input type="range" name="V" min="0.1" max="2" step="0.1" value="0.5"></label>
+              <label class="ctl"><span>Separación <span data-latex="\ell">\ell</span> <output data-u=" mm"></output></span><input type="range" name="l" min="1" max="10" step="0.5" value="5"></label>
+              <label class="ctl"><span>Tiempo transcurrido <span data-latex="t">t</span> <output data-u=" ms" data-d="1"></output></span><input type="range" name="t" min="0" max="10" step="0.1" value="4"></label>
+              <dl class="lectura">
+                <div><dt>Ángulo <span data-latex="\alpha">\alpha</span></dt><dd id="c01-ca"></dd></div>
+                <div><dt><span data-latex="d\gamma/dt=V/\ell">d\gamma/dt=V/\ell</span></dt><dd id="c01-cr"></dd></div>
+                <div><dt><span data-latex="\tau=\mu\,V/\ell">\tau=\mu\,V/\ell</span></dt><dd id="c01-ct"></dd></div>
+                <div><dt><span data-latex="F">F</span> sobre <span data-latex="A=1\ \mathrm{m^2}">A=1\ \mathrm{m^2}</span></dt><dd id="c01-cf"></dd></div>
+              </dl>
+            </div>
+            <p class="pie">La deformación cortante crece linealmente (<span data-latex="\gamma=\tan\alpha=Vt/\ell">\gamma=\tan\alpha=Vt/\ell</span>) con rapidez constante <span data-latex="d\gamma/dt=V/\ell">d\gamma/dt=V/\ell</span> (igual a <span data-latex="d\alpha/dt|_{t=0}">d\alpha/dt|_{t=0}</span> para ángulos pequeños; en realidad <span data-latex="\alpha=\arctan(Vt/\ell)&lt;90^\circ">\alpha=\arctan(Vt/\ell)&lt;90^\circ</span> y <span data-latex="d\alpha/dt=(V/\ell)\cos^2\alpha">d\alpha/dt=(V/\ell)\cos^2\alpha</span>). <span data-latex="F=\tau A=\mu A V/\ell">F=\tau A=\mu A V/\ell</span>. (La viscosidad se desarrolla en el capítulo 2.)</p>
+          </div>
+
+          <h3>De la rapidez de deformación a <span data-latex="\tau=\mu\,du/dy">\tau=\mu\,du/dy</span></h3>
+          <p>Ahora el experimento: mides <span data-latex="F">F</span> para distintas <span data-latex="V">V</span> y <span data-latex="\ell">\ell</span>. En agua, aire o aceite resulta que <span data-latex="F/A">F/A</span> es proporcional a <span data-latex="V/\ell">V/\ell</span>, es decir, <span data-latex="\tau">\tau</span> es proporcional a <span data-latex="d\gamma/dt">d\gamma/dt</span>. La constante de proporcionalidad es la viscosidad. Los fluidos que cumplen esto se llaman <em>newtonianos</em>:</p>
+          <div class="clave"><b>Ley de viscosidad de Newton</b><span data-latex="\tau=\mu\,\frac{d\gamma}{dt}=\mu\,\frac{du}{dy}\qquad\Longrightarrow\qquad F=\tau A=\mu A\,\frac{V}{\ell}\tag{1.2}" data-display>\tau=\mu\,\frac{d\gamma}{dt}=\mu\,\frac{du}{dy}\qquad\Longrightarrow\qquad F=\tau A=\mu A\,\frac{V}{\ell}\tag{1.2}</span></div>
+          <dl class="donde">
+            <dt><span data-latex="\mu">\mu</span></dt><dd>viscosidad dinámica, propiedad del fluido, <span data-latex="\mathrm{Pa\cdot s}=\mathrm{kg/(m\cdot s)}">\mathrm{Pa\cdot s}=\mathrm{kg/(m\cdot s)}</span> (agua a 20 °C: <span data-latex="1.0\times10^{-3}">1.0\times10^{-3}</span>)</dd>
+            <dt><span data-latex="\gamma,\ \alpha">\gamma,\ \alpha</span></dt><dd>deformación cortante (<span data-latex="\gamma=\tan\alpha">\gamma=\tan\alpha</span>) y ángulo de giro pequeño (<span data-latex="\alpha">\alpha</span>), <span data-latex="\mathrm{rad}">\mathrm{rad}</span></dd>
+            <dt><span data-latex="d\gamma/dt">d\gamma/dt</span></dt><dd>rapidez de deformación angular (<span data-latex="\mathrm{s^{-1}}">\mathrm{s^{-1}}</span>), igual a <span data-latex="du/dy">du/dy</span> en flujo paralelo</dd>
+            <dt><span data-latex="u(y)">u(y)</span></dt><dd>velocidad del fluido en la dirección del flujo a la altura <span data-latex="y">y</span>, <span data-latex="\mathrm{m/s}">\mathrm{m/s}</span></dd>
+            <dt><span data-latex="y">y</span></dt><dd>coordenada perpendicular a las placas, <span data-latex="\mathrm{m}">\mathrm{m}</span></dd>
+            <dt><span data-latex="du/dy">du/dy</span></dt><dd>gradiente de velocidad, igual a <span data-latex="d\alpha/dt">d\alpha/dt</span>, <span data-latex="\mathrm{s^{-1}}">\mathrm{s^{-1}}</span></dd>
+            <dt><span data-latex="V,\ \ell">V,\ \ell</span></dt><dd>velocidad de la placa móvil (<span data-latex="\mathrm{m/s}">\mathrm{m/s}</span>) y separación entre placas (<span data-latex="\mathrm{m}">\mathrm{m}</span>)</dd>
+          </dl>
+          <p>Resumen de la cadena: (1.1) define <span data-latex="\tau">\tau</span>; la geometría da <span data-latex="d\alpha/dt=du/dy">d\alpha/dt=du/dy</span>; el experimento da <span data-latex="\tau\propto d\alpha/dt">\tau\propto d\alpha/dt</span>; juntando, <span data-latex="F/A=\mu\,du/dy">F/A=\mu\,du/dy</span>. Consecuencia directa: un fluido en reposo (<span data-latex="du/dy=0">du/dy=0</span>) no soporta esfuerzos cortantes, solo presión normal. Por eso la estática de fluidos (capítulo 3) se reduce a estudiar la presión.</p>
+          <p>Líquidos y gases son fluidos. En un líquido las moléculas mantienen distancias casi fijas (densidad casi constante); en un gas están muy separadas y el volumen lo impone el recipiente.</p>
+        </section>
+
+        <section>
+          <h2>El continuo vale mientras el camino libre medio sea mucho menor que el problema</h2>
+          <p>La materia está hecha de moléculas, pero en ingeniería no seguimos moléculas: describimos el fluido con <em>campos</em>, funciones que asignan a cada punto del espacio <span data-latex="\vec x=(x,y,z)">\vec x=(x,y,z)</span> y a cada instante <span data-latex="t">t</span> un valor de una propiedad. Los tres básicos son:</p>
+          <dl class="donde lista-def">
+            <dt><span data-latex="\rho(\vec x,t)">\rho(\vec x,t)</span></dt><dd>campo de densidad: masa por unidad de volumen en el punto <span data-latex="\vec x">\vec x</span> en el instante <span data-latex="t">t</span>, <span data-latex="\mathrm{kg/m^3}">\mathrm{kg/m^3}</span></dd>
+            <dt><span data-latex="\vec V(\vec x,t)">\vec V(\vec x,t)</span></dt><dd>campo de velocidad: vector velocidad del fluido que pasa por <span data-latex="\vec x">\vec x</span> en el instante <span data-latex="t">t</span>, con componentes <span data-latex="(u,v,w)">(u,v,w)</span> según <span data-latex="x,y,z">x,y,z</span>, <span data-latex="\mathrm{m/s}">\mathrm{m/s}</span></dd>
+            <dt><span data-latex="P(\vec x,t)">P(\vec x,t)</span></dt><dd>campo de presión: fuerza normal por unidad de área en <span data-latex="\vec x">\vec x</span> en el instante <span data-latex="t">t</span>, <span data-latex="\mathrm{Pa}">\mathrm{Pa}</span></dd>
+          </dl>
+          <p>Por ejemplo, <span data-latex="\rho(\vec x,t)">\rho(\vec x,t)</span> se define con un volumen pequeño <span data-latex="\delta\mathcal V">\delta\mathcal V</span> alrededor del punto que contiene una masa <span data-latex="\delta m">\delta m</span>: <span data-latex="\rho=\delta m/\delta\mathcal V">\rho=\delta m/\delta\mathcal V</span>. Para que ese cociente sea un número bien definido, <span data-latex="\delta\mathcal V">\delta\mathcal V</span> debe ser diminuto comparado con el problema y a la vez contener muchísimas moléculas. Si es demasiado pequeño, entran y salen moléculas sueltas y el valor fluctúa. Esta forma de describir el flujo por lo que pasa en cada punto fijo se llama descripción euleriana (capítulo 4).</p>
+          <p>Dos longitudes deciden si eso es posible:</p>
+          <ul>
+            <li>El <em>camino libre medio</em> <span data-latex="\lambda">\lambda</span> (mean free path) es la distancia promedio que recorre una molécula entre dos choques sucesivos con otras moléculas. Mide la «granularidad» del gas: en aire a nivel del mar <span data-latex="\lambda\approx 64\ \mathrm{nm}">\lambda\approx 64\ \mathrm{nm}</span>, a 80 km de altura unos <span data-latex="4\ \mathrm{mm}">4\ \mathrm{mm}</span>. En líquidos las moléculas están en contacto y la escala molecular es del orden de <span data-latex="0.3\ \mathrm{nm}">0.3\ \mathrm{nm}</span>.</li>
+            <li>La <em>longitud característica</em> <span data-latex="L">L</span> es la longitud que fija el tamaño del problema, la escala en la que cambian las propiedades del flujo: el diámetro de una tubería, la cuerda de un ala, el ancho de un microcanal, el diámetro de una partícula. No es única; se elige la que controla el fenómeno que estudias.</li>
+          </ul>
+          <p>Su cociente es el número de Knudsen. Si <span data-latex="\mathrm{Kn}\ll 1">\mathrm{Kn}\ll 1</span>, cada molécula choca muchísimas veces mientras recorre la distancia <span data-latex="L">L</span>, el gas está en equilibrio local y los promedios <span data-latex="\rho,\ \vec V,\ P">\rho,\ \vec V,\ P</span> tienen sentido punto a punto.</p>
+          <div class="clave"><b>Número de Knudsen</b><span data-latex="\mathrm{Kn}=\frac{\lambda}{L},\qquad \lambda=\frac{\mu}{P}\sqrt{\frac{\pi R T}{2}}\tag{1.3}" data-display>\mathrm{Kn}=\frac{\lambda}{L},\qquad \lambda=\frac{\mu}{P}\sqrt{\frac{\pi R T}{2}}\tag{1.3}</span></div>
+          <dl class="donde">
+            <dt><span data-latex="\mathrm{Kn}">\mathrm{Kn}</span></dt><dd>número de Knudsen, adimensional</dd>
+            <dt><span data-latex="\lambda">\lambda</span></dt><dd>camino libre medio, <span data-latex="\mathrm{m}">\mathrm{m}</span></dd>
+            <dt><span data-latex="L">L</span></dt><dd>longitud característica del problema, <span data-latex="\mathrm{m}">\mathrm{m}</span></dd>
+            <dt><span data-latex="\mu">\mu</span></dt><dd>viscosidad dinámica del gas, <span data-latex="\mathrm{Pa\cdot s}">\mathrm{Pa\cdot s}</span></dd>
+            <dt><span data-latex="P">P</span></dt><dd>presión absoluta, <span data-latex="\mathrm{Pa}">\mathrm{Pa}</span></dd>
+            <dt><span data-latex="R">R</span></dt><dd>constante del gas, <span data-latex="\mathrm{J/(kg\cdot K)}">\mathrm{J/(kg\cdot K)}</span> (aire: <span data-latex="287">287</span>)</dd>
+            <dt><span data-latex="T">T</span></dt><dd>temperatura absoluta, <span data-latex="\mathrm{K}">\mathrm{K}</span></dd>
+          </dl>
+          <p>La expresión de <span data-latex="\lambda">\lambda</span> viene de la teoría cinética de un gas ideal: <span data-latex="\lambda">\lambda</span> crece al bajar la presión. A nivel del mar <span data-latex="\lambda\approx 64\ \mathrm{nm}">\lambda\approx 64\ \mathrm{nm}</span>: el continuo sobra para tuberías, alas o ríos. Falla en dos casos: dispositivos micro y nanométricos (L pequeña), y gases muy enrarecidos (λ grande: alta atmósfera, vacío).</p>
+          <div class="sim" id="c01-kn">
+            <h3>Knudsen en la atmósfera estándar</h3>
+            <div class="fig alta"><svg role="img" aria-label="Número de Knudsen contra altitud con las zonas de régimen"></svg></div>
+            <div class="ctls" data-no-subrayar>
+              <label class="ctl"><span>Altitud <span data-latex="z">z</span> <output data-u=" km"></output></span><input type="range" name="z" min="0" max="85" step="1" value="0"></label>
+              <label class="ctl"><span>Tamaño característico <span data-latex="L">L</span> <output id="c01-lo"></output></span><input type="range" name="lL" min="-7" max="1" step="0.1" value="-6"></label>
+              <dl class="lectura">
+                <div><dt>Temperatura</dt><dd id="c01-t"></dd></div>
+                <div><dt>Presión</dt><dd id="c01-p"></dd></div>
+                <div><dt>Camino libre <span data-latex="\lambda">\lambda</span></dt><dd id="c01-la"></dd></div>
+                <div><dt>Knudsen</dt><dd id="c01-kv"></dd></div>
+                <div><dt>Régimen</dt><dd id="c01-reg"></dd></div>
+              </dl>
+            </div>
+            <p class="pie">Calcula <span data-latex="T(z)">T(z)</span> y <span data-latex="P(z)">P(z)</span> con la atmósfera estándar por capas (<span data-latex="dP/dz=-\rho g">dP/dz=-\rho g</span> con <span data-latex="T">T</span> lineal a tramos), <span data-latex="\mu(T)">\mu(T)</span> con la ley de Sutherland y <span data-latex="\lambda=(\mu/P)\sqrt{\pi RT/2}">\lambda=(\mu/P)\sqrt{\pi RT/2}</span>. La curva es <span data-latex="\mathrm{Kn}(z)">\mathrm{Kn}(z)</span> para el <span data-latex="L">L</span> elegido; el punto, la altitud elegida. (La hipótesis de continuo y Sutherland se desarrollan en el capítulo 2; aquí se combinan con la atmósfera estándar US-1976.)</p>
+          </div>
+          <div class="nota"><b>Intuición.</b> Con <span data-latex="\mathrm{Kn}&lt;0.01">\mathrm{Kn}&lt;0.01</span> usa las ecuaciones del continuo sin más. Entre <span data-latex="0.01">0.01</span> y <span data-latex="0.1">0.1</span> siguen valiendo en el interior, pero el gas resbala en la pared (falla el no deslizamiento). Por encima de <span data-latex="0.1">0.1</span> hace falta la mecánica estadística (ecuación de Boltzmann, simulación molecular). Un microcanal de <span data-latex="1\ \mu\text{m}">1\ \mu\text{m}</span> al nivel del mar ya está en deslizamiento.</div>
+        </section>
+
+        <section>
+          <h2>El fluido se pega a la pared y la viscosidad propaga ese frenado</h2>
+          <p>Un fluido en contacto con un sólido adquiere la velocidad del sólido: es la condición de no deslizamiento (no-slip condition). La capa pegada frena a la vecina por viscosidad, esta a la siguiente, y así se forma una capa límite (boundary layer) donde la velocidad pasa del valor de la pared al de la corriente libre. Lo mismo vale para la temperatura (sin salto de temperatura). Por eso todo perfil de velocidad tiene velocidad relativa cero en la pared, y de ahí nacen el arrastre por fricción y la separación del flujo.</p>
+          <div class="clave"><b>No deslizamiento en la superficie (y su análogo térmico)</b><span data-latex="\vec V_{\mathrm{fluido}}=\vec V_{\mathrm{pared}},\qquad T_{\mathrm{fluido}}=T_{\mathrm{pared}}\tag{1.4}" data-display>\vec V_{\mathrm{fluido}}=\vec V_{\mathrm{pared}},\qquad T_{\mathrm{fluido}}=T_{\mathrm{pared}}\tag{1.4}</span></div>
+          <dl class="donde">
+            <dt><span data-latex="\vec V_{\mathrm{fluido}}">\vec V_{\mathrm{fluido}}</span></dt><dd>velocidad del fluido en contacto con la superficie, <span data-latex="\mathrm{m/s}">\mathrm{m/s}</span></dd>
+            <dt><span data-latex="\vec V_{\mathrm{pared}}">\vec V_{\mathrm{pared}}</span></dt><dd>velocidad de la superficie sólida (cero si está quieta), <span data-latex="\mathrm{m/s}">\mathrm{m/s}</span></dd>
+            <dt><span data-latex="T_{\mathrm{fluido}},\ T_{\mathrm{pared}}">T_{\mathrm{fluido}},\ T_{\mathrm{pared}}</span></dt><dd>temperatura del fluido en contacto y de la pared, <span data-latex="\mathrm{K}">\mathrm{K}</span></dd>
+          </dl>
+          <p>El ejemplo más limpio es el primer problema de Stokes: una placa infinita bajo un fluido en reposo arranca de golpe a velocidad <span data-latex="U">U</span>. Solo existe <span data-latex="u(y,t)">u(y,t)</span>, la presión no varía y Navier–Stokes se reduce a una ecuación de difusión:</p>
+          <div class="clave"><b>Primer problema de Stokes</b><span data-latex="\begin{aligned}&amp;\frac{\partial u}{\partial t}=\nu\,\frac{\partial^2 u}{\partial y^2},\qquad u(0,t)=U,\quad u(\infty,t)=0\\ &amp;\Longrightarrow\quad \frac{u}{U}=\operatorname{erfc}\!\left(\frac{y}{2\sqrt{\nu t}}\right)\end{aligned}\tag{1.5}" data-display>\begin{aligned}&amp;\frac{\partial u}{\partial t}=\nu\,\frac{\partial^2 u}{\partial y^2},\qquad u(0,t)=U,\quad u(\infty,t)=0\\ &amp;\Longrightarrow\quad \frac{u}{U}=\operatorname{erfc}\!\left(\frac{y}{2\sqrt{\nu t}}\right)\end{aligned}\tag{1.5}</span></div>
+          <dl class="donde">
+            <dt><span data-latex="u(y,t)">u(y,t)</span></dt><dd>velocidad del fluido (paralela a la placa) a la distancia <span data-latex="y">y</span> y en el instante <span data-latex="t">t</span>, <span data-latex="\mathrm{m/s}">\mathrm{m/s}</span></dd>
+            <dt><span data-latex="U">U</span></dt><dd>velocidad de la placa, constante desde <span data-latex="t=0">t=0</span>, <span data-latex="\mathrm{m/s}">\mathrm{m/s}</span></dd>
+            <dt><span data-latex="y">y</span></dt><dd>distancia perpendicular a la placa, <span data-latex="\mathrm{m}">\mathrm{m}</span></dd>
+            <dt><span data-latex="t">t</span></dt><dd>tiempo desde el arranque, <span data-latex="\mathrm{s}">\mathrm{s}</span></dd>
+            <dt><span data-latex="\nu">\nu</span></dt><dd>viscosidad cinemática, <span data-latex="\nu=\mu/\rho">\nu=\mu/\rho</span>, <span data-latex="\mathrm{m^2/s}">\mathrm{m^2/s}</span> (agua a 20 °C: <span data-latex="1.0\times10^{-6}">1.0\times10^{-6}</span>)</dd>
+            <dt><span data-latex="\operatorname{erfc}(z)">\operatorname{erfc}(z)</span></dt><dd>función complementaria de error, <span data-latex="\operatorname{erfc}(z)=1-\frac{2}{\sqrt\pi}\int_0^z e^{-s^2}ds">\operatorname{erfc}(z)=1-\frac{2}{\sqrt\pi}\int_0^z e^{-s^2}ds</span>; vale 1 en <span data-latex="z=0">z=0</span> y tiende a 0; adimensional</dd>
+          </dl>
+          <p>Con la variable de semejanza <span data-latex="\eta=y/(2\sqrt{\nu t})">\eta=y/(2\sqrt{\nu t})</span> (adimensional) y <span data-latex="u/U=f(\eta)">u/U=f(\eta)</span>, la EDP se vuelve la EDO <span data-latex="f''+2\eta f'=0">f''+2\eta f'=0</span>, cuya solución es la función complementaria de error. La zona afectada crece como <span data-latex="\sqrt{\nu t}">\sqrt{\nu t}</span>: su espesor <span data-latex="\delta_{99}">\delta_{99}</span>, la distancia a la que <span data-latex="u">u</span> ya cayó al 1 % de <span data-latex="U">U</span>, vale <span data-latex="\delta_{99}\approx 3.64\sqrt{\nu t}">\delta_{99}\approx 3.64\sqrt{\nu t}</span>. La magnitud del esfuerzo cortante en la pared vale <span data-latex="|\tau_w|=-\mu\,(\partial u/\partial y)_{y=0}=\mu U/\sqrt{\pi\nu t}">|\tau_w|=-\mu\,(\partial u/\partial y)_{y=0}=\mu U/\sqrt{\pi\nu t}</span> (el signo menos corrige que <span data-latex="u">u</span> decrece al alejarse de la placa).</p>
+          <div class="sim" id="c01-st">
+            <h3>Placa que arranca de golpe</h3>
+            <div class="fig"><svg role="img" aria-label="Perfil de velocidad sobre una placa que arranca súbitamente"></svg></div>
+            <div class="ctls" data-no-subrayar>
+              <label class="ctl"><span>Fluido (20 °C)</span><select name="f"><option value="0">Agua</option><option value="1">Aire</option><option value="2">Aceite de motor</option><option value="3">Glicerina</option></select></label>
+              <label class="ctl"><span>Tiempo <span data-latex="t">t</span> <output data-u=" s"></output></span><input type="range" name="t" min="0.1" max="30" step="0.1" value="5"></label>
+              <label class="ctl"><span>Velocidad de la placa <span data-latex="U">U</span> <output data-u=" m/s"></output></span><input type="range" name="U" min="0.1" max="5" step="0.1" value="1"></label>
+              <div class="btns"><button class="btn" type="button" data-a="play">Animar</button></div>
+              <dl class="lectura">
+                <div><dt><span data-latex="\nu">\nu</span></dt><dd id="c01-nu"></dd></div>
+                <div><dt>Espesor <span data-latex="\delta_{99}">\delta_{99}</span></dt><dd id="c01-d"></dd></div>
+                <div><dt>Esfuerzo <span data-latex="\tau_w">\tau_w</span></dt><dd id="c01-tw"></dd></div>
+              </dl>
+            </div>
+            <p class="pie">Evalúa la solución exacta <span data-latex="u/U=\operatorname{erfc}\big(y/2\sqrt{\nu t}\big)">u/U=\operatorname{erfc}\big(y/2\sqrt{\nu t}\big)</span>. Curvas tenues: <span data-latex="t=1">t=1</span>, <span data-latex="10">10</span> y <span data-latex="30\ \text{s}">30\ \text{s}</span>. La escala vertical se ajusta al fluido: compara los milímetros del agua con los decímetros de la glicerina. (Esta solución exacta se deduce en el capítulo 9.)</p>
+          </div>
+          <div class="nota"><b>Error típico.</b> Pensar que el no deslizamiento es pequeño o despreciable lejos de la pared. Es exacto en la pared; lo que es delgado (en flujos rápidos) es la región donde su efecto se nota. Fuera de ella el flujo puede tratarse como no viscoso.</div>
+        </section>
+
+        <section>
+          <h2>Clasificar el flujo decide qué ecuaciones y aproximaciones usar</h2>
+          <p>Antes de calcular conviene etiquetar el flujo; cada etiqueta habilita o prohíbe simplificaciones.</p>
+          <div class="tabla"><table>
+            <thead><tr><th>Clasificación</th><th>Criterio</th><th>Qué permite</th></tr></thead>
+            <tbody>
+              <tr><td>Viscoso / no viscoso</td><td>¿Pesa la fricción frente a la inercia o la presión?</td><td>Lejos de paredes, despreciar <span data-latex="\mu">\mu</span></td></tr>
+              <tr><td>Interno / externo</td><td>Confinado por paredes (tubo) o sobre un cuerpo (ala)</td><td>Interno: viscosidad en todo el campo; externo: solo en capa límite y estela</td></tr>
+              <tr><td>Incompresible / compresible</td><td><span data-latex="\mathrm{Ma}=V/c&lt;0.3">\mathrm{Ma}=V/c&lt;0.3</span>, con <span data-latex="c">c</span> la velocidad del sonido (en aire, <span data-latex="V\lesssim 100\ \mathrm{m/s}">V\lesssim 100\ \mathrm{m/s}</span>)</td><td><span data-latex="\rho=">\rho=</span> constante (líquidos casi siempre)</td></tr>
+              <tr><td>Laminar / turbulento</td><td>Tubería: <span data-latex="\mathrm{Re}&lt;2300">\mathrm{Re}&lt;2300</span> laminar, <span data-latex="&gt;4000">&gt;4000</span> turbulento</td><td>Laminar: soluciones exactas; turbulento: correlaciones</td></tr>
+              <tr><td>Natural / forzado</td><td>Flotación o bomba y ventilador</td><td>Elegir el mecanismo que impulsa el flujo</td></tr>
+              <tr><td>Estacionario / no estacionario</td><td><span data-latex="\partial/\partial t=0">\partial/\partial t=0</span> en cada punto</td><td>Quitar el tiempo de las ecuaciones</td></tr>
+              <tr><td>Uni, bi o tridimensional</td><td>Número de coordenadas de las que depende <span data-latex="\vec V">\vec V</span></td><td>Reducir dimensiones (p. ej. tubo largo: <span data-latex="u(r)">u(r)</span>)</td></tr>
+            </tbody>
+          </table></div>
+          <p>El régimen laminar o turbulento lo fija el número de Reynolds, el cociente entre fuerzas de inercia y viscosas. Osborne Reynolds lo estableció en la década de 1880 inyectando tinta en tubos de vidrio.</p>
+          <div class="clave"><b>Número de Reynolds en tubería</b><span data-latex="\mathrm{Re}=\frac{\rho V D}{\mu}=\frac{V D}{\nu},\qquad \begin{cases}\mathrm{Re}\lesssim 2300 &amp; \text{laminar}\\ \mathrm{Re}\gtrsim 4000 &amp; \text{turbulento}\end{cases}\tag{1.6}" data-display>\mathrm{Re}=\frac{\rho V D}{\mu}=\frac{V D}{\nu},\qquad \begin{cases}\mathrm{Re}\lesssim 2300 &amp; \text{laminar}\\ \mathrm{Re}\gtrsim 4000 &amp; \text{turbulento}\end{cases}\tag{1.6}</span></div>
+          <dl class="donde">
+            <dt><span data-latex="\mathrm{Re}">\mathrm{Re}</span></dt><dd>número de Reynolds, adimensional: fuerzas de inercia entre fuerzas viscosas</dd>
+            <dt><span data-latex="\rho">\rho</span></dt><dd>densidad del fluido, <span data-latex="\mathrm{kg/m^3}">\mathrm{kg/m^3}</span></dd>
+            <dt><span data-latex="V">V</span></dt><dd>velocidad media en la sección (caudal entre área), <span data-latex="\mathrm{m/s}">\mathrm{m/s}</span></dd>
+            <dt><span data-latex="D">D</span></dt><dd>diámetro interior de la tubería (la longitud característica), <span data-latex="\mathrm{m}">\mathrm{m}</span></dd>
+            <dt><span data-latex="\mu,\ \nu">\mu,\ \nu</span></dt><dd>viscosidad dinámica (<span data-latex="\mathrm{Pa\cdot s}">\mathrm{Pa\cdot s}</span>) y cinemática (<span data-latex="\mathrm{m^2/s}">\mathrm{m^2/s}</span>), <span data-latex="\nu=\mu/\rho">\nu=\mu/\rho</span></dd>
+          </dl>
+          <div class="sim" id="c01-re">
+            <h3>Régimen en una tubería</h3>
+            <div class="fig alta"><svg role="img" aria-label="Escala de Reynolds y perfil de velocidad en la tubería"></svg></div>
+            <div class="ctls" data-no-subrayar>
+              <label class="ctl"><span>Fluido (20 °C)</span><select name="f"><option value="0">Agua</option><option value="1">Aire</option><option value="2">Aceite de motor</option><option value="3">Glicerina</option></select></label>
+              <label class="ctl"><span>Diámetro <span data-latex="D">D</span> <output data-u=" cm"></output></span><input type="range" name="D" min="0.5" max="50" step="0.5" value="2"></label>
+              <label class="ctl"><span>Velocidad media <span data-latex="V">V</span> <output id="c01-vo"></output></span><input type="range" name="lV" min="-2" max="1.5" step="0.02" value="-1"></label>
+              <dl class="lectura">
+                <div><dt>Reynolds</dt><dd id="c01-rv"></dd></div>
+                <div><dt>Régimen</dt><dd id="c01-rg"></dd></div>
+                <div><dt><span data-latex="V">V</span> con <span data-latex="\mathrm{Re}=2300">\mathrm{Re}=2300</span></dt><dd id="c01-vc"></dd></div>
+              </dl>
+            </div>
+            <p class="pie">Calcula <span data-latex="\mathrm{Re}=VD/\nu">\mathrm{Re}=VD/\nu</span>. Perfil laminar exacto de Poiseuille, <span data-latex="u/V=2(1-r^2/R^2)">u/V=2(1-r^2/R^2)</span>; turbulento con la ley de potencia <span data-latex="u/u_{\max}=(1-r/R)^{1/n}">u/u_{\max}=(1-r/R)^{1/n}</span>, <span data-latex="n\approx 1.8\log_{10}\mathrm{Re}-1.7">n\approx 1.8\log_{10}\mathrm{Re}-1.7</span> (ajuste empírico, mínimo 6), escalada a la misma <span data-latex="V">V</span>. En transición se muestran ambos. (<span data-latex="\mathrm{Re}">\mathrm{Re}</span> y Poiseuille se desarrollan en el capítulo 8.)</p>
+          </div>
+          <div class="nota"><b>Intuición.</b> Con igual caudal, el perfil turbulento es mucho más plano en el centro y mucho más empinado junto a la pared: mayor <span data-latex="du/dy">du/dy</span> en la pared, más esfuerzo cortante y más potencia de bombeo. Los fluidos viscosos (aceite, glicerina) casi siempre fluyen en régimen laminar; el agua y el aire en tuberías reales, casi siempre turbulento.</div>
+        </section>
+
+        <section>
+          <h2>Toda ecuación correcta es dimensionalmente homogénea</h2>
+          <p>Cada término de una ecuación debe tener las mismas dimensiones. En el SI existen siete dimensiones primarias: masa <span data-latex="\{m\}">\{m\}</span>, longitud <span data-latex="\{L\}">\{L\}</span>, tiempo <span data-latex="\{t\}">\{t\}</span>, temperatura <span data-latex="\{T\}">\{T\}</span>, corriente eléctrica <span data-latex="\{I\}">\{I\}</span>, intensidad luminosa <span data-latex="\{C\}">\{C\}</span> y cantidad de materia <span data-latex="\{N\}">\{N\}</span>; en mecánica de fluidos bastan las cuatro primeras y las demás se derivan de ellas (fuerza <span data-latex="\{mL/t^2\}">\{mL/t^2\}</span>, presión <span data-latex="\{m/(Lt^2)\}">\{m/(Lt^2)\}</span>). En unidades inglesas (<span data-latex="\mathrm{USCS}">\mathrm{USCS}</span>) distingue siempre masa de fuerza: <span data-latex="W=mg">W=mg</span> con <span data-latex="1\ \mathrm{N}=1\ \mathrm{kg\cdot m/s^2}">1\ \mathrm{N}=1\ \mathrm{kg\cdot m/s^2}</span> y <span data-latex="1\ \mathrm{lbf}=32.174\ \mathrm{lbm\cdot ft/s^2}">1\ \mathrm{lbf}=32.174\ \mathrm{lbm\cdot ft/s^2}</span> (<span data-latex="g_c=32.174\ \mathrm{lbm\cdot ft/(lbf\cdot s^2)}">g_c=32.174\ \mathrm{lbm\cdot ft/(lbf\cdot s^2)}</span>); la unidad de energía es <span data-latex="1\ \mathrm{J}=1\ \mathrm{N\cdot m}">1\ \mathrm{J}=1\ \mathrm{N\cdot m}</span> (<span data-latex="1\ \mathrm{Btu}=1.055\ \mathrm{kJ}">1\ \mathrm{Btu}=1.055\ \mathrm{kJ}</span>). Sumar cantidades con dimensiones distintas delata un error anterior.</p>
+          <div class="clave"><b>Homogeneidad dimensional (ejemplo: Bernoulli)</b><span data-latex="\begin{gathered}\underbrace{\frac{P}{\rho}}_{\{L^2/t^2\}}+\underbrace{\frac{V^2}{2}}_{\{L^2/t^2\}}+\underbrace{g z}_{\{L^2/t^2\}}=\text{cte}\\[4pt] \left[\frac{\mathrm{Pa}}{\mathrm{kg/m^3}}=\frac{\mathrm{J}}{\mathrm{kg}}=\frac{\mathrm{m^2}}{\mathrm{s^2}}\right]\end{gathered}\tag{1.7}" data-display>\begin{gathered}\underbrace{\frac{P}{\rho}}_{\{L^2/t^2\}}+\underbrace{\frac{V^2}{2}}_{\{L^2/t^2\}}+\underbrace{g z}_{\{L^2/t^2\}}=\text{cte}\\[4pt] \left[\frac{\mathrm{Pa}}{\mathrm{kg/m^3}}=\frac{\mathrm{J}}{\mathrm{kg}}=\frac{\mathrm{m^2}}{\mathrm{s^2}}\right]\end{gathered}\tag{1.7}</span></div>
+          <dl class="donde">
+            <dt><span data-latex="P">P</span></dt><dd>presión, <span data-latex="\mathrm{Pa}">\mathrm{Pa}</span></dd>
+            <dt><span data-latex="\rho">\rho</span></dt><dd>densidad, <span data-latex="\mathrm{kg/m^3}">\mathrm{kg/m^3}</span></dd>
+            <dt><span data-latex="V">V</span></dt><dd>velocidad del fluido, <span data-latex="\mathrm{m/s}">\mathrm{m/s}</span></dd>
+            <dt><span data-latex="g">g</span></dt><dd>aceleración de la gravedad, <span data-latex="9.81\ \mathrm{m/s^2}">9.81\ \mathrm{m/s^2}</span></dd>
+            <dt><span data-latex="z">z</span></dt><dd>altura sobre un nivel de referencia, <span data-latex="\mathrm{m}">\mathrm{m}</span></dd>
+            <dt><span data-latex="\{\,\}">\{\,\}</span></dt><dd>dimensiones de cada término: <span data-latex="\{L^2/t^2\}">\{L^2/t^2\}</span> es longitud al cuadrado entre tiempo al cuadrado (energía por unidad de masa)</dd>
+          </dl>
+          <p>Si alguien llega a <span data-latex="E=25\ \text{kJ}+7\ \text{kJ/kg}">E=25\ \text{kJ}+7\ \text{kJ/kg}</span>, olvidó multiplicar el segundo término por una masa. Y en sentido inverso, las unidades guían: si se pide una masa a partir de <span data-latex="\rho=850\ \text{kg/m}^3">\rho=850\ \text{kg/m}^3</span> y <span data-latex="V=2\ \text{m}^3">V=2\ \text{m}^3</span>, la única combinación con kg es <span data-latex="m=\rho V=1700\ \text{kg}">m=\rho V=1700\ \text{kg}</span>. Las razones de conversión unitarias (<span data-latex="1\ \text{N}/(\mathrm{kg\cdot m/s}^2)=1">1\ \text{N}/(\mathrm{kg\cdot m/s}^2)=1</span>) permiten introducir conversiones sin cambiar el valor.</p>
+          <div class="nota"><b>Ojo.</b> Una fórmula no homogénea es seguro incorrecta; una homogénea no es necesariamente correcta (puede faltar un factor <span data-latex="\tfrac12">\tfrac12</span> o <span data-latex="2\pi">2\pi</span>).</div>
+          <p>Para resolver problemas conviene seguir un método sistemático en toda la guía:</p>
+          <ol>
+            <li><b>Enunciado:</b> qué se da y qué se pide, en tus palabras.</li>
+            <li><b>Esquema:</b> dibujo con datos, y elección de sistema (masa fija, sistema cerrado) o volumen de control (masa que cruza la frontera, sistema abierto).</li>
+            <li><b>Suposiciones:</b> estacionario, incompresible, no viscoso, etc., cada una justificada.</li>
+            <li><b>Leyes físicas:</b> masa, cantidad de movimiento, energía, reducidas con las suposiciones.</li>
+            <li><b>Propiedades:</b> <span data-latex="\rho">\rho</span>, <span data-latex="\mu">\mu</span>, <span data-latex="c">c</span> de tablas a la temperatura y presión correctas.</li>
+            <li><b>Cálculo:</b> despeja en símbolos, sustituye al final con unidades.</li>
+            <li><b>Verificación:</b> ¿es razonable el orden de magnitud, el signo, las unidades? Reporta con las cifras significativas de los datos (si los datos tienen 3, el resultado no tiene 7).</li>
+          </ol>
+          <p><b>Sistema vs. volumen de control:</b> un <em>sistema</em> es una masa fija e identificable (sistema cerrado), mientras que un <em>volumen de control</em> es una región elegida en el espacio (sistema abierto) que la masa atraviesa por su superficie de control. Sus fronteras pueden ser reales o imaginarias, y estar fijas o móviles.</p>
+          <h3>Exactitud, precisión y cifras significativas</h3>
+          <p><b>Exactitud</b> (accuracy) mide qué tan cerca está el promedio de las lecturas del valor verdadero (se relaciona con errores fijos o sistemáticos, como una mala calibración). <b>Precisión</b> (precision) mide qué tan repetibles son las lecturas entre sí y cuán fina es la resolución del instrumento (error aleatorio). Un cálculo muy fino con pocos decimales reales no gana exactitud: en la guía guardamos dígitos extra en pasos intermedios y redondeamos el resultado final a las <b>cifras significativas</b> de los datos (por regla general de ingeniería, 3 cifras significativas).</p>
+        </section>
+
+        <section class="resumen">
+          <h2>Lo esencial</h2>
+          <ul>
+            <li>Esfuerzo cortante (definición): <span data-latex="\tau=F/A">\tau=F/A</span>. Fluido: se deforma sin parar bajo <span data-latex="\tau">\tau</span>; rapidez de deformación <span data-latex="d\gamma/dt=du/dy">d\gamma/dt=du/dy</span>; newtoniano: <span data-latex="\tau=\mu\,du/dy">\tau=\mu\,du/dy</span>. En reposo, solo presión.</li>
+            <li>Continuo válido si <span data-latex="\mathrm{Kn}=\lambda/L\ll 1">\mathrm{Kn}=\lambda/L\ll 1</span> (en la práctica <span data-latex="\mathrm{Kn}&lt;0.01">\mathrm{Kn}&lt;0.01</span>); aire al nivel del mar: <span data-latex="\lambda\approx 64\ \text{nm}">\lambda\approx 64\ \text{nm}</span>.</li>
+            <li>No deslizamiento: <span data-latex="\vec V_{\text{fluido}}=\vec V_{\text{pared}}">\vec V_{\text{fluido}}=\vec V_{\text{pared}}</span>; origen de la capa límite y del arrastre de fricción.</li>
+            <li>La difusión viscosa avanza como <span data-latex="\delta\sim\sqrt{\nu t}">\delta\sim\sqrt{\nu t}</span> (Stokes: <span data-latex="u/U=\operatorname{erfc}(y/2\sqrt{\nu t})">u/U=\operatorname{erfc}(y/2\sqrt{\nu t})</span>, <span data-latex="\delta_{99}\approx3.64\sqrt{\nu t}">\delta_{99}\approx3.64\sqrt{\nu t}</span>).</li>
+            <li>Incompresible si <span data-latex="\mathrm{Ma}=V/c&lt;0.3">\mathrm{Ma}=V/c&lt;0.3</span> (<span data-latex="c">c</span>: velocidad del sonido); los líquidos casi siempre.</li>
+            <li>Tubería: <span data-latex="\mathrm{Re}=VD/\nu">\mathrm{Re}=VD/\nu</span>; laminar <span data-latex="&lt;2300">&lt;2300</span>, transición hasta <span data-latex="\approx4000">\approx4000</span>, turbulento por encima.</li>
+            <li>Estacionario: nada cambia con el tiempo en un punto fijo; uniforme: nada cambia con la posición.</li>
+            <li>Sistema = masa fija; volumen de control = región fija por donde cruza masa.</li>
+            <li>Todos los términos de una ecuación con las mismas dimensiones; verifica unidades en cada paso.</li>
+          </ul>
+          <h3>Errores típicos</h3>
+          <ul>
+            <li>Tratar todo gas como compresible: el aire a <span data-latex="30\ \text{m/s}">30\ \text{m/s}</span> es incompresible a efectos prácticos.</li>
+            <li>Usar <span data-latex="\mu">\mu</span> donde va <span data-latex="\nu=\mu/\rho">\nu=\mu/\rho</span> en <span data-latex="\mathrm{Re}=VD/\nu">\mathrm{Re}=VD/\nu</span> (error de un factor <span data-latex="\rho">\rho</span>, unos tres órdenes de magnitud en agua).</li>
+            <li>Reportar más cifras significativas de las que justifican los datos.</li>
+          </ul>
+          <h3>Comprueba</h3>
+          <details class="prob"><summary>Agua a 20 °C (<span data-latex="\nu=1.004\times10^{-6}\ \text{m}^2/\text{s}">\nu=1.004\times10^{-6}\ \text{m}^2/\text{s}</span>) fluye a <span data-latex="0.5\ \text{m/s}">0.5\ \text{m/s}</span> por un tubo de <span data-latex="2\ \text{cm}">2\ \text{cm}</span>. ¿Régimen? ¿Hasta qué velocidad seguiría laminar?</summary>
+            <p><span data-latex="\mathrm{Re}=VD/\nu=(0.5)(0.02)/1.004\times10^{-6}\approx 9960&gt;4000">\mathrm{Re}=VD/\nu=(0.5)(0.02)/1.004\times10^{-6}\approx 9960&gt;4000</span>: turbulento. Para <span data-latex="\mathrm{Re}=2300">\mathrm{Re}=2300</span>: <span data-latex="V=2300\,\nu/D=2300(1.004\times10^{-6})/0.02\approx0.115\ \text{m/s}">V=2300\,\nu/D=2300(1.004\times10^{-6})/0.02\approx0.115\ \text{m/s}</span>. Unos centímetros por segundo bastan para salir del régimen laminar en agua.</p></details>
+          <details class="prob"><summary>Un microcanal de <span data-latex="1\ \mu\text{m}">1\ \mu\text{m}</span> lleva aire al nivel del mar (<span data-latex="\lambda\approx 64\ \text{nm}">\lambda\approx 64\ \text{nm}</span>). ¿Vale el continuo? ¿Y uno de <span data-latex="1\ \text{cm}">1\ \text{cm}</span> a <span data-latex="85\ \text{km}">85\ \text{km}</span> de altitud (<span data-latex="\lambda\approx 10\ \text{mm}">\lambda\approx 10\ \text{mm}</span>)?</summary>
+            <p>Microcanal: <span data-latex="\mathrm{Kn}=64\times10^{-9}/10^{-6}=0.064">\mathrm{Kn}=64\times10^{-9}/10^{-6}=0.064</span>, entre <span data-latex="0.01">0.01</span> y <span data-latex="0.1">0.1</span>: régimen de deslizamiento, hay que corregir la condición de pared. Sonda de <span data-latex="1\ \text{cm}">1\ \text{cm}</span> a <span data-latex="85\ \text{km}">85\ \text{km}</span>: <span data-latex="\mathrm{Kn}\approx0.010/0.01\approx1">\mathrm{Kn}\approx0.010/0.01\approx1</span>: transición, el continuo no sirve.</p></details>
+          <details class="prob"><summary>Una placa arranca de golpe bajo agua (<span data-latex="\nu\approx10^{-6}\ \text{m}^2/\text{s}">\nu\approx10^{-6}\ \text{m}^2/\text{s}</span>) y bajo glicerina (<span data-latex="\nu\approx1.2\times10^{-3}\ \text{m}^2/\text{s}">\nu\approx1.2\times10^{-3}\ \text{m}^2/\text{s}</span>). ¿Qué espesor <span data-latex="\delta_{99}">\delta_{99}</span> tiene la zona en movimiento a los <span data-latex="10\ \text{s}">10\ \text{s}</span>?</summary>
+            <p><span data-latex="\delta_{99}=3.64\sqrt{\nu t}">\delta_{99}=3.64\sqrt{\nu t}</span>. Agua: <span data-latex="3.64\sqrt{1.004\times10^{-5}}=3.64(3.17\times10^{-3})\approx11.5\ \text{mm}">3.64\sqrt{1.004\times10^{-5}}=3.64(3.17\times10^{-3})\approx11.5\ \text{mm}</span>. Glicerina (<span data-latex="\nu=1.205\times10^{-3}">\nu=1.205\times10^{-3}</span>): <span data-latex="3.64\sqrt{1.205\times10^{-2}}=3.64(0.110)\approx0.40\ \text{m}">3.64\sqrt{1.205\times10^{-2}}=3.64(0.110)\approx0.40\ \text{m}</span>. La razón es <span data-latex="\sqrt{1200}\approx35">\sqrt{1200}\approx35</span>.</p></details>
+          <details class="prob"><summary>¿Es dimensionalmente homogénea <span data-latex="\Delta P=\rho g h+\tfrac12\rho V">\Delta P=\rho g h+\tfrac12\rho V</span>?</summary>
+            <p><span data-latex="\{\rho g h\}=\frac{\text{kg}}{\text{m}^3}\frac{\text{m}}{\text{s}^2}\text{m}=\frac{\text{kg}}{\mathrm{m\cdot s}^2}=\text{Pa}">\{\rho g h\}=\frac{\text{kg}}{\text{m}^3}\frac{\text{m}}{\text{s}^2}\text{m}=\frac{\text{kg}}{\mathrm{m\cdot s}^2}=\text{Pa}</span>, correcto. <span data-latex="\{\rho V\}=\frac{\text{kg}}{\text{m}^3}\frac{\text{m}}{\text{s}}=\frac{\text{kg}}{\text{m}^2\text{s}}\neq\text{Pa}">\{\rho V\}=\frac{\text{kg}}{\text{m}^3}\frac{\text{m}}{\text{s}}=\frac{\text{kg}}{\text{m}^2\text{s}}\neq\text{Pa}</span>. No es homogénea: falta un factor de velocidad, el término correcto es <span data-latex="\tfrac12\rho V^2">\tfrac12\rho V^2</span>.</p></details>
+        </section>
+      </article>
+      <nav class="sigue" aria-label="Navegación entre capítulos" data-no-subrayar>
+        <a href="index.html">← Portada</a>
+        <a href="cap02.html">2. Propiedades de los fluidos →</a>
+      </nav>
+    </main>
+  </div>
+</body>
+</html>

@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <!-- Política de contenido: solo recursos del propio sitio (ver CLAUDE.md, «Endurecimiento del sitio») -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.github.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>6. Cantidad de movimiento · Mecánica de fluidos · Wolfgang Reséndiz</title>
+  <meta name="description" content="Ecuación de momento para volúmenes de control: chorros, codos, empuje y momento angular.">
+
+  <!-- Buscadores: dirección principal y vista previa al compartir -->
+  <link rel="canonical" href="https://wolyf.github.io/web/guia-fluidos/cap06.html">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="es_MX">
+  <meta property="og:site_name" content="Wolfgang Reséndiz">
+  <meta property="og:title" content="6. Cantidad de movimiento · Mecánica de fluidos">
+  <meta property="og:description" content="Ecuación de momento para volúmenes de control: chorros, codos, empuje y momento angular.">
+  <meta property="og:url" content="https://wolyf.github.io/web/guia-fluidos/cap06.html">
+  <meta property="og:image" content="https://wolyf.github.io/web/img/vista-previa.png">
+
+  <!-- Color de la barra del navegador en celular -->
+  <meta name="theme-color" content="#fafbfd" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#14161a" media="(prefers-color-scheme: dark)">
+
+  <!-- Ícono: la cara de Darwin (zona general) -->
+  <link rel="icon" href="../img/darwin-cara.svg" type="image/svg+xml">
+
+  <!-- KaTeX 0.16.11 (copia local en js/vendor/katex/) y estilos del proyecto -->
+  <link rel="stylesheet" href="../js/vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="css/fluidos.css">
+
+  <!-- Tema y color de acento (zona general): sin defer, para aplicarlos antes de pintar -->
+  <script src="../js/tema.js"></script>
+
+  <!-- Darwin, la gatita del sitio (zona general, no se edita desde aquí) -->
+  <script src="../js/darwin.js" defer></script>
+
+  <!-- KaTeX y scripts del capítulo -->
+  <script src="../js/vendor/katex/katex.min.js" defer></script>
+  <script src="js/core.js" defer></script>
+  <script src="js/cap06.js" defer></script>
+</head>
+<body>
+  <a class="saltar" href="#vista">Saltar al contenido</a>
+
+  <header class="top" data-no-subrayar>
+    <div class="top__barra">
+      <div class="top__izquierda">
+        <a class="brand" href="../index.html">Wolfgang Reséndiz</a>
+        <span class="top__sep" aria-hidden="true">/</span>
+        <a class="guia-marca" href="index.html">Mecánica de fluidos</a>
+      </div>
+      <div class="ajustes">
+        <button class="ajuste" type="button" data-tema-accion="acento" aria-label="Cambiar color de acento">
+          <span class="ajuste__punto"></span>
+        </button>
+        <button class="ajuste" type="button" data-tema-accion="tema" aria-label="Cambiar tema">
+          <svg class="icono-luna" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+          <svg class="icono-sol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        </button>
+      </div>
+    </div>
+    <nav class="caps scroll" id="nav" aria-label="Capítulos"></nav>
+  </header>
+
+  <div class="marco">
+    <aside class="lado" aria-label="Índice de capítulos" data-no-subrayar>
+      <ol id="indice"></ol>
+    </aside>
+
+    <main id="vista" tabindex="-1">
+      <article class="cap" data-cap="6">
+        <header class="cap-head">
+          <p class="num">Capítulo 6</p>
+          <h1>Análisis de cantidad de movimiento en sistemas de flujo</h1>
+          <p class="lead">Para hallar la fuerza o el par que ejerce un fluido basta mirar lo que cruza la frontera de un volumen de control: en flujo estacionario <span data-latex="\sum\vec F=\sum_{\mathrm{sal}}\beta\dot m\vec V-\sum_{\mathrm{ent}}\beta\dot m\vec V">\sum\vec F=\sum_{\mathrm{sal}}\beta\dot m\vec V-\sum_{\mathrm{ent}}\beta\dot m\vec V</span>, y su análogo angular <span data-latex="\sum\vec M=\sum_{\mathrm{sal}}\vec r\times\dot m\vec V-\sum_{\mathrm{ent}}\vec r\times\dot m\vec V">\sum\vec M=\sum_{\mathrm{sal}}\vec r\times\dot m\vec V-\sum_{\mathrm{ent}}\vec r\times\dot m\vec V</span>.</p>
+        </header>
+
+        <section>
+          <h2>La segunda ley de Newton se reescribe para un volumen de control con el teorema de Reynolds</h2>
+          <p>Para una masa fija (sistema), la segunda ley de Newton establece <span data-latex="\sum\vec F=d(m\vec V)_{\text{sis}}/dt">\sum\vec F=d(m\vec V)_{\text{sis}}/dt</span>. En fluidos trabajamos sobre un volumen de control (<span data-latex="\mathrm{VC}">\mathrm{VC}</span>) fijo o móvil. Aplicando el teorema de transporte de Reynolds (capítulo 4) con la propiedad intensiva <span data-latex="b=\vec V">b=\vec V</span>:</p>
+          <div class="clave"><b>Ecuación de cantidad de movimiento lineal</b><span data-latex="\sum\vec F=\frac{d}{dt}\int_{\mathrm{VC}}\rho\vec V\,d\mathcal{V}+\int_{\mathrm{SC}}\rho\vec V\,(\vec V_r\cdot\vec n)\,dA\tag{6.1}" data-display>\sum\vec F=\frac{d}{dt}\int_{\mathrm{VC}}\rho\vec V\,d\mathcal{V}+\int_{\mathrm{SC}}\rho\vec V\,(\vec V_r\cdot\vec n)\,dA\tag{6.1}</span></div>
+          <dl class="donde">
+            <dt><span data-latex="\sum\vec F">\sum\vec F</span></dt><dd>suma vectorial de todas las fuerzas externas que actúan sobre el <span data-latex="\mathrm{VC}">\mathrm{VC}</span>, <span data-latex="\mathrm{N}">\mathrm{N}</span></dd>
+            <dt><span data-latex="\rho,\ d\mathcal{V},\ dA">\rho,\ d\mathcal{V},\ dA</span></dt><dd>densidad (<span data-latex="\mathrm{kg/m^3}">\mathrm{kg/m^3}</span>), elemento de volumen (<span data-latex="\mathrm{m^3}">\mathrm{m^3}</span>) y elemento de área en la <span data-latex="\mathrm{SC}">\mathrm{SC}</span> (<span data-latex="\mathrm{m^2}">\mathrm{m^2}</span>)</dd>
+            <dt><span data-latex="\vec V">\vec V</span></dt><dd>velocidad del fluido medida respecto a un marco inercial, <span data-latex="\mathrm{m/s}">\mathrm{m/s}</span></dd>
+            <dt><span data-latex="\vec V_r">\vec V_r</span></dt><dd>velocidad relativa a la frontera (<span data-latex="\vec V_r=\vec V-\vec V_{\mathrm{SC}}">\vec V_r=\vec V-\vec V_{\mathrm{SC}}</span>), <span data-latex="\mathrm{m/s}">\mathrm{m/s}</span></dd>
+            <dt><span data-latex="\vec n">\vec n</span></dt><dd>vector unitario normal hacia afuera de la superficie de control <span data-latex="\mathrm{SC}">\mathrm{SC}</span>, adimensional</dd>
+          </dl>
+          <p>Las fuerzas externas se agrupan en dos clases: <em>de cuerpo</em>, que actúan sobre toda la masa interior (la gravedad <span data-latex="\int_{\mathrm{VC}}\rho\vec g\,d\mathcal{V}">\int_{\mathrm{VC}}\rho\vec g\,d\mathcal{V}</span>), y <em>de superficie</em>, que actúan en la frontera <span data-latex="\mathrm{SC}">\mathrm{SC}</span> (presiones, esfuerzos viscosos y reacciones de soportes o pernos cortados por la frontera):</p>
+          <div class="clave"><b>Fuerzas sobre el volumen de control</b><span data-latex="\sum\vec F=\underbrace{\sum\vec F_{\mathrm{gravedad}}}_{\text{de cuerpo}}+\underbrace{\sum\vec F_{\text{presión}}+\sum\vec F_{\mathrm{viscosa}}+\sum\vec F_{\mathrm{otras}}}_{\text{de superficie}}\tag{6.2}" data-display>\sum\vec F=\underbrace{\sum\vec F_{\mathrm{gravedad}}}_{\text{de cuerpo}}+\underbrace{\sum\vec F_{\text{presión}}+\sum\vec F_{\mathrm{viscosa}}+\sum\vec F_{\mathrm{otras}}}_{\text{de superficie}}\tag{6.2}</span></div>
+          <dl class="donde">
+            <dt><span data-latex="\vec F_{\mathrm{gravedad}}">\vec F_{\mathrm{gravedad}}</span></dt><dd>peso total del fluido y piezas sólidas encerradas dentro del <span data-latex="\mathrm{VC}">\mathrm{VC}</span>, <span data-latex="\mathrm{N}">\mathrm{N}</span></dd>
+            <dt><span data-latex="\vec F_{\text{presión}},\ \vec F_{\mathrm{viscosa}}">\vec F_{\text{presión}},\ \vec F_{\mathrm{viscosa}}</span></dt><dd>fuerzas de presión manométrica y cortantes sobre la frontera fluida de la <span data-latex="\mathrm{SC}">\mathrm{SC}</span>, <span data-latex="\mathrm{N}">\mathrm{N}</span></dd>
+            <dt><span data-latex="\vec F_{\mathrm{otras}}">\vec F_{\mathrm{otras}}</span></dt><dd>reacciones en las paredes sólidas, pernos o anclajes que corta la <span data-latex="\mathrm{SC}">\mathrm{SC}</span>, <span data-latex="\mathrm{N}">\mathrm{N}</span></dd>
+          </dl>
+          <p>Elegir bien el <span data-latex="\mathrm{VC}">\mathrm{VC}</span> es medio problema: conviene cortar entradas y salidas perpendicularmente al flujo (<span data-latex="\vec V_r\cdot\vec n=\pm V">\vec V_r\cdot\vec n=\pm V</span>), pasar por los soportes cuya reacción se busca y dejar fuera presiones internas desconocidas.</p>
+          <div class="nota"><b>Presión manométrica.</b> La presión atmosférica uniforme sobre una superficie cerrada da fuerza neta cero. Trabajando con presiones manométricas (<span data-latex="P_{\mathrm{man}}=P_{\mathrm{abs}}-P_{\mathrm{atm}}">P_{\mathrm{man}}=P_{\mathrm{abs}}-P_{\mathrm{atm}}</span>), en un chorro que descarga libre a la atmósfera la fuerza de presión en esa salida es nula.</div>
+        </section>
+
+        <section>
+          <h2>En flujo estacionario, la fuerza neta es el flujo de momento que sale menos el que entra</h2>
+          <p>Si las entradas y salidas son secciones planas con flujo normal a ellas, cada integral sobre la <span data-latex="\mathrm{SC}">\mathrm{SC}</span> se expresa con la velocidad media y el factor <span data-latex="\beta">\beta</span> (en régimen estacionario la derivada temporal desaparece):</p>
+          <div class="clave"><b>Cantidad de movimiento en forma algebraica</b><span data-latex="\sum\vec F=\frac{d(m\vec V)_{\mathrm{VC}}}{dt}+\sum_{\mathrm{sal}}\beta\,\dot m\,\vec V-\sum_{\mathrm{ent}}\beta\,\dot m\,\vec V,\qquad \dot m=\rho A V_{\mathrm{prom}}\tag{6.3}" data-display>\sum\vec F=\frac{d(m\vec V)_{\mathrm{VC}}}{dt}+\sum_{\mathrm{sal}}\beta\,\dot m\,\vec V-\sum_{\mathrm{ent}}\beta\,\dot m\,\vec V,\qquad \dot m=\rho A V_{\mathrm{prom}}\tag{6.3}</span></div>
+          <dl class="donde">
+            <dt><span data-latex="\dot m">\dot m</span></dt><dd>flujo másico que cruza la sección (<span data-latex="\rho A V_{\mathrm{prom}}">\rho A V_{\mathrm{prom}}</span>), <span data-latex="\mathrm{kg/s}">\mathrm{kg/s}</span></dd>
+            <dt><span data-latex="\vec V">\vec V</span></dt><dd>vector velocidad media en cada entrada o salida, <span data-latex="\mathrm{m/s}">\mathrm{m/s}</span></dd>
+            <dt><span data-latex="\beta">\beta</span></dt><dd>factor de corrección del flujo de momento (<span data-latex="\ge 1">\ge 1</span>), adimensional</dd>
+            <dt><span data-latex="\rho,\ A">\rho,\ A</span></dt><dd>densidad del fluido (<span data-latex="\mathrm{kg/m^3}">\mathrm{kg/m^3}</span>) y área transversal de la sección (<span data-latex="\mathrm{m^2}">\mathrm{m^2}</span>)</dd>
+          </dl>
+          <p>El factor <span data-latex="\beta">\beta</span> corrige el hecho de que el promedio del cuadrado no iguala al cuadrado del promedio cuando el perfil de velocidad no es plano:</p>
+          <div class="clave"><b>Factor de corrección del flujo de momento</b><span data-latex="\beta=\frac{1}{A}\int_A\left(\frac{V}{V_{\mathrm{prom}}}\right)^2 dA\ge 1\tag{6.4}" data-display>\beta=\frac{1}{A}\int_A\left(\frac{V}{V_{\mathrm{prom}}}\right)^2 dA\ge 1\tag{6.4}</span></div>
+          <dl class="donde">
+            <dt><span data-latex="\beta">\beta</span></dt><dd>factor de corrección de momento (<span data-latex="1">1</span> si uniforme; <span data-latex="1.01\text{–}1.04">1.01\text{–}1.04</span> turbulento; <span data-latex="4/3">4/3</span> laminar en tubo), adimensional</dd>
+            <dt><span data-latex="V,\ V_{\mathrm{prom}}">V,\ V_{\mathrm{prom}}</span></dt><dd>velocidad local en <span data-latex="dA">dA</span> y velocidad media en la sección <span data-latex="A">A</span>, <span data-latex="\mathrm{m/s}">\mathrm{m/s}</span></dd>
+          </dl>
+          <div class="tabla"><table>
+            <thead><tr><th>Perfil en la sección</th><th><span data-latex="\beta">\beta</span></th></tr></thead>
+            <tbody>
+              <tr><td>Uniforme (chorro libre, entrada bien redondeada)</td><td class="n"><span data-latex="1">1</span></td></tr>
+              <tr><td>Turbulento plenamente desarrollado en tubería</td><td class="n"><span data-latex="1.01">1.01</span> a <span data-latex="1.04">1.04</span></td></tr>
+              <tr><td>Laminar plenamente desarrollado en tubería (parabólico)</td><td class="n"><span data-latex="4/3\approx 1.333">4/3\approx 1.333</span></td></tr>
+            </tbody>
+          </table></div>
+          <p>Al ser una ecuación vectorial, se descompone en ejes cartesianos (<span data-latex="x,y,z">x,y,z</span>) respetando el signo de cada fuerza (incluidas las fuerzas de presión y esfuerzos cortantes del tensor <span data-latex="\sigma_{ij}">\sigma_{ij}</span> sobre <span data-latex="\mathrm{SC}">\mathrm{SC}</span>) y cada componente de velocidad. En régimen <em>no estacionario</em> aparece el término <span data-latex="\frac{d(m\vec V)_{\mathrm{VC}}}{dt}">\frac{d(m\vec V)_{\mathrm{VC}}}{dt}</span> antes de <span data-latex="\sum_{\mathrm{sal}}\beta\dot m\vec V-\sum_{\mathrm{ent}}\beta\dot m\vec V">\sum_{\mathrm{sal}}\beta\dot m\vec V-\sum_{\mathrm{ent}}\beta\dot m\vec V</span>. Un signo negativo en la reacción desconocida solo indica sentido contrario al supuesto.</p>
+          <div class="nota"><b>Sin fuerzas externas y límite de Betz.</b> Si <span data-latex="\sum\vec F=0">\sum\vec F=0</span> sobre un cuerpo cuya masa permanece aproximadamente constante (<span data-latex="\frac{d(m\vec V)_{\mathrm{VC}}}{dt}\approx m_{\mathrm{cuerpo}}\vec a">\frac{d(m\vec V)_{\mathrm{VC}}}{dt}\approx m_{\mathrm{cuerpo}}\vec a</span>), el empuje neto es <span data-latex="\vec F_{\mathrm{empuje}}=\sum_{\mathrm{ent}}\beta\dot m\vec V-\sum_{\mathrm{sal}}\beta\dot m\vec V">\vec F_{\mathrm{empuje}}=\sum_{\mathrm{ent}}\beta\dot m\vec V-\sum_{\mathrm{sal}}\beta\dot m\vec V</span>. En viento abierto, un análisis de cantidad de movimiento fija el límite teórico de eficiencia de una turbina eólica en <span data-latex="\eta_{\max}=16/27\approx 59.3\,\%">\eta_{\max}=16/27\approx 59.3\,\%</span> (límite de Betz).</div>
+        </section>
+
+        <section>
+          <h2>Desviar un chorro exige una fuerza; si el álabe se mueve, manda la velocidad relativa</h2>
+          <p>Un chorro libre viaja a presión atmosférica, así que la única fuerza horizontal sobre un <span data-latex="\mathrm{VC}">\mathrm{VC}</span> que rodea un álabe es la fuerza de reacción (opuesta a la que el agua ejerce sobre el álabe). Si el álabe avanza a velocidad constante <span data-latex="u">u</span> en la dirección del chorro (<span data-latex="+x">+x</span>) y desvía el chorro hacia <span data-latex="+y">+y</span> un ángulo <span data-latex="\theta">\theta</span>, un <span data-latex="\mathrm{VC}">\mathrm{VC}</span> solidario con él sigue siendo inercial: el fluido entra con rapidez relativa <span data-latex="V_r=V-u">V_r=V-u</span> y, sin fricción, la reacción hacia arriba sobre el fluido implica una fuerza hacia abajo (<span data-latex="-y">-y</span>) del chorro sobre el álabe:</p>
+          <div class="clave"><b>Fuerza de un chorro sobre un álabe móvil</b><span data-latex="F_x=\dot m_r\,(V-u)(1-\cos\theta),\qquad F_y=-\dot m_r\,(V-u)\sin\theta,\qquad \dot m_r=\rho A\,(V-u)\tag{6.5}" data-display>F_x=\dot m_r\,(V-u)(1-\cos\theta),\qquad F_y=-\dot m_r\,(V-u)\sin\theta,\qquad \dot m_r=\rho A\,(V-u)\tag{6.5}</span></div>
+          <dl class="donde">
+            <dt><span data-latex="F_x,\ F_y">F_x,\ F_y</span></dt><dd>componentes de la fuerza del chorro sobre el álabe (<span data-latex="+x">+x</span> en el sentido del chorro; <span data-latex="F_y&lt;0">F_y&lt;0</span> hacia abajo cuando el chorro se desvía hacia <span data-latex="+y">+y</span>), <span data-latex="\mathrm{N}">\mathrm{N}</span></dd>
+            <dt><span data-latex="\dot m_r">\dot m_r</span></dt><dd>flujo másico relativo que intercepta un álabe aislado (<span data-latex="\rho A(V-u)">\rho A(V-u)</span>), <span data-latex="\mathrm{kg/s}">\mathrm{kg/s}</span></dd>
+            <dt><span data-latex="V,\ u">V,\ u</span></dt><dd>rapidez absoluta del chorro y del álabe (<span data-latex="u\le V">u\le V</span>), <span data-latex="\mathrm{m/s}">\mathrm{m/s}</span></dd>
+            <dt><span data-latex="\theta">\theta</span></dt><dd>ángulo de desviación del chorro hacia <span data-latex="+y">+y</span> respecto a su dirección inicial (<span data-latex="180^\circ">180^\circ</span> invierte)</dd>
+            <dt><span data-latex="\rho,\ A">\rho,\ A</span></dt><dd>densidad del fluido (<span data-latex="\mathrm{kg/m^3}">\mathrm{kg/m^3}</span>) y área de la sección del chorro (<span data-latex="\mathrm{m^2}">\mathrm{m^2}</span>)</dd>
+          </dl>
+          <p>Para una placa normal fija (<span data-latex="\theta=90^\circ">\theta=90^\circ</span>, <span data-latex="u=0">u=0</span>) resulta <span data-latex="F_x=\dot m V">F_x=\dot m V</span>; un álabe que invierte el chorro (<span data-latex="\theta=180^\circ">\theta=180^\circ</span>) duplica esa fuerza. La potencia entregada al álabe es <span data-latex="\dot W=F_x u">\dot W=F_x u</span>. Un álabe aislado solo aprovecha <span data-latex="\dot m_r=\rho A(V-u)">\dot m_r=\rho A(V-u)</span> y alcanza su potencia máxima en <span data-latex="u=V/3">u=V/3</span>; una rueda con muchos álabes (turbina Pelton) intercepta todo el caudal <span data-latex="\dot m=\rho A V">\dot m=\rho A V</span> y su óptimo sube a <span data-latex="u=V/2">u=V/2</span>.</p>
+          <div class="sim" id="c06-alabe">
+            <h3>Chorro sobre un álabe</h3>
+            <div class="fig alta"><svg role="img" aria-label="Chorro que incide en un álabe curvo, con vectores de velocidad y fuerza, y curva de potencia contra velocidad del álabe"></svg></div>
+            <div class="ctls" data-no-subrayar>
+              <label class="ctl"><span>Velocidad del chorro <span data-latex="V">V</span> <output data-u=" m/s"></output></span><input type="range" name="V" min="5" max="40" step="1" value="20"></label>
+              <label class="ctl"><span>Diámetro del chorro <span data-latex="D">D</span> <output data-u=" cm"></output></span><input type="range" name="D" min="1" max="6" step="0.5" value="2.5"></label>
+              <label class="ctl"><span>Ángulo de desviación <span data-latex="\theta">\theta</span> <output data-u="°"></output></span><input type="range" name="th" min="0" max="180" step="5" value="120"></label>
+              <label class="ctl"><span>Velocidad del álabe <span data-latex="u">u</span> <output data-u=" m/s"></output></span><input type="range" name="u" min="0" max="40" step="0.5" value="6"></label>
+              <label class="ctl"><span>Configuración</span><select name="rueda"><option value="0">Álabe único</option><option value="1">Rueda de álabes (Pelton)</option></select></label>
+              <dl class="lectura">
+                <div><dt>Flujo másico útil <span data-latex="\dot m">\dot m</span></dt><dd id="c06-am"></dd></div>
+                <div><dt>Fuerza <span data-latex="F_x">F_x</span></dt><dd id="c06-afx"></dd></div>
+                <div><dt>Fuerza <span data-latex="F_y">F_y</span></dt><dd id="c06-afy"></dd></div>
+                <div><dt>Potencia <span data-latex="F_x u">F_x u</span></dt><dd id="c06-ap"></dd></div>
+              </dl>
+            </div>
+            <p class="pie">Resuelve (6.5) en el marco del álabe. Naranja: velocidades absolutas de entrada y salida (<span data-latex="\vec u+\vec V_{r,\mathrm{sal}}">\vec u+\vec V_{r,\mathrm{sal}}</span>); azul: fuerza del agua sobre el álabe (<span data-latex="F_y\le 0">F_y\le 0</span> hacia abajo). Gráfica: <span data-latex="\dot W(u)">\dot W(u)</span> y su máximo (<span data-latex="V/3">V/3</span> o <span data-latex="V/2">V/2</span>).</p>
+          </div>
+          <div class="nota"><b>Error típico.</b> Usar <span data-latex="\dot m=\rho A V">\dot m=\rho A V</span> para un álabe aislado móvil. Al alejarse del chorro, el flujo de masa que realmente lo alcanza es <span data-latex="\rho A(V-u)">\rho A(V-u)</span>.</div>
+        </section>
+
+        <section>
+          <h2>Anclar un codo exige equilibrar la presión y el cambio de momento</h2>
+          <p>En un codo reductor que descarga a la atmósfera, el <span data-latex="\mathrm{VC}">\mathrm{VC}</span> rodea el codo y corta perpendicularmente las secciones <span data-latex="1">1</span> y <span data-latex="2">2</span>. Con presiones manométricas (<span data-latex="P_{2,\mathrm{man}}=0">P_{2,\mathrm{man}}=0</span>), peso despreciable y fuerza de anclaje <span data-latex="\vec F_R=(F_{Rx},F_{Rz})">\vec F_R=(F_{Rx},F_{Rz})</span> supuesta positiva:</p>
+          <div class="clave"><b>Fuerza de anclaje de un codo</b><span data-latex="F_{Rx}+P_{1,\mathrm{man}}A_1=\beta\dot m\,(V_2\cos\theta-V_1),\qquad F_{Rz}=\beta\dot m\,V_2\sin\theta\tag{6.6}" data-display>F_{Rx}+P_{1,\mathrm{man}}A_1=\beta\dot m\,(V_2\cos\theta-V_1),\qquad F_{Rz}=\beta\dot m\,V_2\sin\theta\tag{6.6}</span></div>
+          <dl class="donde">
+            <dt><span data-latex="F_{Rx},\ F_{Rz}">F_{Rx},\ F_{Rz}</span></dt><dd>componentes de la fuerza de los pernos o soportes sobre el codo, <span data-latex="\mathrm{N}">\mathrm{N}</span></dd>
+            <dt><span data-latex="P_{1,\mathrm{man}},\ A_1">P_{1,\mathrm{man}},\ A_1</span></dt><dd>presión manométrica (<span data-latex="\mathrm{Pa}">\mathrm{Pa}</span>) y área (<span data-latex="\mathrm{m^2}">\mathrm{m^2}</span>) en la entrada <span data-latex="1">1</span></dd>
+            <dt><span data-latex="V_1,\ V_2">V_1,\ V_2</span></dt><dd>rapideces medias en la entrada y la salida (<span data-latex="V=\dot m/(\rho A)">V=\dot m/(\rho A)</span>), <span data-latex="\mathrm{m/s}">\mathrm{m/s}</span></dd>
+            <dt><span data-latex="\theta">\theta</span></dt><dd>ángulo de giro del codo respecto a la entrada horizontal</dd>
+            <dt><span data-latex="\beta,\ \dot m">\beta,\ \dot m</span></dt><dd>factor de momento (adimensional) y flujo másico (<span data-latex="\mathrm{kg/s}">\mathrm{kg/s}</span>)</dd>
+          </dl>
+          <p>Si la presión de entrada no es dato, se estima mediante Bernoulli entre <span data-latex="1">1</span> y <span data-latex="2">2</span>: <span data-latex="P_{1,\mathrm{man}}=\rho\left(\tfrac{1}{2}(V_2^2-V_1^2)+g\,\Delta z\right)">P_{1,\mathrm{man}}=\rho\left(\tfrac{1}{2}(V_2^2-V_1^2)+g\,\Delta z\right)</span>. Si la salida descargara a una tubería a presión, aparecería también la fuerza <span data-latex="-P_{2,\mathrm{man}}A_2">-P_{2,\mathrm{man}}A_2</span> proyectada según <span data-latex="\theta">\theta</span>.</p>
+          <div class="sim" id="c06-codo">
+            <h3>Codo reductor con descarga libre</h3>
+            <div class="fig"><svg role="img" aria-label="Codo reductor con las fuerzas de presión, los flujos de momento y la fuerza de anclaje dibujados como vectores"></svg></div>
+            <div class="ctls" data-no-subrayar>
+              <label class="ctl"><span>Flujo másico <span data-latex="\dot m">\dot m</span> <output data-u=" kg/s"></output></span><input type="range" name="m" min="2" max="30" step="1" value="14"></label>
+              <label class="ctl"><span>Ángulo <span data-latex="\theta">\theta</span> <output data-u="°"></output></span><input type="range" name="th" min="0" max="180" step="5" value="30"></label>
+              <label class="ctl"><span>Área de entrada <span data-latex="A_1">A_1</span> <output data-u=" cm²"></output></span><input type="range" name="A1" min="20" max="200" step="1" value="113"></label>
+              <label class="ctl"><span>Área de salida <span data-latex="A_2">A_2</span> <output data-u=" cm²"></output></span><input type="range" name="A2" min="3" max="100" step="1" value="7"></label>
+              <label class="ctl"><span>Desnivel <span data-latex="\Delta z">\Delta z</span> <output data-u=" m"></output></span><input type="range" name="dz" min="0" max="2" step="0.1" value="0.3"></label>
+              <label class="ctl"><span>Factor <span data-latex="\beta">\beta</span> <output></output></span><input type="range" name="b" min="1" max="1.34" step="0.01" value="1.03"></label>
+              <dl class="lectura">
+                <div><dt><span data-latex="V_1">V_1</span> / <span data-latex="V_2">V_2</span></dt><dd id="c06-cv"></dd></div>
+                <div><dt><span data-latex="P_{1,\mathrm{man}}">P_{1,\mathrm{man}}</span></dt><dd id="c06-cp"></dd></div>
+                <div><dt><span data-latex="F_{Rx}">F_{Rx}</span></dt><dd id="c06-cfx"></dd></div>
+                <div><dt><span data-latex="F_{Rz}">F_{Rz}</span></dt><dd id="c06-cfz"></dd></div>
+              </dl>
+            </div>
+            <p class="pie">Resuelve continuidad, Bernoulli para <span data-latex="P_{1,\mathrm{man}}">P_{1,\mathrm{man}}</span> y (6.6). Estado inicial (<span data-latex="14\ \mathrm{kg/s}">14\ \mathrm{kg/s}</span>, <span data-latex="30^\circ">30^\circ</span>): <span data-latex="F_{Rx}\approx -2053\ \mathrm{N}">F_{Rx}\approx -2053\ \mathrm{N}</span>, <span data-latex="F_{Rz}\approx 144\ \mathrm{N}">F_{Rz}\approx 144\ \mathrm{N}</span>.</p>
+          </div>
+          <div class="nota"><b>Intuición.</b> En codos presurizados, la fuerza de presión <span data-latex="P_{1,\mathrm{man}}A_1">P_{1,\mathrm{man}}A_1</span> domina sobre el cambio de momento: por eso los anclajes tiran hacia atrás (<span data-latex="F_{Rx}&lt;0">F_{Rx}&lt;0</span>) incluso cuando el chorro acelera.</div>
+        </section>
+
+        <section>
+          <h2>El par sobre un rotor es el cambio del flujo de momento angular</h2>
+          <p>El teorema de transporte de Reynolds con <span data-latex="b=\vec r\times\vec V">b=\vec r\times\vec V</span> da la ecuación de momento angular, base de rotores, bombas y turbinas (<span data-latex="\omega=2\pi\dot n/60">\omega=2\pi\dot n/60</span>, velocidad tangencial <span data-latex="V=\omega r">V=\omega r</span> y potencia <span data-latex="\dot W_{\mathrm{eje}}=\omega T_{\mathrm{eje}}">\dot W_{\mathrm{eje}}=\omega T_{\mathrm{eje}}</span>; capítulo 14):</p>
+          <div class="clave"><b>Ecuación de momento angular</b><span data-latex="\begin{aligned}\sum\vec M&amp;=\frac{d}{dt}\int_{\mathrm{VC}}(\vec r\times\vec V)\rho\,d\mathcal{V}+\int_{\mathrm{SC}}(\vec r\times\vec V)\rho(\vec V_r\cdot\vec n)\,dA\\ \sum\vec M&amp;=\sum_{\mathrm{sal}}\vec r\times\dot m\vec V-\sum_{\mathrm{ent}}\vec r\times\dot m\vec V\qquad\Longrightarrow\qquad T_{\mathrm{eje}}=\dot m\,(r_2 V_{2,t}-r_1 V_{1,t})\ \ (\text{Euler})\end{aligned}\tag{6.7}" data-display>\begin{aligned}\sum\vec M&amp;=\frac{d}{dt}\int_{\mathrm{VC}}(\vec r\times\vec V)\rho\,d\mathcal{V}+\int_{\mathrm{SC}}(\vec r\times\vec V)\rho(\vec V_r\cdot\vec n)\,dA\\ \sum\vec M&amp;=\sum_{\mathrm{sal}}\vec r\times\dot m\vec V-\sum_{\mathrm{ent}}\vec r\times\dot m\vec V\qquad\Longrightarrow\qquad T_{\mathrm{eje}}=\dot m\,(r_2 V_{2,t}-r_1 V_{1,t})\ \ (\text{Euler})\end{aligned}\tag{6.7}</span></div>
+          <dl class="donde">
+            <dt><span data-latex="\sum\vec M,\ T_{\mathrm{eje}}">\sum\vec M,\ T_{\mathrm{eje}}</span></dt><dd>momento externo neto o par en el eje de una turbomáquina, <span data-latex="\mathrm{N\cdot m}">\mathrm{N\cdot m}</span></dd>
+            <dt><span data-latex="\vec r,\ r_1,\ r_2">\vec r,\ r_1,\ r_2</span></dt><dd>vector de posición o radios de entrada y salida en flujo radial, <span data-latex="\mathrm{m}">\mathrm{m}</span></dd>
+            <dt><span data-latex="\dot m,\ \vec V,\ V_{i,t}">\dot m,\ \vec V,\ V_{i,t}</span></dt><dd>flujo másico (<span data-latex="\mathrm{kg/s}">\mathrm{kg/s}</span>), velocidad absoluta y su componente tangencial (<span data-latex="\mathrm{m/s}">\mathrm{m/s}</span>)</dd>
+            <dt><span data-latex="\vec V_r,\ \vec n">\vec V_r,\ \vec n</span></dt><dd>velocidad relativa a la frontera (<span data-latex="\mathrm{m/s}">\mathrm{m/s}</span>) y normal unitaria saliente</dd>
+          </dl>
+          <p>En la forma escalar plana <span data-latex="\sum M=\sum_{\mathrm{sal}}r\dot m V-\sum_{\mathrm{ent}}r\dot m V">\sum M=\sum_{\mathrm{sal}}r\dot m V-\sum_{\mathrm{ent}}r\dot m V</span> se toma positivo el sentido antihorario de giro. El fluido que entra axialmente por el centro (<span data-latex="r=0">r=0</span>) no aporta momento angular.</p>
+          <p>Considera un rociador que gira a rapidez angular <span data-latex="\omega">\omega</span>: cada boquilla a radio <span data-latex="r">r</span> expulsa agua tangencialmente a rapidez <span data-latex="V_{\mathrm{chorro}}=\dot V_{\mathrm{boq}}/A_{\mathrm{chorro}}">V_{\mathrm{chorro}}=\dot V_{\mathrm{boq}}/A_{\mathrm{chorro}}</span> respecto al brazo, pero la boquilla retrocede a <span data-latex="\omega r">\omega r</span>. Visto desde tierra, el chorro sale con rapidez absoluta <span data-latex="V_r=V_{\mathrm{chorro}}-\omega r">V_r=V_{\mathrm{chorro}}-\omega r</span>, y el par que el fluido entrega al eje vale:</p>
+          <div class="clave"><b>Par y potencia de un rociador giratorio</b><span data-latex="T_{\mathrm{eje}}=r\,\dot m_{\mathrm{total}}\,(V_{\mathrm{chorro}}-\omega r),\qquad \dot W=\omega\,T_{\mathrm{eje}},\qquad \omega_{\max}=\frac{V_{\mathrm{chorro}}}{r}\tag{6.8}" data-display>T_{\mathrm{eje}}=r\,\dot m_{\mathrm{total}}\,(V_{\mathrm{chorro}}-\omega r),\qquad \dot W=\omega\,T_{\mathrm{eje}},\qquad \omega_{\max}=\frac{V_{\mathrm{chorro}}}{r}\tag{6.8}</span></div>
+          <dl class="donde">
+            <dt><span data-latex="T_{\mathrm{eje}}">T_{\mathrm{eje}}</span></dt><dd>par resistente en el eje (equilibrado por el generador o freno), <span data-latex="\mathrm{N\cdot m}">\mathrm{N\cdot m}</span></dd>
+            <dt><span data-latex="r">r</span></dt><dd>radio desde el eje hasta las boquillas, <span data-latex="\mathrm{m}">\mathrm{m}</span></dd>
+            <dt><span data-latex="\dot m_{\mathrm{total}}">\dot m_{\mathrm{total}}</span></dt><dd>flujo másico total que entra por el eje y sale por los brazos, <span data-latex="\mathrm{kg/s}">\mathrm{kg/s}</span></dd>
+            <dt><span data-latex="V_{\mathrm{chorro}}">V_{\mathrm{chorro}}</span></dt><dd>velocidad relativa de salida del chorro respecto a la boquilla, <span data-latex="\mathrm{m/s}">\mathrm{m/s}</span></dd>
+            <dt><span data-latex="\omega,\ \omega_{\max}">\omega,\ \omega_{\max}</span></dt><dd>velocidad angular del rotor y su límite en giro libre sin carga (<span data-latex="T_{\mathrm{eje}}=0">T_{\mathrm{eje}}=0</span>), <span data-latex="\mathrm{rad/s}">\mathrm{rad/s}</span></dd>
+            <dt><span data-latex="\dot W">\dot W</span></dt><dd>potencia mecánica transmitida al eje, <span data-latex="\mathrm{W}">\mathrm{W}</span></dd>
+          </dl>
+          <div class="sim" id="c06-rocia">
+            <h3>Rociador de cuatro brazos acoplado a un generador</h3>
+            <div class="fig"><svg role="img" aria-label="Par y potencia de un rociador en función de su velocidad de giro"></svg></div>
+            <div class="ctls" data-no-subrayar>
+              <label class="ctl"><span>Caudal total <span data-latex="\dot V">\dot V</span> <output data-u=" L/s"></output></span><input type="range" name="Q" min="5" max="40" step="1" value="20"></label>
+              <label class="ctl"><span>Radio de las boquillas <span data-latex="r">r</span> <output data-u=" m"></output></span><input type="range" name="r" min="0.3" max="1" step="0.05" value="0.6"></label>
+              <label class="ctl"><span>Diámetro de cada chorro <span data-latex="d">d</span> <output data-u=" cm"></output></span><input type="range" name="d" min="0.8" max="2" step="0.1" value="1"></label>
+              <label class="ctl"><span>Velocidad de giro <span data-latex="\dot n">\dot n</span> <output data-u=" rpm"></output></span><input type="range" name="n" min="0" max="6000" step="10" value="300"></label>
+              <dl class="lectura">
+                <div><dt><span data-latex="V_{\mathrm{chorro}}">V_{\mathrm{chorro}}</span> / <span data-latex="V_r">V_r</span></dt><dd id="c06-rv"></dd></div>
+                <div><dt>Par <span data-latex="T_{\mathrm{eje}}">T_{\mathrm{eje}}</span></dt><dd id="c06-rt"></dd></div>
+                <div><dt>Potencia <span data-latex="\dot W">\dot W</span></dt><dd id="c06-rw"></dd></div>
+                <div><dt>Régimen libre</dt><dd id="c06-rn"></dd></div>
+              </dl>
+            </div>
+            <p class="pie">Resuelve (6.8). Estado inicial (<span data-latex="20\ \mathrm{L/s}">20\ \mathrm{L/s}</span>, <span data-latex="0.6\ \mathrm{m}">0.6\ \mathrm{m}</span>, <span data-latex="d=1\ \mathrm{cm}">d=1\ \mathrm{cm}</span>, <span data-latex="300\ \mathrm{rpm}">300\ \mathrm{rpm}</span>): <span data-latex="T_{\mathrm{eje}}\approx 538\ \mathrm{N\cdot m}">T_{\mathrm{eje}}\approx 538\ \mathrm{N\cdot m}</span>, <span data-latex="\dot W\approx 16.9\ \mathrm{kW}">\dot W\approx 16.9\ \mathrm{kW}</span>, régimen libre <span data-latex="\approx 1013\ \mathrm{rpm}">\approx 1013\ \mathrm{rpm}</span>.</p>
+          </div>
+          <div class="nota"><b>Intuición.</b> No se extrae trabajo ni con el rotor bloqueado (<span data-latex="\omega=0">\omega=0</span>) ni en giro libre (<span data-latex="T_{\mathrm{eje}}=0">T_{\mathrm{eje}}=0</span>); la potencia máxima ocurre justo en <span data-latex="\omega_{\max}/2">\omega_{\max}/2</span>.</div>
+        </section>
+
+        <section class="resumen">
+          <h2>Lo esencial</h2>
+          <ul>
+            <li>Newton en <span data-latex="\mathrm{VC}">\mathrm{VC}</span>: <span data-latex="\sum\vec F=\dfrac{d}{dt}\displaystyle\int_{\mathrm{VC}}\rho\vec V\,d\mathcal{V}+\int_{\mathrm{SC}}\rho\vec V(\vec V_r\cdot\vec n)\,dA">\sum\vec F=\dfrac{d}{dt}\displaystyle\int_{\mathrm{VC}}\rho\vec V\,d\mathcal{V}+\int_{\mathrm{SC}}\rho\vec V(\vec V_r\cdot\vec n)\,dA</span>.</li>
+            <li>Fuerzas externas: gravedad (cuerpo) + presión manométrica, viscosas y reacciones en cortes (superficie).</li>
+            <li>Flujo estacionario: <span data-latex="\sum\vec F=\sum_{\mathrm{sal}}\beta\dot m\vec V-\sum_{\mathrm{ent}}\beta\dot m\vec V">\sum\vec F=\sum_{\mathrm{sal}}\beta\dot m\vec V-\sum_{\mathrm{ent}}\beta\dot m\vec V</span>, una ecuación escalar por eje.</li>
+            <li>Factor <span data-latex="\beta=\frac{1}{A}\int_A(V/V_{\mathrm{prom}})^2dA">\beta=\frac{1}{A}\int_A(V/V_{\mathrm{prom}})^2dA</span>: <span data-latex="1">1</span> uniforme, <span data-latex="1.01\text{–}1.04">1.01\text{–}1.04</span> turbulento, <span data-latex="4/3">4/3</span> laminar.</li>
+            <li>Chorro sobre álabe móvil: <span data-latex="F_x=\rho A(V-u)^2(1-\cos\theta)">F_x=\rho A(V-u)^2(1-\cos\theta)</span>; placa normal fija <span data-latex="F=\dot m V">F=\dot m V</span>, inversión <span data-latex="F=2\dot m V">F=2\dot m V</span>.</li>
+            <li>Codo libre: <span data-latex="F_{Rx}=\beta\dot m(V_2\cos\theta-V_1)-P_{1,\mathrm{man}}A_1">F_{Rx}=\beta\dot m(V_2\cos\theta-V_1)-P_{1,\mathrm{man}}A_1</span> y <span data-latex="F_{Rz}=\beta\dot m V_2\sin\theta">F_{Rz}=\beta\dot m V_2\sin\theta</span>.</li>
+            <li>Momento angular estacionario: <span data-latex="\sum M=\sum_{\mathrm{sal}}r\dot m V-\sum_{\mathrm{ent}}r\dot m V">\sum M=\sum_{\mathrm{sal}}r\dot m V-\sum_{\mathrm{ent}}r\dot m V</span>.</li>
+            <li>Rociador: <span data-latex="T_{\mathrm{eje}}=r\dot m_{\mathrm{total}}(V_{\mathrm{chorro}}-\omega r)">T_{\mathrm{eje}}=r\dot m_{\mathrm{total}}(V_{\mathrm{chorro}}-\omega r)</span>, potencia máxima en <span data-latex="\omega=\omega_{\max}/2">\omega=\omega_{\max}/2</span>.</li>
+          </ul>
+          <h3>Errores típicos</h3>
+          <ul>
+            <li>Omitir <span data-latex="P_{1,\mathrm{man}}A_1">P_{1,\mathrm{man}}A_1</span> en entradas presurizadas o poner presión en descargas libres (<span data-latex="P_{\mathrm{man}}=0">P_{\mathrm{man}}=0</span>).</li>
+            <li>Confundir velocidad absoluta <span data-latex="\vec V">\vec V</span> (en el término de momento) con velocidad relativa <span data-latex="\vec V_r">\vec V_r</span> (en el flujo másico).</li>
+            <li>Suponer el signo correcto por intuición: asume la reacción desconocida positiva y deja que el álgebra decida el signo.</li>
+          </ul>
+          <h3>Comprueba</h3>
+          <details class="prob"><summary>Un chorro de agua de <span data-latex="10\ \mathrm{kg/s}">10\ \mathrm{kg/s}</span> a <span data-latex="20\ \mathrm{m/s}">20\ \mathrm{m/s}</span> golpea normalmente una placa fija. ¿Qué fuerza horizontal la sostiene? ¿Y si un álabe fijo invierte el chorro (<span data-latex="\theta=180^\circ">\theta=180^\circ</span>)?</summary><p>Placa normal: el agua sale sin componente <span data-latex="x">x</span>, luego <span data-latex="-F_R=0-\dot m V_1">-F_R=0-\dot m V_1</span> y <span data-latex="F_R=10\cdot 20=200\ \mathrm{N}">F_R=10\cdot 20=200\ \mathrm{N}</span> contra el chorro. Álabe inversor: <span data-latex="F_R=\dot m V(1-\cos 180^\circ)=2\cdot 200=400\ \mathrm{N}">F_R=\dot m V(1-\cos 180^\circ)=2\cdot 200=400\ \mathrm{N}</span>.</p></details>
+          <details class="prob"><summary>Un codo reductor desvía <span data-latex="14\ \mathrm{kg/s}">14\ \mathrm{kg/s}</span> de agua <span data-latex="30^\circ">30^\circ</span> hacia arriba y descarga libre. <span data-latex="A_1=113\ \mathrm{cm^2}">A_1=113\ \mathrm{cm^2}</span>, <span data-latex="A_2=7\ \mathrm{cm^2}">A_2=7\ \mathrm{cm^2}</span>, <span data-latex="\Delta z=0.3\ \mathrm{m}">\Delta z=0.3\ \mathrm{m}</span>, <span data-latex="\beta=1.03">\beta=1.03</span>. Halla <span data-latex="\vec F_R">\vec F_R</span>.</summary><p><span data-latex="V_1=14/(1000\cdot 0.0113)=1.24\ \mathrm{m/s}">V_1=14/(1000\cdot 0.0113)=1.24\ \mathrm{m/s}</span>, <span data-latex="V_2=14/(1000\cdot 7\times 10^{-4})=20.0\ \mathrm{m/s}">V_2=14/(1000\cdot 7\times 10^{-4})=20.0\ \mathrm{m/s}</span>. Bernoulli: <span data-latex="P_{1,\mathrm{man}}=1000\big(\tfrac{1}{2}(20^2-1.24^2)+9.81\cdot 0.3\big)=202.2\ \mathrm{kPa}">P_{1,\mathrm{man}}=1000\big(\tfrac{1}{2}(20^2-1.24^2)+9.81\cdot 0.3\big)=202.2\ \mathrm{kPa}</span>. Entonces <span data-latex="F_{Rx}=1.03\cdot 14(20\cos 30^\circ-1.24)-202\,200\cdot 0.0113=231.9-2284.9\approx -2053\ \mathrm{N}">F_{Rx}=1.03\cdot 14(20\cos 30^\circ-1.24)-202\,200\cdot 0.0113=231.9-2284.9\approx -2053\ \mathrm{N}</span> y <span data-latex="F_{Rz}=1.03\cdot 14\cdot 20\sin 30^\circ\approx 144\ \mathrm{N}">F_{Rz}=1.03\cdot 14\cdot 20\sin 30^\circ\approx 144\ \mathrm{N}</span>.</p></details>
+          <details class="prob"><summary>Un chorro de <span data-latex="5\ \mathrm{cm}">5\ \mathrm{cm}</span> de diámetro a <span data-latex="30\ \mathrm{m/s}">30\ \mathrm{m/s}</span> incide en un álabe único que lo invierte (<span data-latex="\theta=180^\circ">\theta=180^\circ</span>) mientras se aleja a <span data-latex="10\ \mathrm{m/s}">10\ \mathrm{m/s}</span>. ¿Fuerza y potencia?</summary><p><span data-latex="A=\pi(0.05)^2/4=1.963\times 10^{-3}\ \mathrm{m^2}">A=\pi(0.05)^2/4=1.963\times 10^{-3}\ \mathrm{m^2}</span>. <span data-latex="\dot m_r=1000\cdot A\cdot(30-10)=39.27\ \mathrm{kg/s}">\dot m_r=1000\cdot A\cdot(30-10)=39.27\ \mathrm{kg/s}</span>. <span data-latex="F_x=\dot m_r(V-u)(1-\cos 180^\circ)=39.27\cdot 20\cdot 2=1571\ \mathrm{N}">F_x=\dot m_r(V-u)(1-\cos 180^\circ)=39.27\cdot 20\cdot 2=1571\ \mathrm{N}</span> y <span data-latex="\dot W=F_x u=15.7\ \mathrm{kW}">\dot W=F_x u=15.7\ \mathrm{kW}</span> (óptimo en <span data-latex="u=V/3">u=V/3</span>).</p></details>
+          <details class="prob"><summary>Un rociador de <span data-latex="4">4</span> brazos recibe <span data-latex="20\ \mathrm{L/s}">20\ \mathrm{L/s}</span> con boquillas de <span data-latex="1\ \mathrm{cm}">1\ \mathrm{cm}</span> a <span data-latex="r=0.6\ \mathrm{m}">r=0.6\ \mathrm{m}</span> y gira a <span data-latex="300\ \mathrm{rpm}">300\ \mathrm{rpm}</span>. ¿Par, potencia y régimen libre?</summary><p>Por brazo: <span data-latex="5\ \mathrm{L/s}">5\ \mathrm{L/s}</span>, <span data-latex="V_{\mathrm{chorro}}=0.005/(\pi\cdot 0.01^2/4)=63.66\ \mathrm{m/s}">V_{\mathrm{chorro}}=0.005/(\pi\cdot 0.01^2/4)=63.66\ \mathrm{m/s}</span>. <span data-latex="\omega=2\pi\cdot 300/60=31.42\ \mathrm{rad/s}">\omega=2\pi\cdot 300/60=31.42\ \mathrm{rad/s}</span>, <span data-latex="\omega r=18.85\ \mathrm{m/s}">\omega r=18.85\ \mathrm{m/s}</span>, <span data-latex="V_r=44.81\ \mathrm{m/s}">V_r=44.81\ \mathrm{m/s}</span>. <span data-latex="T_{\mathrm{eje}}=0.6\cdot 20\cdot 44.81=537.7\ \mathrm{N\cdot m}">T_{\mathrm{eje}}=0.6\cdot 20\cdot 44.81=537.7\ \mathrm{N\cdot m}</span>, <span data-latex="\dot W=31.42\cdot 537.7=16.9\ \mathrm{kW}">\dot W=31.42\cdot 537.7=16.9\ \mathrm{kW}</span>. Régimen libre: <span data-latex="\dot n=63.66/(2\pi\cdot 0.6)\cdot 60=1013\ \mathrm{rpm}">\dot n=63.66/(2\pi\cdot 0.6)\cdot 60=1013\ \mathrm{rpm}</span>.</p></details>
+        </section>
+      </article>
+      <nav class="sigue" aria-label="Navegación entre capítulos" data-no-subrayar>
+        <a href="cap05.html">← 5. Masa, Bernoulli y energía</a>
+        <a href="cap07.html">7. Análisis dimensional y modelado →</a>
+      </nav>
+    </main>
+  </div>
+</body>
+</html>

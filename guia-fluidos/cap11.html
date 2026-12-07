@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <!-- Política de contenido: solo recursos del propio sitio (ver CLAUDE.md, «Endurecimiento del sitio») -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.github.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>11. Flujo sobre cuerpos: arrastre y sustentación · Mecánica de fluidos · Wolfgang Reséndiz</title>
+  <meta name="description" content="Arrastre de forma y fricción, coeficientes, placas, cilindros, esferas y perfiles.">
+
+  <!-- Buscadores: dirección principal y vista previa al compartir -->
+  <link rel="canonical" href="https://wolyf.github.io/web/guia-fluidos/cap11.html">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="es_MX">
+  <meta property="og:site_name" content="Wolfgang Reséndiz">
+  <meta property="og:title" content="11. Flujo sobre cuerpos: arrastre y sustentación · Mecánica de fluidos">
+  <meta property="og:description" content="Arrastre de forma y fricción, coeficientes, placas, cilindros, esferas y perfiles.">
+  <meta property="og:url" content="https://wolyf.github.io/web/guia-fluidos/cap11.html">
+  <meta property="og:image" content="https://wolyf.github.io/web/img/vista-previa.png">
+
+  <!-- Color de la barra del navegador en celular -->
+  <meta name="theme-color" content="#fafbfd" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#14161a" media="(prefers-color-scheme: dark)">
+
+  <!-- Ícono: la cara de Darwin (zona general) -->
+  <link rel="icon" href="../img/darwin-cara.svg" type="image/svg+xml">
+
+  <!-- KaTeX 0.16.11 (copia local en js/vendor/katex/) y estilos del proyecto -->
+  <link rel="stylesheet" href="../js/vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="css/fluidos.css">
+
+  <!-- Tema y color de acento (zona general): sin defer, para aplicarlos antes de pintar -->
+  <script src="../js/tema.js"></script>
+
+  <!-- Darwin, la gatita del sitio (zona general, no se edita desde aquí) -->
+  <script src="../js/darwin.js" defer></script>
+
+  <!-- KaTeX y scripts del capítulo -->
+  <script src="../js/vendor/katex/katex.min.js" defer></script>
+  <script src="js/core.js" defer></script>
+  <script src="js/cap11.js" defer></script>
+</head>
+<body>
+  <a class="saltar" href="#vista">Saltar al contenido</a>
+
+  <header class="top" data-no-subrayar>
+    <div class="top__barra">
+      <div class="top__izquierda">
+        <a class="brand" href="../index.html">Wolfgang Reséndiz</a>
+        <span class="top__sep" aria-hidden="true">/</span>
+        <a class="guia-marca" href="index.html">Mecánica de fluidos</a>
+      </div>
+      <div class="ajustes">
+        <button class="ajuste" type="button" data-tema-accion="acento" aria-label="Cambiar color de acento">
+          <span class="ajuste__punto"></span>
+        </button>
+        <button class="ajuste" type="button" data-tema-accion="tema" aria-label="Cambiar tema">
+          <svg class="icono-luna" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+          <svg class="icono-sol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        </button>
+      </div>
+    </div>
+    <nav class="caps scroll" id="nav" aria-label="Capítulos"></nav>
+  </header>
+
+  <div class="marco">
+    <aside class="lado" aria-label="Índice de capítulos" data-no-subrayar>
+      <ol id="indice"></ol>
+    </aside>
+
+    <main id="vista" tabindex="-1">
+      <article class="cap" data-cap="11">
+        <header class="cap-head">
+          <p class="num">Capítulo 11</p>
+          <h1>Flujo sobre cuerpos: arrastre y sustentación</h1>
+          <p class="lead">Un fluido que rodea un cuerpo lo empuja en la dirección de la corriente (arrastre) y perpendicularmente a ella (sustentación). Ambas fuerzas adoptan la forma <span data-latex="F=C\,\tfrac{1}{2}\rho V^2 A">F=C\,\tfrac{1}{2}\rho V^2 A</span>, y todo el capítulo estudia cómo el coeficiente <span data-latex="C">C</span> depende de la forma, de <span data-latex="\mathrm{Re}">\mathrm{Re}</span> y del ángulo de ataque.</p>
+        </header>
+
+        <section>
+          <h2>El arrastre y la sustentación se resumen en dos coeficientes</h2>
+          <p>En el flujo externo (external flow), los efectos viscosos quedan confinados a la capa límite y la estela. La resultante de presiones y cortantes sobre el cuerpo se descompone en una fuerza paralela a la corriente libre, el <em>arrastre</em> <span data-latex="F_D">F_D</span> (drag), y una perpendicular, la <em>sustentación</em> <span data-latex="F_L">F_L</span> (lift). Adimensionalizadas con la presión dinámica <span data-latex="\tfrac{1}{2}\rho V^2">\tfrac{1}{2}\rho V^2</span> y un área de referencia <span data-latex="A">A</span>:</p>
+          <div class="clave"><b>Coeficientes de arrastre y sustentación</b><span data-latex="C_D=\frac{F_D}{\tfrac{1}{2}\rho V^2 A},\qquad C_L=\frac{F_L}{\tfrac{1}{2}\rho V^2 A},\qquad \mathrm{Re}=\frac{\rho V L}{\mu}=\frac{VL}{\nu}\tag{11.1}" data-display>C_D=\frac{F_D}{\tfrac{1}{2}\rho V^2 A},\qquad C_L=\frac{F_L}{\tfrac{1}{2}\rho V^2 A},\qquad \mathrm{Re}=\frac{\rho V L}{\mu}=\frac{VL}{\nu}\tag{11.1}</span></div>
+          <dl class="donde">
+            <dt><span data-latex="F_D,\ F_L">F_D,\ F_L</span></dt><dd>fuerza de arrastre (paralela a <span data-latex="V">V</span>) y de sustentación (perpendicular a <span data-latex="V">V</span>), <span data-latex="\mathrm{N}">\mathrm{N}</span></dd>
+            <dt><span data-latex="C_D,\ C_L">C_D,\ C_L</span></dt><dd>coeficientes adimensionales de arrastre y sustentación</dd>
+            <dt><span data-latex="\rho,\ V">\rho,\ V</span></dt><dd>densidad (<span data-latex="\mathrm{kg/m^3}">\mathrm{kg/m^3}</span>) y velocidad de la corriente libre sin perturbar (<span data-latex="\mathrm{m/s}">\mathrm{m/s}</span>)</dd>
+            <dt><span data-latex="A">A</span></dt><dd>área de referencia (frontal en cuerpos romos; en planta <span data-latex="b c">b c</span> en alas; mojada en placas), <span data-latex="\mathrm{m^2}">\mathrm{m^2}</span></dd>
+            <dt><span data-latex="\mathrm{Re},\ L,\ \mu,\ \nu">\mathrm{Re},\ L,\ \mu,\ \nu</span></dt><dd>número de Reynolds (adimensional), longitud característica (<span data-latex="\mathrm{m}">\mathrm{m}</span>), viscosidad dinámica (<span data-latex="\mathrm{Pa\cdot s}">\mathrm{Pa\cdot s}</span>) y cinemática (<span data-latex="\mathrm{m^2/s}">\mathrm{m^2/s}</span>)</dd>
+          </dl>
+          <p>Por encima de <span data-latex="\mathrm{Re}\approx 10^4">\mathrm{Re}\approx 10^4</span>, muchos cuerpos angulosos tienen <span data-latex="C_D">C_D</span> casi constante; los cuerpos redondeados, en cambio, sufren una caída brusca cuando la capa límite se vuelve turbulenta.</p>
+          <div class="tabla"><table>
+            <thead><tr><th>Cuerpo (<span data-latex="\mathrm{Re}&gt;10^4">\mathrm{Re}&gt;10^4</span>)</th><th>Área de referencia</th><th><span data-latex="C_D">C_D</span></th></tr></thead>
+            <tbody>
+              <tr><td>Disco circular delgado normal al flujo (3D)</td><td>frontal</td><td class="n"><span data-latex="1.1">1.1</span></td></tr>
+              <tr><td>Placa rectangular larga normal al flujo (2D)</td><td>frontal</td><td class="n"><span data-latex="1.9">1.9</span></td></tr>
+              <tr><td>Cubo, cara normal al flujo</td><td>frontal</td><td class="n"><span data-latex="1.05">1.05</span></td></tr>
+              <tr><td>Barra cuadrada larga: esquinas vivas / redondeadas</td><td>frontal</td><td class="n"><span data-latex="2.2">2.2</span> / <span data-latex="1.2">1.2</span></td></tr>
+              <tr><td>Cilindro largo: capa límite laminar / turbulenta</td><td><span data-latex="LD">LD</span></td><td class="n"><span data-latex="1.2">1.2</span> / <span data-latex="0.3">0.3</span></td></tr>
+              <tr><td>Esfera lisa: laminar / turbulenta</td><td><span data-latex="\pi D^2/4">\pi D^2/4</span></td><td class="n"><span data-latex="0.5">0.5</span> / <span data-latex="0.2">0.2</span></td></tr>
+              <tr><td>Hemisferio: cara curva / cara plana al flujo</td><td><span data-latex="\pi D^2/4">\pi D^2/4</span></td><td class="n"><span data-latex="0.4">0.4</span> / <span data-latex="1.2">1.2</span></td></tr>
+              <tr><td>Cuerpo fuselado (forma de gota)</td><td><span data-latex="\pi D^2/4">\pi D^2/4</span></td><td class="n"><span data-latex="0.04">0.04</span></td></tr>
+              <tr><td>Paracaídas</td><td><span data-latex="\pi D^2/4">\pi D^2/4</span></td><td class="n"><span data-latex="1.3">1.3</span></td></tr>
+              <tr><td>Automóvil de pasajeros / minivan</td><td>frontal</td><td class="n"><span data-latex="0.3">0.3</span> / <span data-latex="0.4">0.4</span></td></tr>
+              <tr><td>Ciclista de carrera (<span data-latex="A\approx 0.36\ \mathrm{m^2}">A\approx 0.36\ \mathrm{m^2}</span>)</td><td>frontal</td><td class="n"><span data-latex="0.9">0.9</span></td></tr>
+              <tr><td>Persona de pie</td><td><span data-latex="C_D A\approx 0.84\ \mathrm{m^2}">C_D A\approx 0.84\ \mathrm{m^2}</span></td><td class="n"><span data-latex="\approx 1.0\text{–}1.3">\approx 1.0\text{–}1.3</span></td></tr>
+              <tr><td>Edificio alto</td><td>frontal</td><td class="n"><span data-latex="1.4">1.4</span></td></tr>
+            </tbody>
+          </table></div>
+          <div class="nota"><b>Ojo con el área.</b> Un <span data-latex="C_D">C_D</span> no significa nada sin especificar su área de referencia: placa paralela usa área mojada; ala usa área en planta; automóvil usa área frontal.</div>
+        </section>
+
+        <section>
+          <h2>El arrastre es fricción más presión, y la separación decide cuál domina</h2>
+          <p>Sobre cada elemento superficial <span data-latex="dA">dA</span> actúan el esfuerzo cortante en la pared <span data-latex="\tau_w">\tau_w</span> (tangencial) y la presión <span data-latex="P">P</span> (normal). Si <span data-latex="\theta">\theta</span> es el ángulo entre la normal exterior y la dirección de la corriente libre, proyectando e integrando sobre todo el cuerpo:</p>
+          <div class="clave"><b>Arrastre de fricción y arrastre de presión</b><span data-latex="F_D=\underbrace{\int_A \tau_w\sin\theta\,dA}_{\text{fricción}}+\underbrace{\int_A (-P\cos\theta)\,dA}_{\text{presión (de forma)}},\qquad C_D=C_{D,\text{fricción}}+C_{D,\text{presión}}\tag{11.2}" data-display>F_D=\underbrace{\int_A \tau_w\sin\theta\,dA}_{\text{fricción}}+\underbrace{\int_A (-P\cos\theta)\,dA}_{\text{presión (de forma)}},\qquad C_D=C_{D,\text{fricción}}+C_{D,\text{presión}}\tag{11.2}</span></div>
+          <dl class="donde">
+            <dt><span data-latex="F_D,\ C_D">F_D,\ C_D</span></dt><dd>fuerza (<span data-latex="\mathrm{N}">\mathrm{N}</span>) y coeficiente total de arrastre (adimensional)</dd>
+            <dt><span data-latex="\tau_w,\ P">\tau_w,\ P</span></dt><dd>esfuerzo cortante en la pared y presión superficial, <span data-latex="\mathrm{Pa}">\mathrm{Pa}</span></dd>
+            <dt><span data-latex="\theta">\theta</span></dt><dd>ángulo entre la normal exterior a <span data-latex="dA">dA</span> y la dirección del flujo libre</dd>
+            <dt><span data-latex="C_{D,\text{fricción}},\ C_{D,\text{presión}}">C_{D,\text{fricción}},\ C_{D,\text{presión}}</span></dt><dd>contribuciones de la fricción superficial y de la presión (arrastre de forma)</dd>
+          </dl>
+          <p>La causa del arrastre de forma es la <em>separación del flujo</em>: en la parte trasera la presión aumenta en la dirección de la marcha (gradiente adverso), el fluido lento junto a la pared se frena, se despega y deja detrás una estela ancha de baja presión (en cilindros desde <span data-latex="\mathrm{Re}\approx 90">\mathrm{Re}\approx 90</span> alternan vórtices periódicos de Kármán). <em>Fuselado</em> (streamlined) significa alargar la cola para retrasar la separación y achicar la estela; ir en rebufo (<em>drafting</em>, como un ciclista tras otro, bajando <span data-latex="C_D">C_D</span> de <span data-latex="0.9">0.9</span> a <span data-latex="\approx 0.5">\approx 0.5</span>) también reduce la baja presión trasera.</p>
+          <div class="nota"><b>Intuición.</b> Fuselar un cilindro aumenta el área mojada (sube la fricción), pero reduce el arrastre total de <span data-latex="C_D\approx 1.2">C_D\approx 1.2</span> a <span data-latex="0.04">0.04</span> porque elimina casi por completo el arrastre de presión.</div>
+        </section>
+
+        <section>
+          <h2>En una placa plana alineada todo el arrastre es fricción</h2>
+          <p>Sobre una placa plana paralela al flujo (<span data-latex="\theta=90^\circ">\theta=90^\circ</span>), la presión no contribuye al arrastre y <span data-latex="C_D=C_f">C_D=C_f</span>. La capa límite arranca laminar y transiciona a turbulenta alrededor de <span data-latex="\mathrm{Re}_{x,\mathrm{cr}}=5\times 10^5">\mathrm{Re}_{x,\mathrm{cr}}=5\times 10^5</span>. Integrando el coeficiente local <span data-latex="C_{f,x}">C_{f,x}</span> sobre la longitud <span data-latex="L">L</span> de una cara (<span data-latex="C_f=\tfrac{1}{L}\int_0^L C_{f,x}\,dx">C_f=\tfrac{1}{L}\int_0^L C_{f,x}\,dx</span>):</p>
+          <div class="clave"><b>Coeficiente medio de fricción en placa plana lisa</b><span data-latex="\begin{aligned}C_f&amp;=\frac{1.328}{\mathrm{Re}_L^{1/2}}\quad(\text{laminar},\ \mathrm{Re}_L&lt;5\times 10^5), &amp; C_f&amp;=\frac{0.074}{\mathrm{Re}_L^{1/5}}\quad(\text{turbulento},\ 5\times 10^5\le \mathrm{Re}_L\le 10^7)\\ C_f&amp;=\frac{0.074}{\mathrm{Re}_L^{1/5}}-\frac{1742}{\mathrm{Re}_L}\quad(\text{mixto}), &amp; F_D&amp;=C_f\,\frac{1}{2}\rho V^2 b L\ \ (\text{una cara})\end{aligned}\tag{11.3}" data-display>\begin{aligned}C_f&amp;=\frac{1.328}{\mathrm{Re}_L^{1/2}}\quad(\text{laminar},\ \mathrm{Re}_L&lt;5\times 10^5), &amp; C_f&amp;=\frac{0.074}{\mathrm{Re}_L^{1/5}}\quad(\text{turbulento},\ 5\times 10^5\le \mathrm{Re}_L\le 10^7)\\ C_f&amp;=\frac{0.074}{\mathrm{Re}_L^{1/5}}-\frac{1742}{\mathrm{Re}_L}\quad(\text{mixto}), &amp; F_D&amp;=C_f\,\frac{1}{2}\rho V^2 b L\ \ (\text{una cara})\end{aligned}\tag{11.3}</span></div>
+          <dl class="donde">
+            <dt><span data-latex="C_f">C_f</span></dt><dd>coeficiente medio de fricción sobre toda la longitud <span data-latex="L">L</span>, adimensional</dd>
+            <dt><span data-latex="\mathrm{Re}_L">\mathrm{Re}_L</span></dt><dd>número de Reynolds en el borde de salida (<span data-latex="VL/\nu">VL/\nu</span>), adimensional</dd>
+            <dt><span data-latex="b,\ L">b,\ L</span></dt><dd>ancho y longitud de la placa plana, <span data-latex="\mathrm{m}">\mathrm{m}</span> (multiplicar <span data-latex="F_D">F_D</span> por <span data-latex="2">2</span> si moja ambas caras)</dd>
+          </dl>
+          <p>Si la placa es rugosa en régimen completamente turbulento, <span data-latex="C_f">C_f</span> se vuelve independiente de <span data-latex="\mathrm{Re}_L">\mathrm{Re}_L</span>: <span data-latex="C_f=[1.89-1.62\log_{10}(\varepsilon/L)]^{-2.5}">C_f=[1.89-1.62\log_{10}(\varepsilon/L)]^{-2.5}</span>.</p>
+          <div class="sim" id="c11-placa">
+            <h3>Fricción en una placa plana</h3>
+            <div class="fig"><svg role="img" aria-label="Coeficiente de fricción contra número de Reynolds en escala logarítmica"></svg></div>
+            <div class="ctls" data-no-subrayar>
+              <label class="ctl"><span>Fluido</span><select name="f"><option value="0">Aire, 20 °C</option><option value="1">Agua, 20 °C</option></select></label>
+              <label class="ctl"><span>Velocidad <span data-latex="V">V</span> <output data-u=" m/s"></output></span><input type="range" name="V" min="0.5" max="50" step="0.5" value="10"></label>
+              <label class="ctl"><span>Longitud <span data-latex="L">L</span> <output data-u=" m"></output></span><input type="range" name="L" min="0.1" max="10" step="0.1" value="2"></label>
+              <dl class="lectura">
+                <div><dt><span data-latex="\mathrm{Re}_L">\mathrm{Re}_L</span></dt><dd id="c11-pre"></dd></div>
+                <div><dt>Transición <span data-latex="x_{\mathrm{cr}}">x_{\mathrm{cr}}</span></dt><dd id="c11-pxc"></dd></div>
+                <div><dt>Régimen</dt><dd id="c11-prg"></dd></div>
+                <div><dt><span data-latex="C_f">C_f</span></dt><dd id="c11-pcf"></dd></div>
+                <div><dt><span data-latex="F_D">F_D</span> por <span data-latex="1\ \mathrm{m}">1\ \mathrm{m}</span> (1 cara)</dt><dd id="c11-pfd"></dd></div>
+              </dl>
+            </div>
+            <p class="pie">Evalúa las tres correlaciones de (11.3); las líneas punteadas extienden cada fórmula fuera de su rango. El punto usa la fórmula correspondiente al <span data-latex="\mathrm{Re}_L">\mathrm{Re}_L</span> actual.</p>
+          </div>
+          <div class="nota"><b>Error típico.</b> Aplicar la fórmula turbulenta pura cuando una parte apreciable de la placa es laminar. Para <span data-latex="\mathrm{Re}_L">\mathrm{Re}_L</span> apenas superior a <span data-latex="5\times 10^5">5\times 10^5</span>, la fórmula mixta da casi la mitad de fricción.</div>
+        </section>
+
+        <section>
+          <h2>En esferas y cilindros el coeficiente cae de golpe cuando la capa límite se vuelve turbulenta</h2>
+          <p>Para <span data-latex="\mathrm{Re}\lesssim 1">\mathrm{Re}\lesssim 1</span> (flujo reptante), el fluido rodea la esfera sin separarse y la solución de Stokes da <span data-latex="C_D=24/\mathrm{Re}">C_D=24/\mathrm{Re}</span>, que al sustituirse en (11.1) cancela la densidad:</p>
+          <div class="clave"><b>Arrastre de Stokes sobre una esfera</b><span data-latex="F_D=\frac{24}{\rho V D/\mu}\,\frac{\pi D^2}{4}\,\frac{\rho V^2}{2}=3\pi\mu V D\qquad(\mathrm{Re}\lesssim 1)\tag{11.4}" data-display>F_D=\frac{24}{\rho V D/\mu}\,\frac{\pi D^2}{4}\,\frac{\rho V^2}{2}=3\pi\mu V D\qquad(\mathrm{Re}\lesssim 1)\tag{11.4}</span></div>
+          <dl class="donde">
+            <dt><span data-latex="F_D">F_D</span></dt><dd>fuerza de arrastre viscoso puro sobre la esfera, <span data-latex="\mathrm{N}">\mathrm{N}</span></dd>
+            <dt><span data-latex="\mu,\ V,\ D">\mu,\ V,\ D</span></dt><dd>viscosidad dinámica (<span data-latex="\mathrm{Pa\cdot s}">\mathrm{Pa\cdot s}</span>), rapidez (<span data-latex="\mathrm{m/s}">\mathrm{m/s}</span>) y diámetro (<span data-latex="\mathrm{m}">\mathrm{m}</span>)</dd>
+          </dl>
+          <p>Al crecer <span data-latex="\mathrm{Re}">\mathrm{Re}</span>, primero aparece separación y estela ancha (<span data-latex="10^3\lesssim \mathrm{Re}\lesssim 2\times 10^5">10^3\lesssim \mathrm{Re}\lesssim 2\times 10^5</span>, régimen de Newton con <span data-latex="C_D\approx 0.4\text{–}0.5">C_D\approx 0.4\text{–}0.5</span>). Entre <span data-latex="\mathrm{Re}\approx 2\times 10^5">\mathrm{Re}\approx 2\times 10^5</span> y <span data-latex="5\times 10^5">5\times 10^5</span>, la capa límite pasa a turbulenta <em>antes</em> de separarse, aguanta más el gradiente adverso, el punto de separación salta de <span data-latex="80^\circ">80^\circ</span> a <span data-latex="140^\circ">140^\circ</span>, la estela se estrecha y <span data-latex="C_D">C_D</span> se desploma: es la <em>crisis del arrastre</em>.</p>
+          <div class="sim" id="c11-cd">
+            <h3>Coeficiente de arrastre de una esfera lisa</h3>
+            <div class="fig alta"><svg role="img" aria-label="Coeficiente de arrastre de una esfera contra Reynolds en escala log-log"></svg></div>
+            <div class="ctls" data-no-subrayar>
+              <label class="ctl"><span><span data-latex="\log_{10}\mathrm{Re}">\log_{10}\mathrm{Re}</span> <output data-d="2"></output></span><input type="range" name="lr" min="-1" max="6" step="0.05" value="5"></label>
+              <dl class="lectura">
+                <div><dt><span data-latex="\mathrm{Re}">\mathrm{Re}</span></dt><dd id="c11-cre"></dd></div>
+                <div><dt><span data-latex="C_D">C_D</span> (Morrison)</dt><dd id="c11-ccd"></dd></div>
+                <div><dt>Stokes, <span data-latex="24/\mathrm{Re}">24/\mathrm{Re}</span></dt><dd id="c11-cst"></dd></div>
+                <div><dt>Régimen</dt><dd id="c11-crg"></dd></div>
+                <div><dt>Balón (<span data-latex="22\ \mathrm{cm}">22\ \mathrm{cm}</span>, aire): <span data-latex="V">V</span></dt><dd id="c11-cbv"></dd></div>
+                <div><dt>Balón: arrastre <span data-latex="F_D">F_D</span></dt><dd id="c11-cbf"></dd></div>
+              </dl>
+            </div>
+            <p class="pie">Correlación de Morrison (2013) válida hasta <span data-latex="\mathrm{Re}\sim 10^6">\mathrm{Re}\sim 10^6</span>: <span data-latex="C_D=\frac{24}{\mathrm{Re}}+\frac{2.6(\mathrm{Re}/5)}{1+(\mathrm{Re}/5)^{1.52}}+\frac{0.411(\mathrm{Re}/\mathrm{Re}_c)^{-7.94}}{1+(\mathrm{Re}/\mathrm{Re}_c)^{-8}}+\frac{0.25(\mathrm{Re}/10^6)}{1+\mathrm{Re}/10^6}">C_D=\frac{24}{\mathrm{Re}}+\frac{2.6(\mathrm{Re}/5)}{1+(\mathrm{Re}/5)^{1.52}}+\frac{0.411(\mathrm{Re}/\mathrm{Re}_c)^{-7.94}}{1+(\mathrm{Re}/\mathrm{Re}_c)^{-8}}+\frac{0.25(\mathrm{Re}/10^6)}{1+\mathrm{Re}/10^6}</span> con <span data-latex="\mathrm{Re}_c=2.63\times 10^5">\mathrm{Re}_c=2.63\times 10^5</span> (tras la crisis el ajuste da <span data-latex="C_D\approx 0.09">C_D\approx 0.09</span>; los datos experimentales clásicos rondan <span data-latex="0.1\text{–}0.2">0.1\text{–}0.2</span>). En un cilindro liso ocurre una caída similar (<span data-latex="1.2\to 0.3">1.2\to 0.3</span>).</p>
+          </div>
+          <p>Los hoyuelos de una pelota de golf adelantan la transición turbulenta a menor <span data-latex="\mathrm{Re}">\mathrm{Re}</span>, bajando <span data-latex="C_D">C_D</span> a la mitad en el rango de juego (aunque a <span data-latex="\mathrm{Re}\sim 10^6">\mathrm{Re}\sim 10^6</span> la rugosidad resulta contraproducente y sube <span data-latex="C_D">C_D</span> de <span data-latex="0.1">0.1</span> a <span data-latex="0.4">0.4</span>). Al girar una esfera o cilindro, la estela se desvía asimétricamente según la razón <span data-latex="\omega D/(2V)">\omega D/(2V)</span> y aparece sustentación perpendicular (<em>efecto Magnus</em>, clave en pelotas deportivas con efecto).</p>
+          <div class="nota"><b>Intuición.</b> Que <span data-latex="C_D">C_D</span> baje suavemente con <span data-latex="\mathrm{Re}">\mathrm{Re}</span> no reduce la fuerza porque <span data-latex="F_D\propto C_D V^2">F_D\propto C_D V^2</span>. Solo durante la crisis del arrastre <span data-latex="C_D">C_D</span> cae tan rápido que <span data-latex="F_D">F_D</span> disminuye al acelerar.</div>
+        </section>
+
+        <section>
+          <h2>La velocidad terminal equilibra peso, empuje y arrastre</h2>
+          <p>Un cuerpo que cae en un fluido acelera hasta que el arrastre iguala al peso aparente (peso menos empuje). Para una esfera de densidad <span data-latex="\rho_s">\rho_s</span> en fluido <span data-latex="\rho_f">\rho_f</span>:</p>
+          <div class="clave"><b>Ecuación de caída y velocidad terminal</b><span data-latex="\rho_s\frac{\pi D^3}{6}\frac{dV}{dt}=(\rho_s-\rho_f)\frac{\pi D^3}{6}g-C_D(\mathrm{Re})\,\frac{\pi D^2}{4}\,\frac{\rho_f V^2}{2}\qquad\Longrightarrow\qquad V_t=\sqrt{\frac{4gD(\rho_s-\rho_f)}{3\,C_D\,\rho_f}}\tag{11.5}" data-display>\rho_s\frac{\pi D^3}{6}\frac{dV}{dt}=(\rho_s-\rho_f)\frac{\pi D^3}{6}g-C_D(\mathrm{Re})\,\frac{\pi D^2}{4}\,\frac{\rho_f V^2}{2}\qquad\Longrightarrow\qquad V_t=\sqrt{\frac{4gD(\rho_s-\rho_f)}{3\,C_D\,\rho_f}}\tag{11.5}</span></div>
+          <dl class="donde">
+            <dt><span data-latex="\rho_s,\ \rho_f">\rho_s,\ \rho_f</span></dt><dd>densidades de la esfera y del fluido circundante, <span data-latex="\mathrm{kg/m^3}">\mathrm{kg/m^3}</span></dd>
+            <dt><span data-latex="D,\ g">D,\ g</span></dt><dd>diámetro de la esfera (<span data-latex="\mathrm{m}">\mathrm{m}</span>) y gravedad (<span data-latex="9.81\ \mathrm{m/s^2}">9.81\ \mathrm{m/s^2}</span>)</dd>
+            <dt><span data-latex="C_D(\mathrm{Re})">C_D(\mathrm{Re})</span></dt><dd>coeficiente de arrastre evaluado en <span data-latex="\mathrm{Re}=\rho_f V D/\mu">\mathrm{Re}=\rho_f V D/\mu</span>, adimensional</dd>
+            <dt><span data-latex="V_t">V_t</span></dt><dd>velocidad terminal estacionaria (<span data-latex="dV/dt=0">dV/dt=0</span>), <span data-latex="\mathrm{m/s}">\mathrm{m/s}</span></dd>
+          </dl>
+          <p>Como <span data-latex="C_D">C_D</span> depende de <span data-latex="V_t">V_t</span>, (11.5) suele resolverse numéricamente. Solo en el régimen de Stokes (<span data-latex="\mathrm{Re}\lesssim 1">\mathrm{Re}\lesssim 1</span>, <span data-latex="C_D=24/\mathrm{Re}">C_D=24/\mathrm{Re}</span>) admite solución analítica cerrada:</p>
+          <div class="clave"><b>Velocidad terminal en régimen de Stokes</b><span data-latex="V_{t,S}=\frac{(\rho_s-\rho_f)\,gD^2}{18\,\mu},\qquad V(t)=V_{t,S}\left(1-e^{-t/\tau}\right),\qquad \tau=\frac{\rho_s D^2}{18\,\mu}\tag{11.6}" data-display>V_{t,S}=\frac{(\rho_s-\rho_f)\,gD^2}{18\,\mu},\qquad V(t)=V_{t,S}\left(1-e^{-t/\tau}\right),\qquad \tau=\frac{\rho_s D^2}{18\,\mu}\tag{11.6}</span></div>
+          <dl class="donde">
+            <dt><span data-latex="V_{t,S}">V_{t,S}</span></dt><dd>velocidad terminal bajo ley de Stokes, <span data-latex="\mathrm{m/s}">\mathrm{m/s}</span></dd>
+            <dt><span data-latex="\tau">\tau</span></dt><dd>tiempo característico de relajación hacia <span data-latex="V_{t,S}">V_{t,S}</span>, <span data-latex="\mathrm{s}">\mathrm{s}</span></dd>
+            <dt><span data-latex="\mu">\mu</span></dt><dd>viscosidad dinámica del fluido, <span data-latex="\mathrm{Pa\cdot s}">\mathrm{Pa\cdot s}</span></dd>
+          </dl>
+          <div class="sim" id="c11-vt">
+            <h3>Caída hasta la velocidad terminal</h3>
+            <div class="fig"><svg role="img" aria-label="Velocidad contra tiempo de una esfera que cae"></svg></div>
+            <div class="ctls" data-no-subrayar>
+              <label class="ctl"><span>Caso</span><select name="k"><option value="0">Gota de lluvia en aire</option><option value="1">Granizo en aire</option><option value="2">Arena en agua</option><option value="3">Pelota de ping-pong en aire</option><option value="4">Balín de acero en glicerina</option></select></label>
+              <label class="ctl"><span>Diámetro <span data-latex="D">D</span> (escala logarítmica)</span><input type="range" name="ld" min="-1" max="2" step="0.01" value="0.3"></label>
+              <dl class="lectura">
+                <div><dt>Diámetro <span data-latex="D">D</span></dt><dd id="c11-vd"></dd></div>
+                <div><dt>Velocidad terminal <span data-latex="V_t">V_t</span></dt><dd id="c11-vv"></dd></div>
+                <div><dt><span data-latex="\mathrm{Re}">\mathrm{Re}</span> terminal</dt><dd id="c11-vre"></dd></div>
+                <div><dt><span data-latex="C_D">C_D</span> terminal</dt><dd id="c11-vcd"></dd></div>
+                <div><dt>Stokes predice</dt><dd id="c11-vs"></dd></div>
+                <div><dt>Tiempo al <span data-latex="99\,\%">99\,\%</span> de <span data-latex="V_t">V_t</span></dt><dd id="c11-v99"></dd></div>
+              </dl>
+            </div>
+            <p class="pie">Integra (11.5) con RK4 usando la correlación de Morrison y halla <span data-latex="V_t">V_t</span> por bisección. Curva punteada: solución de Stokes (11.6), válida solo si <span data-latex="\mathrm{Re}_t\lesssim 1">\mathrm{Re}_t\lesssim 1</span>. (Integra el transitorio hasta el equilibrio terminal estacionario.)</p>
+          </div>
+          <div class="nota"><b>Error típico.</b> Aplicar Stokes fuera de su rango. Para una gota de <span data-latex="2\ \mathrm{mm}">2\ \mathrm{mm}</span> en aire predice <span data-latex="\sim 120\ \mathrm{m/s}">\sim 120\ \mathrm{m/s}</span>, pero la real cae a <span data-latex="\approx 6.6\ \mathrm{m/s}">\approx 6.6\ \mathrm{m/s}</span> porque <span data-latex="\mathrm{Re}_t\approx 870">\mathrm{Re}_t\approx 870</span> y domina el arrastre cuadrático.</div>
+        </section>
+
+        <section>
+          <h2>La sustentación crece linealmente con el ángulo de ataque hasta la pérdida, y el ala finita paga arrastre inducido</h2>
+          <p>Un perfil alar (airfoil) genera sustentación porque el borde de salida afilado obliga al flujo a abandonarlo suavemente (<em>condición de Kutta</em>), induciendo una circulación <span data-latex="\Gamma">\Gamma</span> alrededor del ala. La teoría de perfil delgado predice una pendiente de <span data-latex="2\pi\ \mathrm{rad^{-1}}">2\pi\ \mathrm{rad^{-1}}</span> con el ángulo de ataque <span data-latex="\alpha">\alpha</span>:</p>
+          <div class="clave"><b>Sustentación de un perfil delgado</b><span data-latex="L'=\rho V\Gamma\ \ (\text{Kutta–Joukowski}),\qquad C_L\approx 2\pi\,(\alpha-\alpha_0)\ \ (\alpha\text{ en rad})\tag{11.7}" data-display>L'=\rho V\Gamma\ \ (\text{Kutta–Joukowski}),\qquad C_L\approx 2\pi\,(\alpha-\alpha_0)\ \ (\alpha\text{ en rad})\tag{11.7}</span></div>
+          <dl class="donde">
+            <dt><span data-latex="L',\ \Gamma">L',\ \Gamma</span></dt><dd>sustentación por unidad de envergadura (<span data-latex="\mathrm{N/m}">\mathrm{N/m}</span>) y circulación (<span data-latex="\mathrm{m^2/s}">\mathrm{m^2/s}</span>)</dd>
+            <dt><span data-latex="C_L">C_L</span></dt><dd>coeficiente de sustentación, adimensional</dd>
+            <dt><span data-latex="\alpha,\ \alpha_0">\alpha,\ \alpha_0</span></dt><dd>ángulo de ataque y ángulo de sustentación nula (<span data-latex="0">0</span> si el perfil es simétrico), <span data-latex="\mathrm{rad}">\mathrm{rad}</span></dd>
+          </dl>
+          <p>La relación lineal se rompe hacia <span data-latex="\alpha\approx 15^\circ">\alpha\approx 15^\circ</span>: la capa límite se separa del extradós, <span data-latex="C_L">C_L</span> cae y el arrastre sube bruscamente (<em>pérdida</em> o stall). Al despegar deja atrás un <em>vórtice de arranque</em> que conserva la circulación total; al igualar sustentación máxima con el peso <span data-latex="W">W</span> se obtiene la velocidad mínima de vuelo (en aviación civil <span data-latex="\mathrm{FAA}">\mathrm{FAA}</span>, el despegue exige <span data-latex="V\ge 1.2\,V_{\min}">V\ge 1.2\,V_{\min}</span>; <em>flaps</em> y <em>slots</em> elevan <span data-latex="C_{L,\max}">C_{L,\max}</span> de <span data-latex="\approx 1.5">\approx 1.5</span> hasta <span data-latex="\approx 3.5">\approx 3.5</span>). Además, en un ala finita de envergadura <span data-latex="b">b</span> y alargamiento <span data-latex="\mathrm{AR}=b^2/A">\mathrm{AR}=b^2/A</span>, los vórtices de punta de ala (atenuados con <em>winglets</em> o vuelo en V) inclinan la fuerza hacia atrás y generan el <em>arrastre inducido</em>:</p>
+          <div class="clave"><b>Velocidad mínima y arrastre inducido de un ala finita</b><span data-latex="V_{\min}=\sqrt{\frac{2W}{\rho\,C_{L,\max}A}},\qquad \mathrm{AR}=\frac{b^2}{A},\qquad C_D=C_{D,0}+\frac{C_L^2}{\pi\,e\,\mathrm{AR}}\tag{11.8}" data-display>V_{\min}=\sqrt{\frac{2W}{\rho\,C_{L,\max}A}},\qquad \mathrm{AR}=\frac{b^2}{A},\qquad C_D=C_{D,0}+\frac{C_L^2}{\pi\,e\,\mathrm{AR}}\tag{11.8}</span></div>
+          <dl class="donde">
+            <dt><span data-latex="V_{\min},\ W">V_{\min},\ W</span></dt><dd>velocidad mínima de vuelo nivelado (<span data-latex="\mathrm{m/s}">\mathrm{m/s}</span>) y peso de la aeronave (<span data-latex="\mathrm{N}">\mathrm{N}</span>)</dd>
+            <dt><span data-latex="C_{L,\max},\ A">C_{L,\max},\ A</span></dt><dd>coeficiente máximo de sustentación antes de la pérdida y área en planta (<span data-latex="\mathrm{m^2}">\mathrm{m^2}</span>)</dd>
+            <dt><span data-latex="\mathrm{AR},\ b">\mathrm{AR},\ b</span></dt><dd>alargamiento del ala (adimensional) y envergadura total (<span data-latex="\mathrm{m}">\mathrm{m}</span>)</dd>
+            <dt><span data-latex="C_{D,0},\ e">C_{D,0},\ e</span></dt><dd>arrastre parásito de sustentación nula y factor de eficiencia de Oswald (<span data-latex="e\approx 0.9">e\approx 0.9</span>), adimensionales</dd>
+          </dl>
+          <div class="sim" id="c11-ala">
+            <h3>Curva de sustentación y polar de un ala</h3>
+            <div class="fig alta"><svg role="img" aria-label="Coeficiente de sustentación contra ángulo de ataque y polar de sustentación y arrastre"></svg></div>
+            <div class="ctls" data-no-subrayar>
+              <label class="ctl"><span>Perfil</span><select name="p"><option value="0">Simétrico (tipo NACA 0012)</option><option value="1">Con curvatura (tipo NACA 2412)</option></select></label>
+              <label class="ctl"><span>Alargamiento <span data-latex="\mathrm{AR}">\mathrm{AR}</span> <output></output></span><input type="range" name="AR" min="3" max="30" step="1" value="8"></label>
+              <label class="ctl"><span>Ángulo de ataque <span data-latex="\alpha">\alpha</span> <output data-u="°"></output></span><input type="range" name="a" min="-4" max="22" step="0.5" value="5"></label>
+              <dl class="lectura">
+                <div><dt><span data-latex="C_L">C_L</span> del ala</dt><dd id="c11-acl"></dd></div>
+                <div><dt><span data-latex="C_D">C_D</span> del ala</dt><dd id="c11-acd"></dd></div>
+                <div><dt>Parte inducida</dt><dd id="c11-acdi"></dd></div>
+                <div><dt><span data-latex="L/D">L/D</span></dt><dd id="c11-ald"></dd></div>
+                <div><dt><span data-latex="(L/D)_{\max}">(L/D)_{\max}</span></dt><dd id="c11-aldm"></dd></div>
+                <div><dt><span data-latex="C_{L,\max}">C_{L,\max}</span></dt><dd id="c11-aclm"></dd></div>
+                <div><dt><span data-latex="V_{\min}">V_{\min}</span> (<span data-latex="10.8\ \mathrm{kN}">10.8\ \mathrm{kN}</span>, <span data-latex="16.2\ \mathrm{m^2}">16.2\ \mathrm{m^2}</span>)</dt><dd id="c11-avm"></dd></div>
+              </dl>
+            </div>
+            <p class="pie">Modelo ilustrativo con pérdida idealizada en <span data-latex="\alpha_{\mathrm{ef}}\approx 13^\circ\text{–}14^\circ">\alpha_{\mathrm{ef}}\approx 13^\circ\text{–}14^\circ</span>. Ala finita por línea sustentadora (<span data-latex="e=0.9">e=0.9</span>): <span data-latex="\alpha_{\mathrm{ef}}">\alpha_{\mathrm{ef}}</span> se reduce por <span data-latex="1+2/(e\,\mathrm{AR})">1+2/(e\,\mathrm{AR})</span> y <span data-latex="C_D=c_d+C_L^2/(\pi e\,\mathrm{AR})">C_D=c_d+C_L^2/(\pi e\,\mathrm{AR})</span>. Punteada: perfil 2D (<span data-latex="\mathrm{AR}\to\infty">\mathrm{AR}\to\infty</span>). (Modelo analítico ilustrativo frente a las polares experimentales NACA.)</p>
+          </div>
+          <div class="nota"><b>Intuición.</b> El máximo de <span data-latex="L/D">L/D</span> se alcanza donde el arrastre parásito iguala al inducido. Los planeadores tienen alas muy esbeltas (gran <span data-latex="\mathrm{AR}">\mathrm{AR}</span>) para minimizar el inducido.</div>
+        </section>
+
+        <section class="resumen">
+          <h2>Lo esencial</h2>
+          <ul>
+            <li><span data-latex="F_D=C_D\,\tfrac{1}{2}\rho V^2 A">F_D=C_D\,\tfrac{1}{2}\rho V^2 A</span> y <span data-latex="F_L=C_L\,\tfrac{1}{2}\rho V^2 A">F_L=C_L\,\tfrac{1}{2}\rho V^2 A</span> (<span data-latex="A">A</span> frontal en romos, en planta en alas, mojada en placas).</li>
+            <li><span data-latex="C_D=C_{D,\text{fricción}}+C_{D,\text{presión}}">C_D=C_{D,\text{fricción}}+C_{D,\text{presión}}</span>: la separación ensancha la estela y dispara el arrastre de forma.</li>
+            <li>Placa plana: <span data-latex="C_f=1.328\,\mathrm{Re}_L^{-1/2}">C_f=1.328\,\mathrm{Re}_L^{-1/2}</span> (laminar), <span data-latex="0.074\,\mathrm{Re}_L^{-1/5}">0.074\,\mathrm{Re}_L^{-1/5}</span> (turbulento), <span data-latex="0.074\,\mathrm{Re}_L^{-1/5}-1742/\mathrm{Re}_L">0.074\,\mathrm{Re}_L^{-1/5}-1742/\mathrm{Re}_L</span> (mixto).</li>
+            <li>Esfera a <span data-latex="\mathrm{Re}\lesssim 1">\mathrm{Re}\lesssim 1</span>: <span data-latex="C_D=24/\mathrm{Re}">C_D=24/\mathrm{Re}</span> y <span data-latex="F_D=3\pi\mu V D">F_D=3\pi\mu V D</span>; <span data-latex="V_{t,S}=(\rho_s-\rho_f)g D^2/(18\mu)">V_{t,S}=(\rho_s-\rho_f)g D^2/(18\mu)</span>.</li>
+            <li>Esfera y cilindro: crisis del arrastre hacia <span data-latex="\mathrm{Re}\approx 2\times 10^5\text{–}5\times 10^5">\mathrm{Re}\approx 2\times 10^5\text{–}5\times 10^5</span> cuando la capa límite pasa a turbulenta.</li>
+            <li>Velocidad terminal general: <span data-latex="V_t=\sqrt{4gD(\rho_s-\rho_f)/(3 C_D \rho_f)}">V_t=\sqrt{4gD(\rho_s-\rho_f)/(3 C_D \rho_f)}</span>.</li>
+            <li>Perfil delgado: <span data-latex="C_L\approx 2\pi(\alpha-\alpha_0)">C_L\approx 2\pi(\alpha-\alpha_0)</span> hasta la pérdida (<span data-latex="\alpha\approx 15^\circ">\alpha\approx 15^\circ</span>); <span data-latex="L'=\rho V\Gamma">L'=\rho V\Gamma</span>.</li>
+            <li>Ala finita: <span data-latex="V_{\min}=\sqrt{2W/(\rho C_{L,\max}A)}">V_{\min}=\sqrt{2W/(\rho C_{L,\max}A)}</span> y arrastre inducido <span data-latex="C_{D,i}=C_L^2/(\pi e\,\mathrm{AR})">C_{D,i}=C_L^2/(\pi e\,\mathrm{AR})</span>.</li>
+          </ul>
+          <h3>Errores típicos</h3>
+          <ul>
+            <li>Confundir el área de referencia (frontal, en planta o mojada) al usar un <span data-latex="C_D">C_D</span> tabulado.</li>
+            <li>Contar una sola cara de una placa cuando el fluido moja ambos lados.</li>
+            <li>Aplicar la ley de Stokes a gotas de lluvia, granizo o arena gruesa.</li>
+          </ul>
+          <h3>Comprueba</h3>
+          <details class="prob"><summary>Un auto con <span data-latex="C_D=0.3">C_D=0.3</span> y <span data-latex="A=2.2\ \mathrm{m^2}">A=2.2\ \mathrm{m^2}</span> circula a <span data-latex="100\ \mathrm{km/h}">100\ \mathrm{km/h}</span> en aire (<span data-latex="\rho=1.2\ \mathrm{kg/m^3}">\rho=1.2\ \mathrm{kg/m^3}</span>). ¿Arrastre y potencia para vencerlo?</summary>
+            <p><span data-latex="V=27.78\ \mathrm{m/s}">V=27.78\ \mathrm{m/s}</span>, <span data-latex="\tfrac{1}{2}\rho V^2=0.6\cdot 771.6=463\ \mathrm{Pa}">\tfrac{1}{2}\rho V^2=0.6\cdot 771.6=463\ \mathrm{Pa}</span>. <span data-latex="F_D=0.3\cdot 463\cdot 2.2\approx 306\ \mathrm{N}">F_D=0.3\cdot 463\cdot 2.2\approx 306\ \mathrm{N}</span> y <span data-latex="\dot W=F_D V=306\cdot 27.78\approx 8.5\ \mathrm{kW}">\dot W=F_D V=306\cdot 27.78\approx 8.5\ \mathrm{kW}</span>. A <span data-latex="120\ \mathrm{km/h}">120\ \mathrm{km/h}</span>, por <span data-latex="\dot W\propto V^3">\dot W\propto V^3</span>, sube a <span data-latex="8.5\cdot 1.2^3\approx 14.7\ \mathrm{kW}">8.5\cdot 1.2^3\approx 14.7\ \mathrm{kW}</span>.</p></details>
+          <details class="prob"><summary>Aire (<span data-latex="\rho=1.2\ \mathrm{kg/m^3}">\rho=1.2\ \mathrm{kg/m^3}</span>, <span data-latex="\nu=1.5\times 10^{-5}\ \mathrm{m^2/s}">\nu=1.5\times 10^{-5}\ \mathrm{m^2/s}</span>) fluye a <span data-latex="10\ \mathrm{m/s}">10\ \mathrm{m/s}</span> sobre una placa de <span data-latex="2\ \mathrm{m}\times 1\ \mathrm{m}">2\ \mathrm{m}\times 1\ \mathrm{m}</span>. Halla <span data-latex="F_D">F_D</span> sobre una cara.</summary>
+            <p><span data-latex="\mathrm{Re}_L=10\cdot 2/(1.5\times 10^{-5})=1.33\times 10^6&gt;5\times 10^5">\mathrm{Re}_L=10\cdot 2/(1.5\times 10^{-5})=1.33\times 10^6&gt;5\times 10^5</span> (mixto). <span data-latex="C_f=0.074/(1.33\times 10^6)^{0.2}-1742/(1.33\times 10^6)=0.00441-0.00131=0.00310">C_f=0.074/(1.33\times 10^6)^{0.2}-1742/(1.33\times 10^6)=0.00441-0.00131=0.00310</span>. <span data-latex="F_D=0.00310\cdot\tfrac{1}{2}(1.2)(10^2)(2)\approx 0.37\ \mathrm{N}">F_D=0.00310\cdot\tfrac{1}{2}(1.2)(10^2)(2)\approx 0.37\ \mathrm{N}</span>; transición en <span data-latex="x_{\mathrm{cr}}=0.75\ \mathrm{m}">x_{\mathrm{cr}}=0.75\ \mathrm{m}</span>.</p></details>
+          <details class="prob"><summary>Estima <span data-latex="V_t">V_t</span> de un granizo de <span data-latex="2\ \mathrm{cm}">2\ \mathrm{cm}</span> (<span data-latex="\rho_s=900\ \mathrm{kg/m^3}">\rho_s=900\ \mathrm{kg/m^3}</span>) en aire (<span data-latex="\rho=1.2\ \mathrm{kg/m^3}">\rho=1.2\ \mathrm{kg/m^3}</span>, <span data-latex="\mu=1.8\times 10^{-5}\ \mathrm{Pa\cdot s}">\mu=1.8\times 10^{-5}\ \mathrm{Pa\cdot s}</span>) suponiendo <span data-latex="C_D=0.5">C_D=0.5</span>. ¿Es coherente?</summary>
+            <p><span data-latex="V_t=\sqrt{4\cdot 9.81\cdot 0.02\cdot 900/(3\cdot 0.5\cdot 1.2)}=\sqrt{706.3/1.8}\approx 19.8\ \mathrm{m/s}">V_t=\sqrt{4\cdot 9.81\cdot 0.02\cdot 900/(3\cdot 0.5\cdot 1.2)}=\sqrt{706.3/1.8}\approx 19.8\ \mathrm{m/s}</span>. Entonces <span data-latex="\mathrm{Re}=1.2\cdot 19.8\cdot 0.02/(1.8\times 10^{-5})\approx 2.6\times 10^4">\mathrm{Re}=1.2\cdot 19.8\cdot 0.02/(1.8\times 10^{-5})\approx 2.6\times 10^4</span>: régimen de Newton (<span data-latex="C_D\approx 0.4\text{–}0.5">C_D\approx 0.4\text{–}0.5</span>), coherente.</p></details>
+          <details class="prob"><summary>Una avioneta de <span data-latex="10.8\ \mathrm{kN}">10.8\ \mathrm{kN}</span> tiene alas de <span data-latex="16.2\ \mathrm{m^2}">16.2\ \mathrm{m^2}</span> y <span data-latex="C_{L,\max}=1.4">C_{L,\max}=1.4</span>. ¿Cuál es su velocidad de pérdida a nivel del mar (<span data-latex="\rho=1.225\ \mathrm{kg/m^3}">\rho=1.225\ \mathrm{kg/m^3}</span>)?</summary>
+            <p><span data-latex="V_{\min}=\sqrt{2\cdot 10\,800/(1.225\cdot 1.4\cdot 16.2)}=\sqrt{777.5}\approx 27.9\ \mathrm{m/s}">V_{\min}=\sqrt{2\cdot 10\,800/(1.225\cdot 1.4\cdot 16.2)}=\sqrt{777.5}\approx 27.9\ \mathrm{m/s}</span> (<span data-latex="100\ \mathrm{km/h}">100\ \mathrm{km/h}</span>). Con flaps (<span data-latex="C_{L,\max}=2.0">C_{L,\max}=2.0</span>) baja a <span data-latex="27.9\sqrt{1.4/2.0}\approx 23.3\ \mathrm{m/s}">27.9\sqrt{1.4/2.0}\approx 23.3\ \mathrm{m/s}</span>.</p></details>
+        </section>
+      </article>
+      <nav class="sigue" aria-label="Navegación entre capítulos" data-no-subrayar>
+        <a href="cap10.html">← 10. Soluciones aproximadas de Navier-Stokes</a>
+        <a href="cap12.html">12. Flujo compresible →</a>
+      </nav>
+    </main>
+  </div>
+</body>
+</html>

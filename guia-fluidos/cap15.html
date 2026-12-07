@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <!-- Política de contenido: solo recursos del propio sitio (ver CLAUDE.md, «Endurecimiento del sitio») -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.github.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>15. Dinámica de fluidos computacional · Mecánica de fluidos · Wolfgang Reséndiz</title>
+  <meta name="description" content="Mallas, discretización, condiciones de frontera, convergencia y turbulencia en CFD.">
+
+  <!-- Buscadores: dirección principal y vista previa al compartir -->
+  <link rel="canonical" href="https://wolyf.github.io/web/guia-fluidos/cap15.html">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="es_MX">
+  <meta property="og:site_name" content="Wolfgang Reséndiz">
+  <meta property="og:title" content="15. Dinámica de fluidos computacional · Mecánica de fluidos">
+  <meta property="og:description" content="Mallas, discretización, condiciones de frontera, convergencia y turbulencia en CFD.">
+  <meta property="og:url" content="https://wolyf.github.io/web/guia-fluidos/cap15.html">
+  <meta property="og:image" content="https://wolyf.github.io/web/img/vista-previa.png">
+
+  <!-- Color de la barra del navegador en celular -->
+  <meta name="theme-color" content="#fafbfd" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#14161a" media="(prefers-color-scheme: dark)">
+
+  <!-- Ícono: la cara de Darwin (zona general) -->
+  <link rel="icon" href="../img/darwin-cara.svg" type="image/svg+xml">
+
+  <!-- KaTeX 0.16.11 (copia local en js/vendor/katex/) y estilos del proyecto -->
+  <link rel="stylesheet" href="../js/vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="css/fluidos.css">
+
+  <!-- Tema y color de acento (zona general): sin defer, para aplicarlos antes de pintar -->
+  <script src="../js/tema.js"></script>
+
+  <!-- Darwin, la gatita del sitio (zona general, no se edita desde aquí) -->
+  <script src="../js/darwin.js" defer></script>
+
+  <!-- KaTeX y scripts del capítulo -->
+  <script src="../js/vendor/katex/katex.min.js" defer></script>
+  <script src="js/core.js" defer></script>
+  <script src="js/cap15.js" defer></script>
+</head>
+<body>
+  <a class="saltar" href="#vista">Saltar al contenido</a>
+
+  <header class="top" data-no-subrayar>
+    <div class="top__barra">
+      <div class="top__izquierda">
+        <a class="brand" href="../index.html">Wolfgang Reséndiz</a>
+        <span class="top__sep" aria-hidden="true">/</span>
+        <a class="guia-marca" href="index.html">Mecánica de fluidos</a>
+      </div>
+      <div class="ajustes">
+        <button class="ajuste" type="button" data-tema-accion="acento" aria-label="Cambiar color de acento">
+          <span class="ajuste__punto"></span>
+        </button>
+        <button class="ajuste" type="button" data-tema-accion="tema" aria-label="Cambiar tema">
+          <svg class="icono-luna" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+          <svg class="icono-sol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        </button>
+      </div>
+    </div>
+    <nav class="caps scroll" id="nav" aria-label="Capítulos"></nav>
+  </header>
+
+  <div class="marco">
+    <aside class="lado" aria-label="Índice de capítulos" data-no-subrayar>
+      <ol id="indice"></ol>
+    </aside>
+
+    <main id="vista" tabindex="-1">
+      <article class="cap" data-cap="15">
+      <header class="cap-head">
+          <p class="num">Capítulo 15</p>
+          <h1>Introducción a la dinámica de fluidos computacional</h1>
+          <p class="lead">La dinámica de fluidos computacional (CFD) resuelve las mismas ecuaciones de siempre, <span data-latex="\nabla\cdot\vec V=0">\nabla\cdot\vec V=0</span> y Navier–Stokes, convertidas en millones de ecuaciones algebraicas sobre una malla. El programa siempre entrega colores; que sean física depende de la malla, de las condiciones de frontera, de la convergencia y, en flujo turbulento, del modelo.</p>
+        </header>
+
+        <section>
+          <h2>CFD resuelve Navier–Stokes en celdas, y la malla es la decisión más importante</h2>
+          <p>Para flujo estacionario, incompresible y laminar de un fluido newtoniano sin superficie libre, las incógnitas son <span data-latex="u,v,w">u,v,w</span> y la presión modificada <span data-latex="P'">P'</span> (que absorbe la gravedad). Son cuatro ecuaciones acopladas para cuatro incógnitas:</p>
+          <div class="clave"><b>Ecuaciones que resuelve el código</b><span data-latex="\nabla\cdot\vec V=0,\qquad (\vec V\cdot\nabla)\vec V=-\frac{1}{\rho}\nabla P'+\nu\nabla^2\vec V\tag{15.1}" data-display>\nabla\cdot\vec V=0,\qquad (\vec V\cdot\nabla)\vec V=-\frac{1}{\rho}\nabla P'+\nu\nabla^2\vec V\tag{15.1}</span></div>
+          <dl class="donde">
+            <dt><span data-latex="\vec V">\vec V</span></dt><dd>campo vectorial de velocidad <span data-latex="(u,v,w)">(u,v,w)</span> (<span data-latex="\mathrm{m/s}">\mathrm{m/s}</span>)</dd>
+            <dt><span data-latex="P'">P'</span></dt><dd>presión modificada que incluye la presión hidrostática (<span data-latex="\mathrm{Pa}">\mathrm{Pa}</span>)</dd>
+            <dt><span data-latex="\rho, \nu">\rho, \nu</span></dt><dd>densidad (<span data-latex="\mathrm{kg/m^3}">\mathrm{kg/m^3}</span>) y viscosidad cinemática <span data-latex="\mu/\rho">\mu/\rho</span> (<span data-latex="\mathrm{m^2/s}">\mathrm{m^2/s}</span>)</dd>
+          </dl>
+          <p>El dominio computacional se divide en celdas (áreas en 2D, volúmenes en 3D). En un código de volúmenes finitos cada celda es un pequeño volumen de control donde se impone una versión discreta de las leyes de conservación. El flujo de trabajo típico tiene ocho pasos:</p>
+          <ol>
+            <li>Elegir el dominio y generar la malla (grid, mesh).</li>
+            <li>Asignar condiciones de frontera en cada borde o cara.</li>
+            <li>Elegir el fluido y sus propiedades (<span data-latex="\rho">\rho</span>, <span data-latex="\mu">\mu</span>, ...).</li>
+            <li>Elegir parámetros numéricos y algoritmos.</li>
+            <li>Dar valores iniciales en todas las celdas.</li>
+            <li>Iterar las ecuaciones discretas vigilando los residuos hasta la convergencia.</li>
+            <li>Posprocesar: campos de velocidad, presión, líneas de corriente.</li>
+            <li>Calcular propiedades globales: caída de presión, sustentación, arrastre, momentos.</li>
+          </ol>
+          <p>Una malla estructurada tiene celdas de cuatro lados (2D) o seis caras (3D) numeradas con índices <span data-latex="(i,j,k)">(i,j,k)</span>; usa menos celdas y permite apilar celdas delgadas junto a las paredes, donde los gradientes son grandes. Una malla no estructurada (triángulos, tetraedros) se adapta con facilidad a geometrías complejas. Las mallas híbridas combinan ambas: capas estructuradas en la capa límite y celdas libres lejos. Más que el tipo importa la calidad: las celdas muy deformadas causan errores e inestabilidad. La medida usual en 2D es la oblicuidad equiangular (equiangle skewness):</p>
+          <div class="clave"><b>Oblicuidad equiangular</b><span data-latex="Q_{\mathrm{EAS}}=\max\left[\frac{\theta_{\max}-\theta_{e}}{180^\circ-\theta_{e}},\ \frac{\theta_{e}-\theta_{\min}}{\theta_{e}}\right],\qquad \theta_e=60^\circ\ (\text{triángulo}),\ 90^\circ\ (\text{cuadrilátero})\tag{15.2}" data-display>Q_{\mathrm{EAS}}=\max\left[\frac{\theta_{\max}-\theta_{e}}{180^\circ-\theta_{e}},\ \frac{\theta_{e}-\theta_{\min}}{\theta_{e}}\right],\qquad \theta_e=60^\circ\ (\text{triángulo}),\ 90^\circ\ (\text{cuadrilátero})\tag{15.2}</span></div>
+          <dl class="donde">
+            <dt><span data-latex="Q_{\mathrm{EAS}}">Q_{\mathrm{EAS}}</span></dt><dd>oblicuidad equiangular (<span data-latex="0">0</span> ideal; cerca de <span data-latex="1">1</span>, celda degenerada)</dd>
+            <dt><span data-latex="\theta_{\min}, \theta_{\max}">\theta_{\min}, \theta_{\max}</span></dt><dd>ángulos interiores mínimo y máximo entre caras o aristas de la celda</dd>
+            <dt><span data-latex="\theta_e">\theta_e</span></dt><dd>ángulo de referencia de una celda regular (<span data-latex="60^\circ">60^\circ</span> o <span data-latex="90^\circ">90^\circ</span>)</dd>
+          </dl>
+          <p>Vale 0 para el triángulo equilátero o el rectángulo y tiende a 1 en una celda degenerada. Conviene además evitar saltos bruscos de tamaño entre celdas vecinas y razones de aspecto extremas.</p>
+          <div class="nota"><b>Intuición.</b> Generar la malla suele costar más tiempo del ingeniero que correr el cálculo. Es tiempo bien gastado: una mala malla puede converger, verse bonita y estar equivocada.</div>
+        </section>
+
+        <section>
+          <h2>Discretizar cambia derivadas por diferencias, y cada esquema añade su propio error</h2>
+          <div class="nota"><b>Enfoque numérico.</b> Las secciones sobre advección-difusión 1D, extrapolación de Richardson y la cavidad con tapa móvil (con sus tres simulaciones) permiten visualizar difusión numérica, orden de malla y convergencia de residuos.</div>
+          <p>El modelo más simple que contiene lo esencial de Navier–Stokes (transporte por el flujo más difusión) es la ecuación de advección-difusión 1D. En una malla de paso <span data-latex="\Delta x">\Delta x</span> y paso de tiempo <span data-latex="\Delta t">\Delta t</span> aparecen tres números adimensionales que gobiernan todo:</p>
+          <div class="clave"><b>Advección-difusión 1D y números de malla</b><span data-latex="\begin{aligned}\frac{\partial\phi}{\partial t}+U\frac{\partial\phi}{\partial x} &amp;= \nu\frac{\partial^2\phi}{\partial x^2} \\ C=\frac{U\Delta t}{\Delta x},\qquad d &amp;= \frac{\nu\Delta t}{\Delta x^2},\qquad \mathrm{Pe}_\Delta=\frac{U\Delta x}{\nu}=\frac{C}{d}\end{aligned}\tag{15.3}" data-display>\begin{aligned}\frac{\partial\phi}{\partial t}+U\frac{\partial\phi}{\partial x} &amp;= \nu\frac{\partial^2\phi}{\partial x^2} \\ C=\frac{U\Delta t}{\Delta x},\qquad d &amp;= \frac{\nu\Delta t}{\Delta x^2},\qquad \mathrm{Pe}_\Delta=\frac{U\Delta x}{\nu}=\frac{C}{d}\end{aligned}\tag{15.3}</span></div>
+          <dl class="donde">
+            <dt><span data-latex="\phi">\phi</span></dt><dd>magnitud escalar transportada por el flujo</dd>
+            <dt><span data-latex="U, \nu">U, \nu</span></dt><dd>velocidad de advección (<span data-latex="\mathrm{m/s}">\mathrm{m/s}</span>) y difusividad o viscosidad (<span data-latex="\mathrm{m^2/s}">\mathrm{m^2/s}</span>)</dd>
+            <dt><span data-latex="\Delta x, \Delta t">\Delta x, \Delta t</span></dt><dd>tamaño de celda (<span data-latex="\mathrm{m}">\mathrm{m}</span>) y paso de tiempo (<span data-latex="\mathrm{s}">\mathrm{s}</span>)</dd>
+            <dt><span data-latex="C, d, \mathrm{Pe}_\Delta">C, d, \mathrm{Pe}_\Delta</span></dt><dd>números de Courant, de difusión y de Péclet de celda</dd>
+          </dl>
+          <p>Con Euler explícito en el tiempo y la difusión centrada, la advección puede discretizarse aguas arriba (upwind) o centrada. Desarrollando en serie de Taylor se obtiene la ecuación que el esquema resuelve en realidad (ecuación modificada), con <span data-latex="\delta^2\phi_i^n=\phi_{i+1}^n-2\phi_i^n+\phi_{i-1}^n">\delta^2\phi_i^n=\phi_{i+1}^n-2\phi_i^n+\phi_{i-1}^n</span>:</p>
+          <div class="clave"><b>Esquemas explícitos upwind y centrado</b><span data-latex="\begin{aligned}\text{upwind:}\quad \phi_i^{n+1} &amp;= \phi_i^n-C(\phi_i^n-\phi_{i-1}^n)+d\,\delta^2\phi_i^n,\qquad \nu_{\mathrm{ef}}=\nu+\tfrac{U\Delta x}{2}(1-C) \\ \text{centrado:}\quad \phi_i^{n+1} &amp;= \phi_i^n-\tfrac{C}{2}(\phi_{i+1}^n-\phi_{i-1}^n)+d\,\delta^2\phi_i^n,\qquad \nu_{\mathrm{ef}}=\nu-\tfrac{U^2\Delta t}{2}\end{aligned}\tag{15.4}" data-display>\begin{aligned}\text{upwind:}\quad \phi_i^{n+1} &amp;= \phi_i^n-C(\phi_i^n-\phi_{i-1}^n)+d\,\delta^2\phi_i^n,\qquad \nu_{\mathrm{ef}}=\nu+\tfrac{U\Delta x}{2}(1-C) \\ \text{centrado:}\quad \phi_i^{n+1} &amp;= \phi_i^n-\tfrac{C}{2}(\phi_{i+1}^n-\phi_{i-1}^n)+d\,\delta^2\phi_i^n,\qquad \nu_{\mathrm{ef}}=\nu-\tfrac{U^2\Delta t}{2}\end{aligned}\tag{15.4}</span></div>
+          <dl class="donde">
+            <dt><span data-latex="\phi_i^n">\phi_i^n</span></dt><dd>valor de <span data-latex="\phi">\phi</span> en la celda <span data-latex="i">i</span> en el instante de tiempo <span data-latex="n">n</span></dd>
+            <dt><span data-latex="\delta^2\phi_i^n">\delta^2\phi_i^n</span></dt><dd>segunda diferencia espacial centrada, <span data-latex="\phi_{i+1}^n-2\phi_i^n+\phi_{i-1}^n">\phi_{i+1}^n-2\phi_i^n+\phi_{i-1}^n</span></dd>
+            <dt><span data-latex="\nu_{\mathrm{ef}}">\nu_{\mathrm{ef}}</span></dt><dd>difusividad efectiva suma de la física y la numérica (<span data-latex="\mathrm{m^2/s}">\mathrm{m^2/s}</span>)</dd>
+          </dl>
+          <p>El upwind es robusto pero agrega una difusión numérica de primer orden en <span data-latex="\Delta x">\Delta x</span> que puede superar con creces la física. El centrado es de segundo orden en espacio pero, con Euler explícito, resta difusión: si <span data-latex="\nu_{\mathrm{ef}}&lt;0">\nu_{\mathrm{ef}}&lt;0</span> la solución explota.</p>
+          <div class="clave"><b>Estabilidad (análisis de von Neumann)</b><span data-latex="\text{upwind: } C+2d\le 1\qquad\qquad \text{centrado: } 2d\le 1\ \text{ y }\ C^2\le 2d\tag{15.5}" data-display>\text{upwind: } C+2d\le 1\qquad\qquad \text{centrado: } 2d\le 1\ \text{ y }\ C^2\le 2d\tag{15.5}</span></div>
+          <dl class="donde">
+            <dt><span data-latex="C+2d\le 1">C+2d\le 1</span></dt><dd>cota de estabilidad temporal para el esquema upwind explícito</dd>
+            <dt><span data-latex="C^2\le 2d">C^2\le 2d</span></dt><dd>restricción adicional para que <span data-latex="\nu_{\mathrm{ef}}\ge 0">\nu_{\mathrm{ef}}\ge 0</span> en el centrado explícito</dd>
+          </dl>
+          <div class="sim" id="c15-adv">
+            <h3>Un pulso transportado: upwind contra centrado</h3>
+            <div class="fig"><svg role="img" aria-label="Pulso gaussiano advectado y difundido: solución exacta, esquema upwind y esquema centrado"></svg></div>
+            <div class="ctls" data-no-subrayar>
+              <label class="ctl"><span>Courant <span data-latex="C">C</span> <output></output></span><input type="range" name="C" min="0.05" max="1.2" step="0.05" value="0.3"></label>
+              <label class="ctl"><span>Péclet de celda <span data-latex="\mathrm{Pe}_\Delta">\mathrm{Pe}_\Delta</span> <output></output></span><input type="range" name="Pe" min="1" max="60" step="1" value="5"></label>
+              <div class="btns"><button class="btn" type="button" data-a="play">Pausa</button> <button class="btn" type="button" data-a="ini">Reiniciar</button></div>
+              <dl class="lectura">
+                <div><dt>Tiempo (vueltas)</dt><dd id="c15-at"></dd></div>
+                <div><dt>Número de difusión <span data-latex="d">d</span></dt><dd id="c15-ad"></dd></div>
+                <div><dt><span data-latex="\nu_{\mathrm{num}}/\nu">\nu_{\mathrm{num}}/\nu</span> del upwind</dt><dd id="c15-an"></dd></div>
+                <div><dt>Upwind: <span data-latex="C+2d\le 1">C+2d\le 1</span></dt><dd id="c15-au"></dd></div>
+                <div><dt>Centrado: <span data-latex="C^2\le 2d">C^2\le 2d</span></dt><dd id="c15-ac"></dd></div>
+              </dl>
+            </div>
+            <p class="pie">Integra <span data-latex="\phi_t+U\phi_x=\nu\phi_{xx}">\phi_t+U\phi_x=\nu\phi_{xx}</span> en un dominio periódico de 100 celdas con los dos esquemas explícitos y compara con la solución exacta, una gaussiana que viaja a <span data-latex="U">U</span> y cuya varianza crece como <span data-latex="\sigma^2=\sigma_0^2+2\nu t">\sigma^2=\sigma_0^2+2\nu t</span>. Sube <span data-latex="\mathrm{Pe}_\Delta">\mathrm{Pe}_\Delta</span> con <span data-latex="C=0.3">C=0.3</span>: el centrado explota cuando <span data-latex="C^2&gt;2d">C^2&gt;2d</span>; el upwind sigue estable pero aplana el pulso.</p>
+          </div>
+          <div class="nota"><b>Error típico.</b> Creer que una solución suave es una solución correcta. La difusión numérica produce resultados limpios y estables que corresponden a un fluido mucho más viscoso que el real. Por eso los códigos usan esquemas de segundo orden (upwind de segundo orden, QUICK) para el resultado final.</div>
+        </section>
+
+        <section>
+          <h2>Una solución solo vale si deja de cambiar al refinar la malla</h2>
+          <p>El error de discretización de un esquema de orden <span data-latex="p">p</span> se comporta como <span data-latex="e\approx K\,\Delta x^{p}">e\approx K\,\Delta x^{p}</span>. En escala log-log es una recta de pendiente <span data-latex="p">p</span>. Con dos mallas de razón 2 el orden observado y una estimación del valor exacto (extrapolación de Richardson) salen de:</p>
+          <div class="clave"><b>Orden observado y extrapolación de Richardson</b><span data-latex="p=\log_2\frac{e_{2h}}{e_h},\qquad f_{\mathrm{exacto}}\approx f_h+\frac{f_h-f_{2h}}{2^{p}-1}\tag{15.6}" data-display>p=\log_2\frac{e_{2h}}{e_h},\qquad f_{\mathrm{exacto}}\approx f_h+\frac{f_h-f_{2h}}{2^{p}-1}\tag{15.6}</span></div>
+          <dl class="donde">
+            <dt><span data-latex="p">p</span></dt><dd>orden de convergencia observado del esquema numérico</dd>
+            <dt><span data-latex="e_h, e_{2h}">e_h, e_{2h}</span></dt><dd>errores de discretización en mallas de paso <span data-latex="h">h</span> y <span data-latex="2h">2h</span></dd>
+            <dt><span data-latex="f_h, f_{2h}, f_{\mathrm{exacto}}">f_h, f_{2h}, f_{\mathrm{exacto}}</span></dt><dd>soluciones discretas en mallas sucesivas y valor extrapolado</dd>
+          </dl>
+          <p>La prueba estándar de independencia de malla (grid independence) es duplicar el número de intervalos en todas las direcciones y repetir: si las magnitudes de interés no cambian apreciablemente, la malla original basta. El costo crece rápido: en 2D hay <span data-latex="2^2=4">2^2=4</span> veces más celdas, en 3D <span data-latex="2^3=8">2^3=8</span>, y el tiempo de cálculo crece al menos en esa proporción. Si no es posible duplicar, refina al menos un 20 % en cada dirección.</p>
+          <div class="sim" id="c15-malla">
+            <h3>Orden de convergencia en un problema con solución exacta</h3>
+            <div class="fig"><svg role="img" aria-label="Perfiles de la solución y error contra tamaño de celda en escala logarítmica"></svg></div>
+            <div class="ctls" data-no-subrayar>
+              <label class="ctl"><span>Péclet global <span data-latex="\mathrm{Pe}=UL/\Gamma">\mathrm{Pe}=UL/\Gamma</span> <output></output></span><input type="range" name="Pe" min="1" max="100" step="1" value="20"></label>
+              <label class="ctl"><span>Intervalos de la malla <span data-latex="N">N</span></span><select name="N"><option value="4">4</option><option value="8" selected>8</option><option value="16">16</option><option value="32">32</option><option value="64">64</option><option value="128">128</option><option value="256">256</option><option value="512">512</option></select></label>
+              <dl class="lectura">
+                <div><dt>Péclet de celda <span data-latex="\mathrm{Pe}/N">\mathrm{Pe}/N</span></dt><dd id="c15-mp"></dd></div>
+                <div><dt>Error máximo upwind</dt><dd id="c15-mu"></dd></div>
+                <div><dt>Error máximo centrado</dt><dd id="c15-mc"></dd></div>
+                <div><dt>Orden observado (upwind, centrado)</dt><dd id="c15-mo"></dd></div>
+              </dl>
+            </div>
+            <p class="pie">Resuelve <span data-latex="U\phi'=\Gamma\phi''">U\phi'=\Gamma\phi''</span> en <span data-latex="0\le x\le L">0\le x\le L</span> con <span data-latex="\phi(0)=0">\phi(0)=0</span>, <span data-latex="\phi(L)=1">\phi(L)=1</span> por diferencias finitas (algoritmo de Thomas) y lo compara con la solución exacta <span data-latex="\phi=(e^{\mathrm{Pe}\,x/L}-1)/(e^{\mathrm{Pe}}-1)">\phi=(e^{\mathrm{Pe}\,x/L}-1)/(e^{\mathrm{Pe}}-1)</span>. Arriba, los perfiles en la malla elegida; abajo, el error en todas las mallas. Con <span data-latex="\mathrm{Pe}/N&gt;2">\mathrm{Pe}/N&gt;2</span> el centrado oscila: sus coeficientes dejan de ser positivos.</p>
+          </div>
+          <div class="nota"><b>Intuición.</b> El orden solo se observa cuando la malla resuelve la física. Con celdas mayores que la capa límite (aquí, la capa de espesor <span data-latex="\sim L/\mathrm{Pe}">\sim L/\mathrm{Pe}</span> junto a <span data-latex="x=L">x=L</span>) la curva de error no tiene todavía su pendiente: primero hay que entrar en el régimen asintótico.</div>
+        </section>
+
+        <section>
+          <h2>Las condiciones de frontera deciden qué flujo estás calculando</h2>
+          <p>Con las mismas ecuaciones, el mismo dominio y la misma malla, dos cálculos pueden describir flujos totalmente distintos: lo que cambia son las condiciones de frontera. Las más usadas (nombres de FLUENT; otros códigos usan términos parecidos):</p>
+          <div class="tabla"><table>
+            <thead><tr><th>Condición</th><th>Se especifica</th><th>Se calcula</th><th>Uso típico</th></tr></thead>
+            <tbody>
+              <tr><td>Pared (wall)</td><td><span data-latex="\vec V=\vec V_{\mathrm{pared}}">\vec V=\vec V_{\mathrm{pared}}</span> (no deslizamiento), <span data-latex="T">T</span> o <span data-latex="\dot q">\dot q</span></td><td><span data-latex="P">P</span>, esfuerzo cortante</td><td>Superficies sólidas; con cortante nulo imita una superficie libre</td></tr>
+              <tr><td>Entrada de velocidad</td><td><span data-latex="\vec V">\vec V</span> (y <span data-latex="T">T</span>, turbulencia)</td><td><span data-latex="P">P</span></td><td>Entrada con caudal conocido</td></tr>
+              <tr><td>Entrada de presión</td><td><span data-latex="P_0">P_0</span> total</td><td><span data-latex="\vec V">\vec V</span></td><td>Toma desde un depósito o el ambiente</td></tr>
+              <tr><td>Salida de presión</td><td><span data-latex="P">P</span> estática (a menudo <span data-latex="P_{\mathrm{atm}}">P_{\mathrm{atm}}</span>)</td><td><span data-latex="\vec V">\vec V</span></td><td>Descarga a la atmósfera</td></tr>
+              <tr><td>Salida libre (outflow)</td><td>Gradiente normal nulo de todo</td><td>Todo</td><td>Flujo completamente desarrollado</td></tr>
+              <tr><td>Simetría</td><td>Flujo normal y gradientes normales nulos</td><td>Lo demás</td><td>Reducir el dominio a la mitad o a un cuarto</td></tr>
+              <tr><td>Periódica</td><td>Igualdad con la cara pareja</td><td>Lo demás</td><td>Haces de tubos, álabes repetidos</td></tr>
+              <tr><td>Eje</td><td>Nada cruza el eje</td><td>Lo demás</td><td>Flujo axisimétrico resuelto en 2D</td></tr>
+            </tbody>
+          </table></div>
+          <p>La regla de oro en flujo incompresible: presión y velocidad están acopladas, así que no se fijan ambas en la misma frontera. En una entrada de velocidad la presión se ajusta sola, y en una salida de presión la velocidad la impone el resto del campo. Fijar las dos sobredetermina el problema.</p>
+          <div class="nota"><b>Error típico.</b> Poner la salida demasiado cerca de un obstáculo. Si aparece flujo inverso en una salida de presión durante las iteraciones, el dominio es demasiado corto: alárgalo en lugar de forzar el resultado.</div>
+        </section>
+
+        <section>
+          <h2>El solucionador itera hasta que los residuos dejan de bajar</h2>
+          <p>Las ecuaciones discretas no lineales se resuelven por iteración desde una suposición inicial. Si se pasan todos los términos de una ecuación de transporte a un lado, su suma en cada celda es el residuo: cero para la solución exacta del sistema discreto. El código monitorea el residuo medio de cada ecuación, normalizado con su valor inicial, y declara convergencia cuando ha caído varios órdenes de magnitud y se estanca. Muchos códigos buscan el estado estacionario avanzando en un pseudotiempo (tiempo artificial), y aceleran con multimalla (multigrid): resuelven primero en una malla gruesa y luego interpolan a mallas más finas.</p>
+          <p>El ejemplo clásico de validación es la cavidad con tapa móvil: un recipiente cuadrado de lado <span data-latex="L">L</span> cuya tapa se desliza a velocidad <span data-latex="U">U</span>. En 2D conviene usar vorticidad <span data-latex="\omega">\omega</span> y función de corriente <span data-latex="\psi">\psi</span> (<span data-latex="u=\psi_y">u=\psi_y</span>, <span data-latex="v=-\psi_x">v=-\psi_x</span>), que eliminan la presión:</p>
+          <div class="clave"><b>Formulación vorticidad–función de corriente (adimensional)</b><span data-latex="\frac{\partial\omega}{\partial t}+u\frac{\partial\omega}{\partial x}+v\frac{\partial\omega}{\partial y}=\frac{1}{\mathrm{Re}}\nabla^2\omega,\qquad \nabla^2\psi=-\omega,\qquad \mathrm{Re}=\frac{UL}{\nu}\tag{15.7}" data-display>\frac{\partial\omega}{\partial t}+u\frac{\partial\omega}{\partial x}+v\frac{\partial\omega}{\partial y}=\frac{1}{\mathrm{Re}}\nabla^2\omega,\qquad \nabla^2\psi=-\omega,\qquad \mathrm{Re}=\frac{UL}{\nu}\tag{15.7}</span></div>
+          <dl class="donde">
+            <dt><span data-latex="\omega">\omega</span></dt><dd>vorticidad adimensional fuera del plano (<span data-latex="\partial v/\partial x - \partial u/\partial y">\partial v/\partial x - \partial u/\partial y</span>)</dd>
+            <dt><span data-latex="\psi">\psi</span></dt><dd>función de corriente adimensional (<span data-latex="u=\partial\psi/\partial y">u=\partial\psi/\partial y</span>, <span data-latex="v=-\partial\psi/\partial x">v=-\partial\psi/\partial x</span>)</dd>
+            <dt><span data-latex="\mathrm{Re}">\mathrm{Re}</span></dt><dd>número de Reynolds de la cavidad basado en la velocidad de la tapa <span data-latex="U">U</span> y el lado <span data-latex="L">L</span></dd>
+          </dl>
+          <p>En las paredes <span data-latex="\psi=0">\psi=0</span> y la vorticidad se obtiene de la condición de no deslizamiento por serie de Taylor (fórmula de Thom): <span data-latex="\omega_{\mathrm{pared}}=-2\psi_{\mathrm{vecino}}/h^2-2U_{\mathrm{pared}}/h">\omega_{\mathrm{pared}}=-2\psi_{\mathrm{vecino}}/h^2-2U_{\mathrm{pared}}/h</span>. Aquí la frontera no es un detalle: es la que inyecta el movimiento.</p>
+          <div class="sim" id="c15-cav">
+            <h3>Cavidad con tapa móvil resuelta en vivo</h3>
+            <div class="fig"><canvas role="img" aria-label="Líneas de corriente y vorticidad en la cavidad, con la historia del residuo en escala logarítmica"></canvas></div>
+            <div class="ctls" data-no-subrayar>
+              <label class="ctl"><span>Reynolds <span data-latex="\mathrm{Re}">\mathrm{Re}</span> <output></output></span><input type="range" name="Re" min="10" max="1000" step="10" value="100"></label>
+              <label class="ctl"><span>Malla</span><select name="n"><option value="21">21 × 21 nodos</option><option value="41" selected>41 × 41 nodos</option><option value="61">61 × 61 nodos</option></select></label>
+              <label class="ctl"><span>Convección de <span data-latex="\omega">\omega</span></span><select name="esq"><option value="0">Centrada (2.º orden)</option><option value="1">Upwind (1.er orden)</option></select></label>
+              <div class="btns"><button class="btn" type="button" data-a="play">Pausa</button> <button class="btn" type="button" data-a="ini">Reiniciar</button></div>
+              <dl class="lectura">
+                <div><dt>Iteración</dt><dd id="c15-ci"></dd></div>
+                <div><dt>Estado</dt><dd id="c15-ce"></dd></div>
+                <div><dt>Residuo relativo de <span data-latex="\omega">\omega</span></dt><dd id="c15-cr"></dd></div>
+                <div><dt><span data-latex="\psi_{\min}/(UL)">\psi_{\min}/(UL)</span> calculado</dt><dd id="c15-cp"></dd></div>
+                <div><dt>Ref. Ghia et al. (1982)</dt><dd id="c15-cg"></dd></div>
+              </dl>
+            </div>
+            <p class="pie">Avanza en pseudotiempo la ecuación de transporte de <span data-latex="\omega">\omega</span> (Euler explícito, <span data-latex="\Delta t">\Delta t</span> dentro del límite de estabilidad) y resuelve <span data-latex="\nabla^2\psi=-\omega">\nabla^2\psi=-\omega</span> con dos barridos SOR por iteración hasta que el residuo cae bajo <span data-latex="10^{-7}">10^{-7}</span>. Color: vorticidad (azul negativa, naranja positiva). La referencia corresponde a la malla 129 × 129 de Ghia et al. (1982) para <span data-latex="\mathrm{Re}=100">\mathrm{Re}=100</span>, <span data-latex="400">400</span> y <span data-latex="1000">1000</span>. Prueba <span data-latex="\mathrm{Re}=1000">\mathrm{Re}=1000</span>: en 41 × 41 el upwind da un vórtice débil y desplazado, y aun el centrado necesita 61 × 61 para acercarse a la referencia.</p>
+          </div>
+          <div class="nota"><b>Intuición.</b> Residuo bajo significa que el sistema discreto está resuelto, no que la física sea correcta. La cavidad a <span data-latex="\mathrm{Re}=1000">\mathrm{Re}=1000</span> converge sin problemas en una malla gruesa y aun así da un <span data-latex="\psi_{\min}">\psi_{\min}</span> equivocado: convergencia, independencia de malla y validación contra experimentos son tres pruebas distintas. Vigila también una magnitud global (arrastre, caída de presión): debe estabilizarse junto con los residuos.</div>
+        </section>
+
+        <section>
+          <h2>La turbulencia se modela, y el resultado vale lo que vale el modelo</h2>
+          <p>Un flujo turbulento contiene remolinos de todos los tamaños, desde la escala <span data-latex="L">L</span> del flujo hasta la de Kolmogorov <span data-latex="\eta">\eta</span>, con <span data-latex="L/\eta\sim \mathrm{Re}^{3/4}">L/\eta\sim \mathrm{Re}^{3/4}</span>. Resolverlos todos es la simulación numérica directa (DNS) y exige del orden de <span data-latex="(L/\eta)^3\sim \mathrm{Re}^{9/4}">(L/\eta)^3\sim \mathrm{Re}^{9/4}</span> nodos: impensable para un avión. Hay tres niveles:</p>
+          <ul>
+            <li><b>DNS:</b> resuelve todos los remolinos. Investigación, <span data-latex="\mathrm{Re}">\mathrm{Re}</span> moderados.</li>
+            <li><b>Simulación de grandes remolinos (LES):</b> resuelve los grandes y modela los pequeños, supuestos isótropos.</li>
+            <li><b>RANS:</b> promedia en el tiempo y modela todos los remolinos. Es lo habitual en ingeniería.</li>
+          </ul>
+          <p>Al promediar Navier–Stokes aparece el tensor de esfuerzos de Reynolds, seis incógnitas nuevas que hay que cerrar con un modelo. Los modelos de dos ecuaciones usan la hipótesis de Boussinesq: los remolinos actúan como una viscosidad turbulenta <span data-latex="\nu_t">\nu_t</span> calculada a partir de dos escalas transportadas.</p>
+          <div class="clave"><b>Ecuaciones RANS y viscosidad turbulenta</b><span data-latex="\begin{aligned}(\vec V\cdot\nabla)\vec V &amp;= -\frac{1}{\rho}\nabla P'+\nu\nabla^2\vec V+\nabla\cdot\tau_{ij,\mathrm{turb}},\qquad \tau_{ij,\mathrm{turb}}=-\overline{u_i'u_j'}=\nu_t\Big(\frac{\partial \bar u_i}{\partial x_j}+\frac{\partial \bar u_j}{\partial x_i}\Big)-\frac23 k\,\delta_{ij} \\ k\text{–}\varepsilon:\quad \nu_t &amp;= C_\mu\frac{k^2}{\varepsilon}\ \ (C_\mu=0.09),\qquad\qquad k\text{–}\omega:\quad \nu_t=\frac{k}{\omega},\ \ \omega=\frac{\varepsilon}{C_\mu k}\end{aligned}\tag{15.8}" data-display>\begin{aligned}(\vec V\cdot\nabla)\vec V &amp;= -\frac{1}{\rho}\nabla P'+\nu\nabla^2\vec V+\nabla\cdot\tau_{ij,\mathrm{turb}},\qquad \tau_{ij,\mathrm{turb}}=-\overline{u_i'u_j'}=\nu_t\Big(\frac{\partial \bar u_i}{\partial x_j}+\frac{\partial \bar u_j}{\partial x_i}\Big)-\frac23 k\,\delta_{ij} \\ k\text{–}\varepsilon:\quad \nu_t &amp;= C_\mu\frac{k^2}{\varepsilon}\ \ (C_\mu=0.09),\qquad\qquad k\text{–}\omega:\quad \nu_t=\frac{k}{\omega},\ \ \omega=\frac{\varepsilon}{C_\mu k}\end{aligned}\tag{15.8}</span></div>
+          <dl class="donde">
+            <dt><span data-latex="\tau_{ij,\mathrm{turb}}">\tau_{ij,\mathrm{turb}}</span></dt><dd>tensor específico de esfuerzos de Reynolds (<span data-latex="-\overline{u_i'u_j'}">-\overline{u_i'u_j'}</span>, en <span data-latex="\mathrm{m^2/s^2}">\mathrm{m^2/s^2}</span>)</dd>
+            <dt><span data-latex="\nu_t">\nu_t</span></dt><dd>viscosidad cinemática turbulenta o de remolino (<span data-latex="\mathrm{m^2/s}">\mathrm{m^2/s}</span>)</dd>
+            <dt><span data-latex="k">k</span></dt><dd>energía cinética turbulenta por unidad de masa, <span data-latex="k=\tfrac12\overline{u_i'u_i'}">k=\tfrac12\overline{u_i'u_i'}</span> (<span data-latex="\mathrm{m^2/s^2}">\mathrm{m^2/s^2}</span>)</dd>
+            <dt><span data-latex="\varepsilon, \omega">\varepsilon, \omega</span></dt><dd>tasa de disipación turbulenta (<span data-latex="\mathrm{m^2/s^3}">\mathrm{m^2/s^3}</span>) y disipación específica (<span data-latex="\mathrm{s^{-1}}">\mathrm{s^{-1}}</span>)</dd>
+          </dl>
+          <p>En lo esencial:</p>
+          <ul>
+            <li><b><span data-latex="k\text{–}\varepsilon">k\text{–}\varepsilon</span>:</b> robusto y barato, bueno en flujos libres (chorros, estelas, capas de mezcla). Falla cerca de paredes y con gradientes de presión adversos; se usa con funciones de pared, que exigen que la primera celda quede en <span data-latex="30\lesssim y^+\lesssim 300">30\lesssim y^+\lesssim 300</span>, con <span data-latex="y^+=u_\tau y/\nu">y^+=u_\tau y/\nu</span>.</li>
+            <li><b><span data-latex="k\text{–}\omega">k\text{–}\omega</span>:</b> se integra hasta la pared (<span data-latex="y^+\approx 1">y^+\approx 1</span>) y predice mejor la separación, pero es sensible al valor de <span data-latex="\omega">\omega</span> en la corriente libre. El <span data-latex="k\text{–}\omega">k\text{–}\omega</span> SST combina ambos: <span data-latex="k\text{–}\omega">k\text{–}\omega</span> junto a la pared y <span data-latex="k\text{–}\varepsilon">k\text{–}\varepsilon</span> lejos.</li>
+            <li><b>Entradas:</b> cada ecuación extra pide su condición de frontera. Si no hay datos, una regla práctica es intensidad <span data-latex="I=10\,\%">I=10\,\%</span> y escala <span data-latex="\ell=D/2">\ell=D/2</span>, de donde <span data-latex="k=\tfrac32(IV)^2">k=\tfrac32(IV)^2</span> y <span data-latex="\varepsilon=C_\mu^{3/4}k^{3/2}/\ell">\varepsilon=C_\mu^{3/4}k^{3/2}/\ell</span>.</li>
+          </ul>
+          <p>Un caso clásico es un cilindro a <span data-latex="\mathrm{Re}=10^4">\mathrm{Re}=10^4</span> resuelto con <span data-latex="k\text{–}\varepsilon">k\text{–}\varepsilon</span> en tres mallas. El resultado se vuelve independiente de la malla, pero no del error del modelo ni de las suposiciones: además de imponer flujo estacionario y simétrico respecto al eje, la capa límite real es laminar y el modelo la trata como turbulenta.</p>
+          <div class="tabla"><table>
+            <thead><tr><th>Cilindro, <span data-latex="\mathrm{Re}=10^4">\mathrm{Re}=10^4</span>, <span data-latex="k\text{–}\varepsilon">k\text{–}\varepsilon</span></th><th>Malla</th><th><span data-latex="C_D">C_D</span></th><th>Separación</th></tr></thead>
+            <tbody>
+              <tr><td>Gruesa</td><td class="n">30 × 60</td><td class="n">0.647</td><td class="n">140°</td></tr>
+              <tr><td>Media</td><td class="n">60 × 120</td><td class="n">0.742</td><td class="n">104°</td></tr>
+              <tr><td>Fina</td><td class="n">120 × 240</td><td class="n">0.753</td><td class="n">102°</td></tr>
+              <tr><td>Experimento</td><td class="n">(real)</td><td class="n">1.15</td><td class="n">82°</td></tr>
+            </tbody>
+          </table></div>
+          <div class="nota"><b>Error típico.</b> Refinar la malla para corregir un mal resultado turbulento. En flujo laminar refinar acerca a la solución exacta; con un modelo de turbulencia solo acerca a la solución exacta del modelo. Los códigos además obligan a elegir laminar o turbulento: los flujos de transición (como este cilindro) son su punto débil.</div>
+        </section>
+
+        <section>
+          <h2>Casos de estudio: laminar, térmico, compresible y superficie libre</h2>
+          <p>Para entrenar el criterio ingenieril, conviene recorrer cinco familias de aplicaciones resueltas en CFD (por ejemplo con <span data-latex="\mathrm{FLUENT}">\mathrm{FLUENT}</span>):</p>
+          <ul>
+            <li><b>Flujo laminar (15–2):</b> entrada en tubería axisimétrica a <span data-latex="\mathrm{Re}=500">\mathrm{Re}=500</span> (independencia de malla verificada con seis refinamientos sucesivos) y cilindro circular a <span data-latex="\mathrm{Re}=150">\mathrm{Re}=150</span> (forzar simetría estacionaria fracasa; la simulación no estacionaria captura la calle de vórtices de Kármán con número de Strouhal <span data-latex="\mathrm{St}=f_{\text{desp}}D/V">\mathrm{St}=f_{\text{desp}}D/V</span>).</li>
+            <li><b>Turbulencia avanzada (15–3):</b> cilindro supercrítico a <span data-latex="\mathrm{Re}=10^7">\mathrm{Re}=10^7</span> y diseño de estator de ventilador axial comparando una cascada 2D con el paso 3D completo entre álabes.</li>
+            <li><b>Transferencia de calor (15–4):</b> condiciones térmicas en pared (<span data-latex="T_{\mathrm{pared}}">T_{\mathrm{pared}}</span>, <span data-latex="\dot q_{\mathrm{pared}}">\dot q_{\mathrm{pared}}</span> o generación <span data-latex="\dot g">\dot g</span>), aumento de temperatura en intercambiador de flujo cruzado liso/rugoso y enfriamiento 3D de chips en placa <span data-latex="\mathrm{PCB}">\mathrm{PCB}</span>.</li>
+            <li><b>Flujo compresible (15–5):</b> tobera convergente-divergente con línea sónica curva y separación inducida por choque, y choques oblicuos frente a onda desprendida (<em>bow shock</em>) en cuñas de <span data-latex="10^\circ">10^\circ</span>, <span data-latex="20^\circ">20^\circ</span> y <span data-latex="30^\circ">30^\circ</span> a <span data-latex="\mathrm{Ma}=2">\mathrm{Ma}=2</span>.</li>
+            <li><b>Canales abiertos (15–6):</b> flujo bifásico agua–aire con superficie libre sobre una protuberancia de fondo y formación de un salto hidráulico bajo compuerta de fondo.</li>
+          </ul>
+        </section>
+
+        <section class="resumen">
+          <h2>Lo esencial</h2>
+          <ul>
+            <li>CFD resuelve <span data-latex="\nabla\cdot\vec V=0">\nabla\cdot\vec V=0</span> y Navier–Stokes discretizados en celdas: malla, condiciones de frontera, propiedades, valores iniciales, iteración, posproceso.</li>
+            <li>Calidad de malla: <span data-latex="Q_{\mathrm{EAS}}">Q_{\mathrm{EAS}}</span> cercano a 0, sin saltos bruscos de tamaño; celdas finas junto a las paredes.</li>
+            <li>Números de malla: <span data-latex="C=U\Delta t/\Delta x">C=U\Delta t/\Delta x</span>, <span data-latex="d=\nu\Delta t/\Delta x^2">d=\nu\Delta t/\Delta x^2</span>, <span data-latex="\mathrm{Pe}_\Delta=U\Delta x/\nu">\mathrm{Pe}_\Delta=U\Delta x/\nu</span>.</li>
+            <li>Upwind explícito: estable si <span data-latex="C+2d\le 1">C+2d\le 1</span>, pero añade <span data-latex="\nu_{\mathrm{num}}=\tfrac{U\Delta x}{2}(1-C)">\nu_{\mathrm{num}}=\tfrac{U\Delta x}{2}(1-C)</span>.</li>
+            <li>Centrado explícito: estable solo si <span data-latex="2d\le 1">2d\le 1</span> y <span data-latex="C^2\le 2d">C^2\le 2d</span>; en estado estacionario oscila si <span data-latex="\mathrm{Pe}_\Delta&gt;2">\mathrm{Pe}_\Delta&gt;2</span>.</li>
+            <li>Error <span data-latex="e\approx K\Delta x^p">e\approx K\Delta x^p</span>; orden observado <span data-latex="p=\log_2(e_{2h}/e_h)">p=\log_2(e_{2h}/e_h)</span>. Duplicar intervalos: <span data-latex="\times 4">\times 4</span> celdas en 2D, <span data-latex="\times 8">\times 8</span> en 3D.</li>
+            <li>No fijes presión y velocidad en la misma frontera: entrada de velocidad con salida de presión es la combinación típica.</li>
+            <li>Convergencia: residuos que caen varios órdenes y se estancan, y magnitudes globales que se estabilizan.</li>
+            <li>RANS cierra <span data-latex="-\overline{u_i'u_j'}">-\overline{u_i'u_j'}</span> con <span data-latex="\nu_t">\nu_t</span>: <span data-latex="k\text{–}\varepsilon">k\text{–}\varepsilon</span> (<span data-latex="\nu_t=C_\mu k^2/\varepsilon">\nu_t=C_\mu k^2/\varepsilon</span>, funciones de pared, <span data-latex="y^+\approx 30">y^+\approx 30</span> a <span data-latex="300">300</span>) o <span data-latex="k\text{–}\omega">k\text{–}\omega</span> (<span data-latex="\nu_t=k/\omega">\nu_t=k/\omega</span>, <span data-latex="y^+\approx 1">y^+\approx 1</span>).</li>
+            <li>Convergido, independiente de malla y validado son tres cosas distintas.</li>
+          </ul>
+          <h3>Errores típicos</h3>
+          <ul>
+            <li>Dar por válida una solución solo porque los residuos cayeron a <span data-latex="10^{-6}">10^{-6}</span> sin probar independencia de malla ni validar.</li>
+            <li>Poner una salida de presión demasiado cerca de una estela donde aparece flujo inverso.</li>
+            <li>Confundir la suavidad artificial de la difusión numérica del upwind con estabilidad física real.</li>
+          </ul>
+          <h3>Comprueba</h3>
+          <details class="prob"><summary>Una malla 3D de 2 millones de celdas tarda 10 h. ¿Cuánto costaría la prueba de independencia duplicando intervalos, y con la regla del 20 %?</summary><p>Duplicar en las tres direcciones multiplica las celdas por <span data-latex="2^3=8">2^3=8</span>: 16 millones de celdas y al menos <span data-latex="8\times 10=80">8\times 10=80</span> h. Con un 20 % más de intervalos por dirección: <span data-latex="1.2^3=1.728">1.2^3=1.728</span>, unos 3.46 millones de celdas y unas 17 h como mínimo.</p></details>
+          <details class="prob"><summary>Advección de agua (<span data-latex="\nu=10^{-6}">\nu=10^{-6}</span> m²/s) a <span data-latex="U=2">U=2</span> m/s con <span data-latex="\Delta x=1">\Delta x=1</span> mm y <span data-latex="C=0.5">C=0.5</span>, esquema upwind. ¿Cuánta difusión numérica se añade?</summary><p><span data-latex="\nu_{\mathrm{num}}=\tfrac{U\Delta x}{2}(1-C)=\tfrac{2\cdot 0.001}{2}(0.5)=5\times 10^{-4}\ \mathrm{m^2/s}">\nu_{\mathrm{num}}=\tfrac{U\Delta x}{2}(1-C)=\tfrac{2\cdot 0.001}{2}(0.5)=5\times 10^{-4}\ \mathrm{m^2/s}</span>, 500 veces la viscosidad del agua. El resultado describe un fluido mucho más viscoso: hace falta un esquema de segundo orden o una malla muchísimo más fina.</p></details>
+          <details class="prob"><summary>Aire (<span data-latex="\nu=1.5\times 10^{-5}">\nu=1.5\times 10^{-5}</span> m²/s) a 10 m/s en celdas de 2 mm. ¿Qué <span data-latex="\Delta t">\Delta t</span> máximo permite <span data-latex="C\le 1">C\le 1</span> y puede usarse diferencia centrada sin oscilaciones?</summary><p><span data-latex="\Delta t\le C\Delta x/U=0.002/10=2\times 10^{-4}\ \mathrm{s}">\Delta t\le C\Delta x/U=0.002/10=2\times 10^{-4}\ \mathrm{s}</span>. El Péclet de celda es <span data-latex="\mathrm{Pe}_\Delta=10\cdot 0.002/1.5\times 10^{-5}\approx 1333\gg 2">\mathrm{Pe}_\Delta=10\cdot 0.002/1.5\times 10^{-5}\approx 1333\gg 2</span>: la diferencia centrada pura oscilaría. Por eso los códigos usan upwind de segundo orden o esquemas acotados.</p></details>
+          <details class="prob"><summary>Entrada de aire a un ducto con <span data-latex="V=5">V=5</span> m/s, <span data-latex="D=0.1">D=0.1</span> m, sin datos de turbulencia. Estima <span data-latex="k">k</span>, <span data-latex="\varepsilon">\varepsilon</span>, <span data-latex="\omega">\omega</span> y <span data-latex="\nu_t">\nu_t</span> con la regla práctica.</summary><p><span data-latex="I=0.1">I=0.1</span>, <span data-latex="\ell=D/2=0.05\ \mathrm{m}">\ell=D/2=0.05\ \mathrm{m}</span>. <span data-latex="k=\tfrac32(0.1\cdot 5)^2=0.375\ \mathrm{m^2/s^2}">k=\tfrac32(0.1\cdot 5)^2=0.375\ \mathrm{m^2/s^2}</span>. <span data-latex="\varepsilon=0.09^{3/4}\,(0.375)^{3/2}/0.05=0.1643\cdot 0.2296/0.05\approx 0.755\ \mathrm{m^2/s^3}">\varepsilon=0.09^{3/4}\,(0.375)^{3/2}/0.05=0.1643\cdot 0.2296/0.05\approx 0.755\ \mathrm{m^2/s^3}</span>. <span data-latex="\omega=\varepsilon/(C_\mu k)=0.755/0.03375\approx 22.4\ \mathrm{s^{-1}}">\omega=\varepsilon/(C_\mu k)=0.755/0.03375\approx 22.4\ \mathrm{s^{-1}}</span>. <span data-latex="\nu_t=C_\mu k^2/\varepsilon=0.09\cdot 0.1406/0.755\approx 0.0168\ \mathrm{m^2/s}">\nu_t=C_\mu k^2/\varepsilon=0.09\cdot 0.1406/0.755\approx 0.0168\ \mathrm{m^2/s}</span>, unas 1100 veces la viscosidad del aire.</p></details>
+        </section>
+      </article>
+      <nav class="sigue" aria-label="Navegación entre capítulos" data-no-subrayar>
+        <a href="cap14.html">← 14. Turbomaquinaria</a>
+        <a href="index.html">Volver a la portada</a>
+      </nav>
+    </main>
+  </div>
+</body>
+</html>

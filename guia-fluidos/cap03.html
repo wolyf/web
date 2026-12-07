@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <!-- Política de contenido: solo recursos del propio sitio (ver CLAUDE.md, «Endurecimiento del sitio») -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.github.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>3. Presión y estática de fluidos · Mecánica de fluidos · Wolfgang Reséndiz</title>
+  <meta name="description" content="Variación hidrostática, manómetros, fuerzas sobre superficies, flotación y estabilidad.">
+
+  <!-- Buscadores: dirección principal y vista previa al compartir -->
+  <link rel="canonical" href="https://wolyf.github.io/web/guia-fluidos/cap03.html">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="es_MX">
+  <meta property="og:site_name" content="Wolfgang Reséndiz">
+  <meta property="og:title" content="3. Presión y estática de fluidos · Mecánica de fluidos">
+  <meta property="og:description" content="Variación hidrostática, manómetros, fuerzas sobre superficies, flotación y estabilidad.">
+  <meta property="og:url" content="https://wolyf.github.io/web/guia-fluidos/cap03.html">
+  <meta property="og:image" content="https://wolyf.github.io/web/img/vista-previa.png">
+
+  <!-- Color de la barra del navegador en celular -->
+  <meta name="theme-color" content="#fafbfd" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#14161a" media="(prefers-color-scheme: dark)">
+
+  <!-- Ícono: la cara de Darwin (zona general) -->
+  <link rel="icon" href="../img/darwin-cara.svg" type="image/svg+xml">
+
+  <!-- KaTeX 0.16.11 (copia local en js/vendor/katex/) y estilos del proyecto -->
+  <link rel="stylesheet" href="../js/vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="css/fluidos.css">
+
+  <!-- Tema y color de acento (zona general): sin defer, para aplicarlos antes de pintar -->
+  <script src="../js/tema.js"></script>
+
+  <!-- Darwin, la gatita del sitio (zona general, no se edita desde aquí) -->
+  <script src="../js/darwin.js" defer></script>
+
+  <!-- KaTeX y scripts del capítulo -->
+  <script src="../js/vendor/katex/katex.min.js" defer></script>
+  <script src="js/core.js" defer></script>
+  <script src="js/cap03.js" defer></script>
+</head>
+<body>
+  <a class="saltar" href="#vista">Saltar al contenido</a>
+
+  <header class="top" data-no-subrayar>
+    <div class="top__barra">
+      <div class="top__izquierda">
+        <a class="brand" href="../index.html">Wolfgang Reséndiz</a>
+        <span class="top__sep" aria-hidden="true">/</span>
+        <a class="guia-marca" href="index.html">Mecánica de fluidos</a>
+      </div>
+      <div class="ajustes">
+        <button class="ajuste" type="button" data-tema-accion="acento" aria-label="Cambiar color de acento">
+          <span class="ajuste__punto"></span>
+        </button>
+        <button class="ajuste" type="button" data-tema-accion="tema" aria-label="Cambiar tema">
+          <svg class="icono-luna" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+          <svg class="icono-sol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        </button>
+      </div>
+    </div>
+    <nav class="caps scroll" id="nav" aria-label="Capítulos"></nav>
+  </header>
+
+  <div class="marco">
+    <aside class="lado" aria-label="Índice de capítulos" data-no-subrayar>
+      <ol id="indice"></ol>
+    </aside>
+
+    <main id="vista" tabindex="-1">
+      <article class="cap" data-cap="3">
+      <header class="cap-head">
+          <p class="num">Capítulo 3</p>
+          <h1>Presión y estática de fluidos</h1>
+          <p class="lead">En un fluido sin esfuerzos cortantes, la presión solo equilibra al peso y a la aceleración: <span data-latex="\nabla P=-\rho\,(g\,\hat k+\vec a)">\nabla P=-\rho\,(g\,\hat k+\vec a)</span>. Con <span data-latex="\vec a=0">\vec a=0</span> queda <span data-latex="dP/dz=-\rho g">dP/dz=-\rho g</span>, y de integrar esa línea salen manómetros, compuertas, flotación y tanques que giran.</p>
+        </header>
+
+        <section>
+          <h2>La presión crece linealmente con la profundidad y no depende de la dirección</h2>
+          <p>La <em>presión</em> <span data-latex="P">P</span> es la fuerza normal por unidad de área que ejerce un fluido (<span data-latex="\mathrm{Pa}=\mathrm{N/m^2}">\mathrm{Pa}=\mathrm{N/m^2}</span>). En un fluido en reposo es un escalar isótropo: en un punto vale lo mismo en todas las direcciones (ley de Pascal en un punto; si no fuera igual, un elemento infinitesimal tendría una fuerza neta sin cortantes que la equilibren).</p>
+          <p>Como casi todos los manómetros miden respecto a la atmósfera local, conviene distinguir tres escalas de presión:</p>
+          <div class="clave"><b>Presión absoluta, manométrica y de vacío</b><span data-latex="\begin{aligned}P_{\mathrm{man}}&amp;=P_{\mathrm{abs}}-P_{\mathrm{atm}}\\ P_{\mathrm{vac}}&amp;=P_{\mathrm{atm}}-P_{\mathrm{abs}}\end{aligned}\tag{3.1}" data-display>\begin{aligned}P_{\mathrm{man}}&amp;=P_{\mathrm{abs}}-P_{\mathrm{atm}}\\ P_{\mathrm{vac}}&amp;=P_{\mathrm{atm}}-P_{\mathrm{abs}}\end{aligned}\tag{3.1}</span></div>
+          <dl class="donde">
+            <dt><span data-latex="P_{\mathrm{abs}}">P_{\mathrm{abs}}</span></dt><dd>presión absoluta, medida respecto al vacío perfecto (<span data-latex="\ge 0">\ge 0</span>), <span data-latex="\mathrm{Pa}">\mathrm{Pa}</span></dd>
+            <dt><span data-latex="P_{\mathrm{atm}}">P_{\mathrm{atm}}</span></dt><dd>presión atmosférica local (<span data-latex="101.325\ \mathrm{kPa}">101.325\ \mathrm{kPa}</span> a nivel del mar), <span data-latex="\mathrm{Pa}">\mathrm{Pa}</span></dd>
+            <dt><span data-latex="P_{\mathrm{man}}">P_{\mathrm{man}}</span></dt><dd>presión manométrica (positiva cuando <span data-latex="P_{\mathrm{abs}}&gt;P_{\mathrm{atm}}">P_{\mathrm{abs}}&gt;P_{\mathrm{atm}}</span>), <span data-latex="\mathrm{Pa}">\mathrm{Pa}</span></dd>
+            <dt><span data-latex="P_{\mathrm{vac}}">P_{\mathrm{vac}}</span></dt><dd>presión de vacío (positiva cuando <span data-latex="P_{\mathrm{abs}}&lt;P_{\mathrm{atm}}">P_{\mathrm{abs}}&lt;P_{\mathrm{atm}}</span>), <span data-latex="\mathrm{Pa}">\mathrm{Pa}</span></dd>
+          </dl>
+          <p>Las ecuaciones termodinámicas (gas ideal, saturación) usan siempre <span data-latex="P_{\mathrm{abs}}">P_{\mathrm{abs}}</span>. Para fuerzas sobre paredes con aire atmosférico al otro lado basta <span data-latex="P_{\mathrm{man}}">P_{\mathrm{man}}</span>, porque <span data-latex="P_{\mathrm{atm}}">P_{\mathrm{atm}}</span> empuja en ambas caras y se cancela.</p>
+          <p>Para hallar cómo cambia <span data-latex="P">P</span> con la altura en un fluido en reposo, toma un elemento rectangular de fluido <span data-latex="\Delta x\,\Delta y\,\Delta z">\Delta x\,\Delta y\,\Delta z</span> con eje <span data-latex="z">z</span> vertical hacia arriba:</p>
+          <ol>
+            <li>En horizontal no actúa el peso ni hay cortantes: las fuerzas de presión en caras opuestas se igualan, luego <span data-latex="\partial P/\partial x=\partial P/\partial y=0">\partial P/\partial x=\partial P/\partial y=0</span>.</li>
+            <li>En vertical, la presión en la cara inferior equilibra la de la cara superior y el peso del elemento: <span data-latex="P\,\Delta x\Delta y-(P+\Delta P)\,\Delta x\Delta y-\rho g\,\Delta x\Delta y\Delta z=0">P\,\Delta x\Delta y-(P+\Delta P)\,\Delta x\Delta y-\rho g\,\Delta x\Delta y\Delta z=0</span>.</li>
+            <li>Dividiendo entre <span data-latex="\Delta x\,\Delta y\,\Delta z">\Delta x\,\Delta y\,\Delta z</span> y haciendo <span data-latex="\Delta z\to 0">\Delta z\to 0</span> queda <span data-latex="dP/dz=-\rho g">dP/dz=-\rho g</span>; si <span data-latex="\rho">\rho</span> es constante, integrar desde la superficie libre (<span data-latex="P=P_{\mathrm{atm}}">P=P_{\mathrm{atm}}</span>) hacia una profundidad <span data-latex="h">h</span> (<span data-latex="dz=-dh">dz=-dh</span>) da:</li>
+          </ol>
+          <div class="clave"><b>Ecuación hidrostática</b><span data-latex="\frac{dP}{dz}=-\rho g\qquad\Longrightarrow\qquad P=P_{\mathrm{atm}}+\rho g h\quad(\rho=\mathrm{cte})\tag{3.2}" data-display>\frac{dP}{dz}=-\rho g\qquad\Longrightarrow\qquad P=P_{\mathrm{atm}}+\rho g h\quad(\rho=\mathrm{cte})\tag{3.2}</span></div>
+          <dl class="donde">
+            <dt><span data-latex="P">P</span></dt><dd>presión absoluta en el fluido, <span data-latex="\mathrm{Pa}">\mathrm{Pa}</span></dd>
+            <dt><span data-latex="z">z</span></dt><dd>coordenada vertical medida hacia arriba, <span data-latex="\mathrm{m}">\mathrm{m}</span></dd>
+            <dt><span data-latex="\rho">\rho</span></dt><dd>densidad del fluido, <span data-latex="\mathrm{kg/m^3}">\mathrm{kg/m^3}</span> (agua: <span data-latex="1000\ \mathrm{kg/m^3}">1000\ \mathrm{kg/m^3}</span>)</dd>
+            <dt><span data-latex="g">g</span></dt><dd>aceleración de la gravedad, <span data-latex="9.81\ \mathrm{m/s^2}">9.81\ \mathrm{m/s^2}</span></dd>
+            <dt><span data-latex="h">h</span></dt><dd>profundidad medida hacia abajo desde la superficie libre, <span data-latex="\mathrm{m}">\mathrm{m}</span></dd>
+            <dt><span data-latex="P_{\mathrm{atm}}">P_{\mathrm{atm}}</span></dt><dd>presión en la superficie libre, <span data-latex="\mathrm{Pa}">\mathrm{Pa}</span></dd>
+          </dl>
+          <p>Cada <span data-latex="10\ \mathrm{m}">10\ \mathrm{m}</span> de agua añaden <span data-latex="\approx 98.1\ \mathrm{kPa}">\approx 98.1\ \mathrm{kPa}</span> (casi <span data-latex="1\ \mathrm{atm}">1\ \mathrm{atm}</span>). En un tanque pequeño de gas <span data-latex="\rho g\Delta z">\rho g\Delta z</span> es despreciable y la presión se toma uniforme; en la atmósfera, con desniveles de kilómetros, hay que integrar <span data-latex="dP/dz=-\rho g">dP/dz=-\rho g</span> usando <span data-latex="\rho=P/(RT)">\rho=P/(RT)</span>. Dos consecuencias inmediatas de (3.2): en un mismo fluido continuo en reposo, todos los puntos al mismo nivel tienen igual presión sin importar la forma del recipiente (<em>paradoja hidrostática</em>); y un incremento de presión aplicado a un fluido confinado se transmite íntegro a todo él (<em>ley de Pascal</em>), principio de la prensa hidráulica: <span data-latex="\Delta P=F_1/A_1=F_2/A_2">\Delta P=F_1/A_1=F_2/A_2</span>.</p>
+          <div class="nota"><b>Barómetro y otros medidores.</b> Un tubo invertido de mercurio deja casi vacío arriba, así que <span data-latex="P_{\mathrm{atm}}=\rho_{\mathrm{Hg}}\,g\,h">P_{\mathrm{atm}}=\rho_{\mathrm{Hg}}\,g\,h</span>. La atmósfera estándar (<span data-latex="101.325\ \mathrm{kPa}=760\ \mathrm{mmHg}">101.325\ \mathrm{kPa}=760\ \mathrm{mmHg}</span> con <span data-latex="\rho_{\mathrm{Hg}}=13\,595\ \mathrm{kg/m^3}">\rho_{\mathrm{Hg}}=13\,595\ \mathrm{kg/m^3}</span> a <span data-latex="0^\circ\mathrm{C}">0^\circ\mathrm{C}</span>; <span data-latex="1\ \mathrm{torr}=133.3\ \mathrm{Pa}">1\ \mathrm{torr}=133.3\ \mathrm{Pa}</span>) sostiene unos <span data-latex="10.3\ \mathrm{m}">10.3\ \mathrm{m}</span> de agua; el diámetro del tubo no cambia <span data-latex="h">h</span> y la presión cae con la altitud (<span data-latex="\approx 12\ \mathrm{kPa/km}">\approx 12\ \mathrm{kPa/km}</span> cerca del nivel del mar). Para medir presiones industriales sin columnas líquidas se usan manómetros mecánicos de <em>tubo de Bourdon</em> y transductores de galga extensométrica, capacitivos o piezoeléctricos.</div>
+        </section>
+
+        <section>
+          <h2>Un manómetro suma la columna hidrostática al bajar y la resta al subir</h2>
+          <p>Un manómetro de tubo en U traduce una diferencia de presiones en desniveles de columnas líquidas. La regla sale directamente de (3.2): parte de un extremo con presión conocida, recorre el tubo y suma <span data-latex="\rho_i g h_i">\rho_i g h_i</span> cada vez que bajes por un fluido, réstalo cada vez que subas, y al llegar al otro extremo iguala con su presión:</p>
+          <div class="clave"><b>Regla del manómetro</b><span data-latex="P_1+\sum_{\text{baja}}\rho_i g h_i-\sum_{\text{sube}}\rho_j g h_j=P_2\tag{3.3}" data-display>P_1+\sum_{\text{baja}}\rho_i g h_i-\sum_{\text{sube}}\rho_j g h_j=P_2\tag{3.3}</span></div>
+          <dl class="donde">
+            <dt><span data-latex="P_1,\ P_2">P_1,\ P_2</span></dt><dd>presiones en los extremos inicial y final del recorrido, <span data-latex="\mathrm{Pa}">\mathrm{Pa}</span></dd>
+            <dt><span data-latex="\rho_i,\ h_i">\rho_i,\ h_i</span></dt><dd>densidad (<span data-latex="\mathrm{kg/m^3}">\mathrm{kg/m^3}</span>) y altura vertical (<span data-latex="\mathrm{m}">\mathrm{m}</span>) de cada tramo recorrido hacia abajo</dd>
+            <dt><span data-latex="\rho_j,\ h_j">\rho_j,\ h_j</span></dt><dd>densidad (<span data-latex="\mathrm{kg/m^3}">\mathrm{kg/m^3}</span>) y altura vertical (<span data-latex="\mathrm{m}">\mathrm{m}</span>) de cada tramo recorrido hacia arriba</dd>
+            <dt><span data-latex="g">g</span></dt><dd>aceleración de la gravedad, <span data-latex="9.81\ \mathrm{m/s^2}">9.81\ \mathrm{m/s^2}</span></dd>
+          </dl>
+          <p>Las columnas de gas suelen despreciarse (<span data-latex="\rho_{\mathrm{gas}}\ll\rho_{\text{líq}}">\rho_{\mathrm{gas}}\ll\rho_{\text{líq}}</span>) y los tramos horizontales no cambian la presión. Para un manómetro diferencial entre dos puntos al mismo nivel separados por un fluido de densidad <span data-latex="\rho_2">\rho_2</span> sobre el fluido 1 queda <span data-latex="P_1-P_2=(\rho_2-\rho_1)gh">P_1-P_2=(\rho_2-\rho_1)gh</span>. Solo puedes saltar horizontalmente de una rama a otra dentro de un mismo fluido continuo en reposo: dos puntos a la misma altura en fluidos distintos no comparten presión.</p>
+          <div class="sim" id="c03-mano">
+            <h3>Manómetro en U de tres fluidos</h3>
+            <div class="fig alta"><svg role="img" aria-label="Tubería con agua conectada a un tubo en U con fluido manométrico y una capa de aceite en la rama abierta"></svg></div>
+            <div class="ctls" data-no-subrayar>
+              <label class="ctl"><span>Agua bajo el punto A, <span data-latex="h_1">h_1</span> <output data-u=" cm"></output></span><input type="range" name="h1" min="5" max="80" step="1" value="40"></label>
+              <label class="ctl"><span>Desnivel del manómetro, <span data-latex="h_2">h_2</span> <output data-u=" cm"></output></span><input type="range" name="h2" min="2" max="60" step="1" value="25"></label>
+              <label class="ctl"><span>Aceite encima, <span data-latex="h_3">h_3</span> <output data-u=" cm"></output></span><input type="range" name="h3" min="0" max="50" step="1" value="20"></label>
+              <label class="ctl"><span>Fluido manométrico</span><select name="f"><option value="13600">Mercurio (13 600 kg/m³)</option><option value="1260">Glicerina (1260 kg/m³)</option><option value="1590">Tetracloruro de carbono (1590 kg/m³)</option></select></label>
+              <dl class="lectura"><div><dt><span data-latex="P_{\mathrm{man}}">P_{\mathrm{man}}</span> en A</dt><dd id="c03-pa"></dd></div><div><dt><span data-latex="P_{\mathrm{abs}}">P_{\mathrm{abs}}</span> en A</dt><dd id="c03-pabs"></dd></div></dl>
+            </div>
+            <p class="pie">Resuelve <span data-latex="P_A+\rho_w g h_1-\rho_m g h_2-\rho_o g h_3=P_{\mathrm{atm}}">P_A+\rho_w g h_1-\rho_m g h_2-\rho_o g h_3=P_{\mathrm{atm}}</span> con <span data-latex="\rho_w=1000">\rho_w=1000</span>, <span data-latex="\rho_o=850\ \mathrm{kg/m^3}">\rho_o=850\ \mathrm{kg/m^3}</span> y <span data-latex="P_{\mathrm{atm}}=101.325\ \mathrm{kPa}">P_{\mathrm{atm}}=101.325\ \mathrm{kPa}</span>. Los rótulos dan la presión manométrica en cada interfaz; si <span data-latex="P_A">P_A</span> es negativa, en A hay vacío.</p>
+          </div>
+          <div class="nota"><b>Error típico.</b> Olvidar la columna del fluido de trabajo (<span data-latex="\rho_w g h_1">\rho_w g h_1</span>) cuando es un líquido. Con mercurio pesa poco frente a <span data-latex="\rho_{\mathrm{Hg}}gh_2">\rho_{\mathrm{Hg}}gh_2</span>, pero con un fluido ligero como la glicerina cambia el signo del resultado: pruébalo arriba.</div>
+        </section>
+
+        <section>
+          <h2>La fuerza sobre una placa sumergida es la presión en su centroide por su área</h2>
+          <p>Considera una placa plana sumergida e inclinada un ángulo <span data-latex="\theta">\theta</span> respecto a la superficie libre (donde actúa <span data-latex="P_0">P_0</span>; cuando <span data-latex="P_0=P_{\mathrm{atm}}">P_0=P_{\mathrm{atm}}</span> y hay aire tras la placa se cancela y basta presión manométrica). Sitúa el origen <span data-latex="O">O</span> donde el plano de la placa corta la superficie libre (o la superficie equivalente aumentada en <span data-latex="h_{\mathrm{equiv}}=P_0/(\rho g)">h_{\mathrm{equiv}}=P_0/(\rho g)</span> cuando <span data-latex="P_0\neq P_{\mathrm{atm}}">P_0\neq P_{\mathrm{atm}}</span>) y mide la coordenada <span data-latex="y">y</span> hacia abajo a lo largo de ese plano. Un elemento de área <span data-latex="dA">dA</span> a distancia <span data-latex="y">y</span> está a profundidad <span data-latex="h=y\sin\theta">h=y\sin\theta</span>, y al integrar <span data-latex="P_0+\rho g\,y\sin\theta">P_0+\rho g\,y\sin\theta</span> sobre el área <span data-latex="A">A</span> aparece <span data-latex="\int_A y\,dA=y_C A">\int_A y\,dA=y_C A</span>:</p>
+          <div class="clave"><b>Fuerza hidrostática sobre una placa plana</b><span data-latex="F_R=\int_A (P_0+\rho g\,y\sin\theta)\,dA=(P_0+\rho g\,h_C)A=P_C\,A\tag{3.4}" data-display>F_R=\int_A (P_0+\rho g\,y\sin\theta)\,dA=(P_0+\rho g\,h_C)A=P_C\,A\tag{3.4}</span></div>
+          <dl class="donde">
+            <dt><span data-latex="F_R">F_R</span></dt><dd>magnitud de la fuerza resultante normal a la placa, <span data-latex="\mathrm{N}">\mathrm{N}</span></dd>
+            <dt><span data-latex="P_0">P_0</span></dt><dd>presión en la superficie libre respecto al exterior de la placa (<span data-latex="0">0</span> si ambas caras ven <span data-latex="P_{\mathrm{atm}}">P_{\mathrm{atm}}</span>), <span data-latex="\mathrm{Pa}">\mathrm{Pa}</span></dd>
+            <dt><span data-latex="\rho,\ g">\rho,\ g</span></dt><dd>densidad del líquido (<span data-latex="\mathrm{kg/m^3}">\mathrm{kg/m^3}</span>) y gravedad (<span data-latex="9.81\ \mathrm{m/s^2}">9.81\ \mathrm{m/s^2}</span>)</dd>
+            <dt><span data-latex="\theta">\theta</span></dt><dd>ángulo de inclinación de la placa respecto a la horizontal (<span data-latex="90^\circ">90^\circ</span> si es vertical)</dd>
+            <dt><span data-latex="y_C,\ h_C">y_C,\ h_C</span></dt><dd>coordenada inclinada (<span data-latex="\mathrm{m}">\mathrm{m}</span>) y profundidad vertical (<span data-latex="h_C=y_C\sin\theta">h_C=y_C\sin\theta</span>, <span data-latex="\mathrm{m}">\mathrm{m}</span>) del centroide <span data-latex="C">C</span></dd>
+            <dt><span data-latex="A">A</span></dt><dd>área de la superficie plana sumergida, <span data-latex="\mathrm{m^2}">\mathrm{m^2}</span></dd>
+            <dt><span data-latex="P_C">P_C</span></dt><dd>presión en el centroide, <span data-latex="P_C=P_0+\rho g h_C">P_C=P_0+\rho g h_C</span>, <span data-latex="\mathrm{Pa}">\mathrm{Pa}</span></dd>
+          </dl>
+          <p>La fuerza resultante no actúa en <span data-latex="C">C</span>: como la presión crece con la profundidad, la parte baja empuja más y el punto de aplicación (el <em>centro de presión</em> <span data-latex="P">P</span>) queda por debajo del centroide. Igualando momentos respecto a <span data-latex="O">O</span> y aplicando el teorema de los ejes paralelos <span data-latex="I_{xx,O}=I_{xx,C}+y_C^2 A">I_{xx,O}=I_{xx,C}+y_C^2 A</span>:</p>
+          <div class="clave"><b>Centro de presión</b><span data-latex="y_P=y_C+\frac{I_{xx,C}}{\big[y_C+P_0/(\rho g\sin\theta)\big]A}\qquad\Big(=y_C+\frac{I_{xx,C}}{y_C\,A}\ \text{ si }P_0=0\Big)\tag{3.5}" data-display>y_P=y_C+\frac{I_{xx,C}}{\big[y_C+P_0/(\rho g\sin\theta)\big]A}\qquad\Big(=y_C+\frac{I_{xx,C}}{y_C\,A}\ \text{ si }P_0=0\Big)\tag{3.5}</span></div>
+          <dl class="donde">
+            <dt><span data-latex="y_P">y_P</span></dt><dd>coordenada del centro de presión medida desde <span data-latex="O">O</span> sobre el plano de la placa, <span data-latex="\mathrm{m}">\mathrm{m}</span></dd>
+            <dt><span data-latex="y_C">y_C</span></dt><dd>coordenada del centroide medida desde <span data-latex="O">O</span>, <span data-latex="\mathrm{m}">\mathrm{m}</span></dd>
+            <dt><span data-latex="I_{xx,C}">I_{xx,C}</span></dt><dd>segundo momento de área respecto al eje horizontal que pasa por <span data-latex="C">C</span>, <span data-latex="\mathrm{m^4}">\mathrm{m^4}</span> (rectángulo <span data-latex="b\times L">b\times L</span>: <span data-latex="bL^3/12">bL^3/12</span>; círculo de radio <span data-latex="R">R</span>: <span data-latex="\pi R^4/4">\pi R^4/4</span>; triángulo <span data-latex="b\times L">b\times L</span>: <span data-latex="bL^3/36">bL^3/36</span>; semicírculo: <span data-latex="0.10976\,R^4">0.10976\,R^4</span>)</dd>
+            <dt><span data-latex="A">A</span></dt><dd>área de la placa, <span data-latex="\mathrm{m^2}">\mathrm{m^2}</span></dd>
+          </dl>
+          <p>Para un rectángulo de ancho <span data-latex="b">b</span> y largo <span data-latex="L">L</span> (medido sobre <span data-latex="y">y</span>), la distancia entre ambos puntos se simplifica a <span data-latex="y_P-y_C=L^2/(12\,y_C)">y_P-y_C=L^2/(12\,y_C)</span>.</p>
+          <div class="sim" id="c03-comp">
+            <h3>Compuerta rectangular inclinada</h3>
+            <div class="fig alta"><svg role="img" aria-label="Compuerta inclinada bajo agua con su distribución de presión, el centroide y el centro de presión"></svg></div>
+            <div class="ctls" data-no-subrayar>
+              <label class="ctl"><span>Inclinación <span data-latex="\theta">\theta</span> <output data-u="°"></output></span><input type="range" name="th" min="15" max="90" step="1" value="60"></label>
+              <label class="ctl"><span>Profundidad borde superior <span data-latex="h_s">h_s</span> <output data-u=" m"></output></span><input type="range" name="hs" min="0" max="5" step="0.1" value="1"></label>
+              <label class="ctl"><span>Largo de la compuerta <span data-latex="L">L</span> <output data-u=" m"></output></span><input type="range" name="L" min="0.5" max="4" step="0.1" value="2"></label>
+              <label class="ctl"><span>Ancho <span data-latex="b">b</span> <output data-u=" m"></output></span><input type="range" name="b" min="0.5" max="5" step="0.5" value="1"></label>
+              <dl class="lectura"><div><dt>Fuerza <span data-latex="F_R">F_R</span></dt><dd id="c03-fr"></dd></div><div><dt><span data-latex="y_C">y_C</span></dt><dd id="c03-yc"></dd></div><div><dt><span data-latex="y_P">y_P</span></dt><dd id="c03-yp"></dd></div><div><dt><span data-latex="y_P-y_C">y_P-y_C</span></dt><dd id="c03-dy"></dd></div></dl>
+            </div>
+            <p class="pie">Resuelve (3.4) y (3.5) para agua (<span data-latex="\rho=1000\ \mathrm{kg/m^3}">\rho=1000\ \mathrm{kg/m^3}</span>). Las flechas azules muestran la presión local <span data-latex="\rho g h">\rho g h</span>, siempre normal a la placa; el trapecio que forman es el prisma de presión, cuyo volumen vale <span data-latex="F_R">F_R</span>.</p>
+          </div>
+          <div class="nota"><b>Intuición.</b> Como <span data-latex="y_P-y_C\propto 1/y_C">y_P-y_C\propto 1/y_C</span>, una compuerta muy profunda siente una presión casi uniforme y <span data-latex="P">P</span> se acerca a <span data-latex="C">C</span>. Si su borde superior toca la superficie (<span data-latex="h_s=0">h_s=0</span>, <span data-latex="y_C=L/2">y_C=L/2</span>), el prisma de presión es triangular y <span data-latex="y_P=\tfrac{2}{3}L">y_P=\tfrac{2}{3}L</span>.</div>
+          <p><b>Superficies curvas.</b> En lugar de integrar presiones que cambian de dirección punto a punto, aísla el bloque de fluido limitado por la superficie curva y sus proyecciones horizontal y vertical y plantea equilibrio:</p>
+          <div class="clave"><b>Fuerzas sobre una superficie curva</b><span data-latex="F_H=F_x,\qquad F_V=F_y\pm W_{\text{líq}},\qquad F_R=\sqrt{F_H^2+F_V^2},\qquad \tan\alpha=\frac{F_V}{F_H}\tag{3.6}" data-display>F_H=F_x,\qquad F_V=F_y\pm W_{\text{líq}},\qquad F_R=\sqrt{F_H^2+F_V^2},\qquad \tan\alpha=\frac{F_V}{F_H}\tag{3.6}</span></div>
+          <dl class="donde">
+            <dt><span data-latex="F_H,\ F_V">F_H,\ F_V</span></dt><dd>componentes horizontal y vertical de la fuerza sobre la superficie curva, <span data-latex="\mathrm{N}">\mathrm{N}</span></dd>
+            <dt><span data-latex="F_R,\ \alpha">F_R,\ \alpha</span></dt><dd>magnitud de la fuerza resultante (<span data-latex="\mathrm{N}">\mathrm{N}</span>) y ángulo de su línea de acción respecto a la horizontal</dd>
+            <dt><span data-latex="F_x">F_x</span></dt><dd>fuerza hidrostática sobre la proyección vertical de la superficie (placa vertical), <span data-latex="\mathrm{N}">\mathrm{N}</span></dd>
+            <dt><span data-latex="F_y">F_y</span></dt><dd>fuerza de presión sobre la cara horizontal del bloque de fluido (<span data-latex="0">0</span> si es superficie libre atmosférica), <span data-latex="\mathrm{N}">\mathrm{N}</span></dd>
+            <dt><span data-latex="W_{\text{líq}}">W_{\text{líq}}</span></dt><dd>peso del bloque de fluido (<span data-latex="+">+</span> si el líquido está encima y presiona hacia abajo; <span data-latex="-">-</span> si empuja hacia arriba), <span data-latex="\mathrm{N}">\mathrm{N}</span></dd>
+          </dl>
+          <p>En un arco circular toda presión elemental es radial, de modo que la línea de acción de la resultante pasa siempre por el centro del círculo.</p>
+        </section>
+
+        <section>
+          <h2>El empuje es el peso del fluido desalojado</h2>
+          <p>Sobre una columna vertical de espesor <span data-latex="s">s</span> y área horizontal <span data-latex="A">A</span> sumergida en un líquido, la cara inferior está <span data-latex="s">s</span> más honda que la superior, así que la diferencia de presiones <span data-latex="\rho_f g s">\rho_f g s</span> produce una fuerza neta hacia arriba <span data-latex="\rho_f g s A=\rho_f g\mathcal{V}">\rho_f g s A=\rho_f g\mathcal{V}</span>. Descomponiendo cualquier cuerpo en columnas verticales y sumando, se obtiene el <em>principio de Arquímedes</em>: la fuerza de flotación actúa en el centroide del volumen desalojado, llamado <em>centro de carena</em> <span data-latex="B">B</span> (en general distinto del centro de gravedad <span data-latex="G">G</span>).</p>
+          <div class="clave"><b>Fuerza de flotación y equilibrio flotante</b><span data-latex="F_B=\rho_f\,g\,\mathcal{V}_{\mathrm{desp}},\qquad \frac{\mathcal{V}_{\mathrm{sum}}}{\mathcal{V}_{\mathrm{total}}}=\frac{\rho_{\mathrm{prom}}}{\rho_f}\quad(\text{en flotación})\tag{3.7}" data-display>F_B=\rho_f\,g\,\mathcal{V}_{\mathrm{desp}},\qquad \frac{\mathcal{V}_{\mathrm{sum}}}{\mathcal{V}_{\mathrm{total}}}=\frac{\rho_{\mathrm{prom}}}{\rho_f}\quad(\text{en flotación})\tag{3.7}</span></div>
+          <dl class="donde">
+            <dt><span data-latex="F_B">F_B</span></dt><dd>fuerza de flotación o empuje (vertical hacia arriba, pasa por <span data-latex="B">B</span>), <span data-latex="\mathrm{N}">\mathrm{N}</span></dd>
+            <dt><span data-latex="\rho_f">\rho_f</span></dt><dd>densidad del fluido circundante, <span data-latex="\mathrm{kg/m^3}">\mathrm{kg/m^3}</span></dd>
+            <dt><span data-latex="\mathcal{V}_{\mathrm{desp}}">\mathcal{V}_{\mathrm{desp}}</span></dt><dd>volumen de fluido desalojado por el cuerpo, <span data-latex="\mathrm{m^3}">\mathrm{m^3}</span></dd>
+            <dt><span data-latex="\mathcal{V}_{\mathrm{sum}}/\mathcal{V}_{\mathrm{total}}">\mathcal{V}_{\mathrm{sum}}/\mathcal{V}_{\mathrm{total}}</span></dt><dd>fracción de volumen sumergido cuando el cuerpo flota (<span data-latex="F_B=W">F_B=W</span>), adimensional</dd>
+            <dt><span data-latex="\rho_{\mathrm{prom}}">\rho_{\mathrm{prom}}</span></dt><dd>densidad promedio del cuerpo, masa total dividida entre volumen total, <span data-latex="\mathrm{kg/m^3}">\mathrm{kg/m^3}</span></dd>
+          </dl>
+          <div class="nota"><b>Intuición.</b> Con <span data-latex="\rho_f">\rho_f</span> constante el empuje no depende de la profundidad. El hielo (<span data-latex="917\ \mathrm{kg/m^3}">917\ \mathrm{kg/m^3}</span>) en agua de mar (<span data-latex="1025\ \mathrm{kg/m^3}">1025\ \mathrm{kg/m^3}</span>) flota con el <span data-latex="89.5\,\%">89.5\,\%</span> sumergido ("la punta del iceberg"). Un barco de acero flota porque su <span data-latex="\rho_{\mathrm{prom}}">\rho_{\mathrm{prom}}</span>, incluido el aire del casco, es menor que <span data-latex="\rho_f">\rho_f</span>.</div>
+        </section>
+
+        <section>
+          <h2>Un cuerpo flotante es estable si su metacentro queda sobre su centro de gravedad</h2>
+          <p>Un cuerpo totalmente sumergido solo es estable en rotación si su centro de gravedad <span data-latex="G">G</span> está debajo del centro de carena <span data-latex="B">B</span>. Un cuerpo flotante tiene un recurso extra: al inclinarse un ángulo <span data-latex="\varphi">\varphi</span> (escora), el volumen sumergido cambia de forma y <span data-latex="B">B</span> se mueve hacia el lado que se hunde (nuevo centro de carena <span data-latex="B'">B'</span>). La vertical del empuje por <span data-latex="B'">B'</span> corta el eje de simetría del cuerpo en el <em>metacentro</em> <span data-latex="M">M</span>. Para escoras pequeñas, las cuñas que entran y salen del agua desplazan <span data-latex="B">B</span> una distancia <span data-latex="\overline{BM}\sin\varphi">\overline{BM}\sin\varphi</span>, donde <span data-latex="\overline{BM}=I_{\mathrm{fl}}/\mathcal{V}_{\mathrm{sum}}">\overline{BM}=I_{\mathrm{fl}}/\mathcal{V}_{\mathrm{sum}}</span>:</p>
+          <div class="clave"><b>Altura metacéntrica inicial</b><span data-latex="\overline{GM}=\overline{BM}-\overline{BG},\qquad \overline{BM}=\frac{I_{\mathrm{fl}}}{\mathcal{V}_{\mathrm{sum}}}\tag{3.8}" data-display>\overline{GM}=\overline{BM}-\overline{BG},\qquad \overline{BM}=\frac{I_{\mathrm{fl}}}{\mathcal{V}_{\mathrm{sum}}}\tag{3.8}</span></div>
+          <dl class="donde">
+            <dt><span data-latex="\overline{GM}">\overline{GM}</span></dt><dd>altura metacéntrica inicial (<span data-latex="\overline{GM}&gt;0">\overline{GM}&gt;0</span>: estable; <span data-latex="\overline{GM}&lt;0">\overline{GM}&lt;0</span>: inestable), <span data-latex="\mathrm{m}">\mathrm{m}</span></dd>
+            <dt><span data-latex="\overline{BM}">\overline{BM}</span></dt><dd>radio metacéntrico, distancia del centro de carena <span data-latex="B">B</span> al metacentro inicial <span data-latex="M">M</span>, <span data-latex="\mathrm{m}">\mathrm{m}</span></dd>
+            <dt><span data-latex="\overline{BG}">\overline{BG}</span></dt><dd>distancia <span data-latex="z_G-z_B">z_G-z_B</span> medida desde <span data-latex="B">B</span> hasta <span data-latex="G">G</span> (negativa si <span data-latex="G">G</span> está debajo de <span data-latex="B">B</span>), <span data-latex="\mathrm{m}">\mathrm{m}</span></dd>
+            <dt><span data-latex="I_{\mathrm{fl}}">I_{\mathrm{fl}}</span></dt><dd>segundo momento del área del plano de flotación respecto a su eje de giro, <span data-latex="\mathrm{m^4}">\mathrm{m^4}</span> (rectángulo de manga <span data-latex="B_0">B_0</span> y eslora <span data-latex="L">L</span>: <span data-latex="LB_0^3/12">LB_0^3/12</span>)</dd>
+            <dt><span data-latex="\mathcal{V}_{\mathrm{sum}}">\mathcal{V}_{\mathrm{sum}}</span></dt><dd>volumen sumergido, <span data-latex="\mathrm{m^3}">\mathrm{m^3}</span> (pontón rectangular de calado <span data-latex="d">d</span>: <span data-latex="L B_0 d">L B_0 d</span>, luego <span data-latex="\overline{BM}=B_0^2/(12d)">\overline{BM}=B_0^2/(12d)</span>)</dd>
+          </dl>
+          <p>El brazo del par adrizante (brazo de palanca horizontal entre el peso en <span data-latex="G">G</span> y el empuje en <span data-latex="B'">B'</span>) vale <span data-latex="\overline{GZ}\approx\overline{GM}\sin\varphi">\overline{GZ}\approx\overline{GM}\sin\varphi</span> para ángulos pequeños. Nótese en <span data-latex="\overline{BM}=B_0^2/(12d)">\overline{BM}=B_0^2/(12d)</span> que ensanchar la manga estabiliza con el cuadrado.</p>
+          <div class="sim" id="c03-flot">
+            <h3>Pontón rectangular escorado</h3>
+            <div class="fig alta"><svg role="img" aria-label="Sección de un pontón escorado con centro de gravedad, centro de carena, metacentro y la curva de brazo adrizante"></svg></div>
+            <div class="ctls" data-no-subrayar>
+              <label class="ctl"><span>Manga <span data-latex="B_0">B_0</span> (altura <span data-latex="1\ \mathrm{m}">1\ \mathrm{m}</span>) <output data-u=" m"></output></span><input type="range" name="B" min="0.6" max="3" step="0.05" value="1.6"></label>
+              <label class="ctl"><span>Densidad relativa <span data-latex="\rho_c/\rho_f">\rho_c/\rho_f</span> <output></output></span><input type="range" name="s" min="0.1" max="0.9" step="0.01" value="0.5"></label>
+              <label class="ctl"><span>Altura de <span data-latex="G">G</span> sobre la quilla <output data-u=" m"></output></span><input type="range" name="zg" min="0.1" max="1.5" step="0.01" value="0.5"></label>
+              <label class="ctl"><span>Escora <span data-latex="\varphi">\varphi</span> <output data-u="°"></output></span><input type="range" name="phi" min="0" max="80" step="1" value="15"></label>
+              <dl class="lectura"><div><dt>Calado <span data-latex="d">d</span></dt><dd id="c03-d"></dd></div><div><dt><span data-latex="\overline{GM}">\overline{GM}</span> inicial</dt><dd id="c03-gm"></dd></div><div><dt><span data-latex="\overline{GZ}">\overline{GZ}</span> exacto</dt><dd id="c03-gz"></dd></div><div><dt>Equilibrio</dt><dd id="c03-est"></dd></div></dl>
+            </div>
+            <p class="pie">Para cada escora <span data-latex="\varphi">\varphi</span> halla por bisección la línea de flotación que desaloja el área <span data-latex="B_0 d">B_0 d</span>, con <span data-latex="d=(\rho_c/\rho_f)\cdot 1\ \mathrm{m}">d=(\rho_c/\rho_f)\cdot 1\ \mathrm{m}</span>, calcula el centroide exacto <span data-latex="B'">B'</span> y mide su brazo horizontal <span data-latex="\overline{GZ}">\overline{GZ}</span> respecto a <span data-latex="G">G</span>. <span data-latex="M">M</span> es el metacentro inicial a <span data-latex="d/2+B_0^2/(12d)">d/2+B_0^2/(12d)</span> de la quilla; la curva compara <span data-latex="\overline{GZ}(\varphi)">\overline{GZ}(\varphi)</span> con la recta <span data-latex="\overline{GM}\,\varphi">\overline{GM}\,\varphi</span> (trazos).</p>
+          </div>
+          <div class="nota"><b>Error típico.</b> Creer que <span data-latex="\overline{GM}&gt;0">\overline{GM}&gt;0</span> garantiza estabilidad a cualquier ángulo. Solo describe la pendiente inicial; cuando la cubierta se moja o el fondo asoma, <span data-latex="\overline{GZ}">\overline{GZ}</span> alcanza un máximo y cae a cero (ángulo de vuelco). Sube <span data-latex="G">G</span> en la simulación para ver cómo se encoge la zona estable.</div>
+        </section>
+
+        <section>
+          <h2>Un líquido que acelera como sólido rígido inclina o curva sus isobaras</h2>
+          <p>Si todo un fluido se mueve con la misma aceleración sin deformarse (un tanque acelerando en línea recta o girando a velocidad constante), no hay deslizamiento entre capas y los esfuerzos cortantes son cero. La segunda ley de Newton sobre un elemento fluido da:</p>
+          <div class="clave"><b>Ecuación de movimiento de cuerpo rígido</b><span data-latex="\nabla P+\rho g\,\hat k=-\rho\,\vec a\quad\Longleftrightarrow\quad \frac{\partial P}{\partial x}=-\rho a_x,\quad \frac{\partial P}{\partial y}=-\rho a_y,\quad \frac{\partial P}{\partial z}=-\rho(g+a_z)\tag{3.9}" data-display>\nabla P+\rho g\,\hat k=-\rho\,\vec a\quad\Longleftrightarrow\quad \frac{\partial P}{\partial x}=-\rho a_x,\quad \frac{\partial P}{\partial y}=-\rho a_y,\quad \frac{\partial P}{\partial z}=-\rho(g+a_z)\tag{3.9}</span></div>
+          <dl class="donde">
+            <dt><span data-latex="\nabla P">\nabla P</span></dt><dd>gradiente de presión, <span data-latex="(\partial P/\partial x,\,\partial P/\partial y,\,\partial P/\partial z)">(\partial P/\partial x,\,\partial P/\partial y,\,\partial P/\partial z)</span>, <span data-latex="\mathrm{Pa/m}">\mathrm{Pa/m}</span></dd>
+            <dt><span data-latex="\rho,\ g">\rho,\ g</span></dt><dd>densidad del fluido (<span data-latex="\mathrm{kg/m^3}">\mathrm{kg/m^3}</span>) y gravedad (<span data-latex="9.81\ \mathrm{m/s^2}">9.81\ \mathrm{m/s^2}</span>)</dd>
+            <dt><span data-latex="\hat k">\hat k</span></dt><dd>vector unitario vertical hacia arriba, adimensional</dd>
+            <dt><span data-latex="\vec a=(a_x,a_y,a_z)">\vec a=(a_x,a_y,a_z)</span></dt><dd>vector aceleración del cuerpo rígido, <span data-latex="\mathrm{m/s^2}">\mathrm{m/s^2}</span></dd>
+          </dl>
+          <p><b>Aceleración lineal constante</b> en el plano <span data-latex="xz">xz</span>: integrando (3.9) resulta <span data-latex="P=P_0-\rho a_x x-\rho(g+a_z)z">P=P_0-\rho a_x x-\rho(g+a_z)z</span>. A lo largo de una isobara (<span data-latex="dP=0">dP=0</span>), la pendiente es <span data-latex="dz/dx=-a_x/(g+a_z)=-\tan\theta">dz/dx=-a_x/(g+a_z)=-\tan\theta</span>: el líquido sube hacia atrás al acelerar. En caída libre (<span data-latex="a_z=-g">a_z=-g</span>, <span data-latex="a_x=0">a_x=0</span>) la presión es uniforme.</p>
+          <p><b>Rotación constante</b> a velocidad angular <span data-latex="\omega">\omega</span> alrededor del eje vertical <span data-latex="z">z</span>: la aceleración es centrípeta, <span data-latex="a_r=-r\omega^2">a_r=-r\omega^2</span>, luego <span data-latex="\partial P/\partial r=\rho r\omega^2">\partial P/\partial r=\rho r\omega^2</span> y <span data-latex="\partial P/\partial z=-\rho g">\partial P/\partial z=-\rho g</span>. Integrando, <span data-latex="P(r,z)=P_0+\tfrac{1}{2}\rho\omega^2 r^2-\rho g z">P(r,z)=P_0+\tfrac{1}{2}\rho\omega^2 r^2-\rho g z</span>. En la superficie libre (<span data-latex="P=P_{\mathrm{atm}}">P=P_{\mathrm{atm}}</span>) se obtiene un paraboloide <span data-latex="z_s(r)=z_s(0)+\omega^2 r^2/(2g)">z_s(r)=z_s(0)+\omega^2 r^2/(2g)</span>, y exigir que el volumen coincida con el inicial en reposo, <span data-latex="\int_0^R z_s(r)\,2\pi r\,dr=\pi R^2 h_0">\int_0^R z_s(r)\,2\pi r\,dr=\pi R^2 h_0</span>, fija <span data-latex="z_s(0)=h_0-\omega^2 R^2/(4g)">z_s(0)=h_0-\omega^2 R^2/(4g)</span>:</p>
+          <div class="clave"><b>Superficie libre en un cilindro giratorio</b><span data-latex="\begin{aligned}z_s(r)&amp;=h_0-\frac{\omega^2}{4g}\left(R^2-2r^2\right)\\ \Delta z_{\text{máx}}&amp;=z_s(R)-z_s(0)=\frac{\omega^2 R^2}{2g}\end{aligned}\tag{3.10}" data-display>\begin{aligned}z_s(r)&amp;=h_0-\frac{\omega^2}{4g}\left(R^2-2r^2\right)\\ \Delta z_{\text{máx}}&amp;=z_s(R)-z_s(0)=\frac{\omega^2 R^2}{2g}\end{aligned}\tag{3.10}</span></div>
+          <dl class="donde">
+            <dt><span data-latex="z_s(r)">z_s(r)</span></dt><dd>altura de la superficie libre sobre el fondo al radio <span data-latex="r">r</span>, <span data-latex="\mathrm{m}">\mathrm{m}</span></dd>
+            <dt><span data-latex="h_0">h_0</span></dt><dd>altura inicial uniforme del líquido en reposo, <span data-latex="\mathrm{m}">\mathrm{m}</span></dd>
+            <dt><span data-latex="\omega">\omega</span></dt><dd>velocidad angular de giro, <span data-latex="\mathrm{rad/s}">\mathrm{rad/s}</span></dd>
+            <dt><span data-latex="R,\ r">R,\ r</span></dt><dd>radio interior del cilindro y coordenada radial (<span data-latex="0\le r\le R">0\le r\le R</span>), <span data-latex="\mathrm{m}">\mathrm{m}</span></dd>
+            <dt><span data-latex="g">g</span></dt><dd>aceleración de la gravedad, <span data-latex="9.81\ \mathrm{m/s^2}">9.81\ \mathrm{m/s^2}</span></dd>
+            <dt><span data-latex="\Delta z_{\text{máx}}">\Delta z_{\text{máx}}</span></dt><dd>desnivel total entre la pared y el centro, <span data-latex="\mathrm{m}">\mathrm{m}</span></dd>
+          </dl>
+          <div class="sim" id="c03-rot">
+            <h3>Cilindro que gira con líquido</h3>
+            <div class="fig alta"><svg role="img" aria-label="Corte de un cilindro giratorio con la superficie libre paraboloide y las isobaras"></svg></div>
+            <div class="ctls" data-no-subrayar>
+              <label class="ctl"><span>Velocidad de giro <output data-u=" rpm"></output></span><input type="range" name="n" min="0" max="300" step="5" value="120"></label>
+              <label class="ctl"><span>Altura inicial <span data-latex="h_0">h_0</span> <output data-u=" cm"></output></span><input type="range" name="h0" min="5" max="35" step="1" value="20"></label>
+              <label class="ctl"><span>Radio <span data-latex="R">R</span> (tanque de <span data-latex="50\ \mathrm{cm}">50\ \mathrm{cm}</span> de alto) <output data-u=" cm"></output></span><input type="range" name="R" min="5" max="25" step="1" value="15"></label>
+              <dl class="lectura"><div><dt><span data-latex="\omega">\omega</span></dt><dd id="c03-w"></dd></div><div><dt>Centro <span data-latex="z_s(0)">z_s(0)</span></dt><dd id="c03-zc"></dd></div><div><dt>Pared <span data-latex="z_s(R)">z_s(R)</span></dt><dd id="c03-zp"></dd></div><div><dt><span data-latex="P_{\mathrm{man}}">P_{\mathrm{man}}</span> centro / pared</dt><dd id="c03-pp"></dd></div></dl>
+            </div>
+            <p class="pie">Resuelve (3.10) y dibuja las isobaras <span data-latex="P=\rho g\,(z_s(r)-z)">P=\rho g\,(z_s(r)-z)</span> cada <span data-latex="0.5\ \mathrm{kPa}">0.5\ \mathrm{kPa}</span> (agua). Si el agua rebosa por el borde (<span data-latex="H_c=50\ \mathrm{cm}">H_c=50\ \mathrm{cm}</span>), recalcula el paraboloide remanente con <span data-latex="z_s(R)=H_c">z_s(R)=H_c</span>; y si el centro del fondo queda seco, conserva el volumen con un radio seco <span data-latex="r_0">r_0</span>: <span data-latex="r_0^2=R^2-2R\sqrt{g h_0}/\omega">r_0^2=R^2-2R\sqrt{g h_0}/\omega</span> (o <span data-latex="R^2-2gH_c/\omega^2">R^2-2gH_c/\omega^2</span> tras derramar) y <span data-latex="z_s(r)=\omega^2(r^2-r_0^2)/(2g)">z_s(r)=\omega^2(r^2-r_0^2)/(2g)</span>.</p>
+          </div>
+          <div class="nota"><b>Intuición.</b> El líquido sube en la pared exactamente lo mismo que baja en el centro, <span data-latex="\omega^2 R^2/(4g)">\omega^2 R^2/(4g)</span>, porque el volumen de un paraboloide es la mitad del cilindro que lo circunscribe. A lo largo del fondo la presión crece con <span data-latex="r^2">r^2</span>, base de los separadores centrífugos.</div>
+        </section>
+
+        <section class="resumen">
+          <h2>Lo esencial</h2>
+          <ul>
+            <li><span data-latex="P_{\mathrm{man}}=P_{\mathrm{abs}}-P_{\mathrm{atm}}">P_{\mathrm{man}}=P_{\mathrm{abs}}-P_{\mathrm{atm}}</span> y <span data-latex="P_{\mathrm{vac}}=P_{\mathrm{atm}}-P_{\mathrm{abs}}">P_{\mathrm{vac}}=P_{\mathrm{atm}}-P_{\mathrm{abs}}</span>; la termodinámica usa siempre <span data-latex="P_{\mathrm{abs}}">P_{\mathrm{abs}}</span>.</li>
+            <li>Hidrostática: <span data-latex="dP/dz=-\rho g">dP/dz=-\rho g</span>; con <span data-latex="\rho">\rho</span> constante, <span data-latex="P=P_{\mathrm{atm}}+\rho g h">P=P_{\mathrm{atm}}+\rho g h</span>. En horizontal, en un mismo fluido continuo, la presión es uniforme.</li>
+            <li>Manómetros: suma <span data-latex="\rho g h">\rho g h</span> al bajar y resta al subir; barómetro <span data-latex="P_{\mathrm{atm}}=\rho_{\mathrm{Hg}} g h">P_{\mathrm{atm}}=\rho_{\mathrm{Hg}} g h</span>.</li>
+            <li>Placa plana: <span data-latex="F_R=P_C A=\rho g h_C A">F_R=P_C A=\rho g h_C A</span>, con <span data-latex="h_C=y_C\sin\theta">h_C=y_C\sin\theta</span>.</li>
+            <li>Centro de presión: <span data-latex="y_P=y_C+I_{xx,C}/(y_C A)">y_P=y_C+I_{xx,C}/(y_C A)</span>, siempre bajo el centroide; rectángulo <span data-latex="I_{xx,C}=bL^3/12">I_{xx,C}=bL^3/12</span>.</li>
+            <li>Superficie curva: <span data-latex="F_H=F_x">F_H=F_x</span> (proyección vertical) y <span data-latex="F_V=F_y\pm W_{\text{líq}}">F_V=F_y\pm W_{\text{líq}}</span>.</li>
+            <li>Arquímedes: <span data-latex="F_B=\rho_f g\mathcal{V}_{\mathrm{desp}}">F_B=\rho_f g\mathcal{V}_{\mathrm{desp}}</span> aplicado en <span data-latex="B">B</span>; flotando, <span data-latex="\mathcal{V}_{\mathrm{sum}}/\mathcal{V}_{\mathrm{total}}=\rho_{\mathrm{prom}}/\rho_f">\mathcal{V}_{\mathrm{sum}}/\mathcal{V}_{\mathrm{total}}=\rho_{\mathrm{prom}}/\rho_f</span>.</li>
+            <li>Estabilidad: <span data-latex="\overline{GM}=\overline{BM}-\overline{BG}">\overline{GM}=\overline{BM}-\overline{BG}</span> con <span data-latex="\overline{BM}=I_{\mathrm{fl}}/\mathcal{V}_{\mathrm{sum}}">\overline{BM}=I_{\mathrm{fl}}/\mathcal{V}_{\mathrm{sum}}</span>; estable si <span data-latex="\overline{GM}&gt;0">\overline{GM}&gt;0</span>.</li>
+            <li>Cuerpo rígido: <span data-latex="\nabla P+\rho g\hat k=-\rho\vec a">\nabla P+\rho g\hat k=-\rho\vec a</span>; aceleración lineal: pendiente de isobaras <span data-latex="dz/dx=-a_x/(g+a_z)">dz/dx=-a_x/(g+a_z)</span>.</li>
+            <li>Rotación: <span data-latex="P=P_0+\tfrac{1}{2}\rho\omega^2 r^2-\rho g z">P=P_0+\tfrac{1}{2}\rho\omega^2 r^2-\rho g z</span> y <span data-latex="z_s=h_0-\omega^2(R^2-2r^2)/(4g)">z_s=h_0-\omega^2(R^2-2r^2)/(4g)</span>.</li>
+          </ul>
+          <h3>Errores típicos</h3>
+          <ul>
+            <li>Medir <span data-latex="y_C">y_C</span> verticalmente en una placa inclinada: <span data-latex="y">y</span> se mide a lo largo del plano de la placa desde su corte con la superficie libre.</li>
+            <li>Usar presión absoluta sobre una compuerta con aire atmosférico detrás: <span data-latex="P_{\mathrm{atm}}">P_{\mathrm{atm}}</span> actúa en ambos lados y se cancela.</li>
+            <li>Saltar horizontalmente de un fluido a otro en un manómetro.</li>
+            <li>Invertir el signo de <span data-latex="\overline{BG}">\overline{BG}</span>: si <span data-latex="G">G</span> está debajo de <span data-latex="B">B</span>, <span data-latex="\overline{BG}&lt;0">\overline{BG}&lt;0</span> y aumenta <span data-latex="\overline{GM}">\overline{GM}</span>.</li>
+          </ul>
+          <h3>Comprueba</h3>
+          <details class="prob"><summary>Un auto cae a un lago y queda sobre el fondo. Su puerta mide <span data-latex="1.2\ \mathrm{m}">1.2\ \mathrm{m}</span> de alto por <span data-latex="1\ \mathrm{m}">1\ \mathrm{m}</span> de ancho y su borde superior está <span data-latex="8\ \mathrm{m}">8\ \mathrm{m}</span> bajo la superficie. ¿Qué fuerza ejerce el agua sobre la puerta y dónde actúa?</summary>
+            <p>Puerta vertical (<span data-latex="\theta=90^\circ">\theta=90^\circ</span>): <span data-latex="h_C=y_C=8+0.6=8.6\ \mathrm{m}">h_C=y_C=8+0.6=8.6\ \mathrm{m}</span> y <span data-latex="A=1.2\ \mathrm{m^2}">A=1.2\ \mathrm{m^2}</span>. <span data-latex="F_R=\rho g h_C A=1000\cdot 9.81\cdot 8.6\cdot 1.2\approx 101.2\ \mathrm{kN}">F_R=\rho g h_C A=1000\cdot 9.81\cdot 8.6\cdot 1.2\approx 101.2\ \mathrm{kN}</span> (el peso de unas <span data-latex="10\ \mathrm{t}">10\ \mathrm{t}</span>). Centro de presión: <span data-latex="y_P=y_C+\dfrac{L^2}{12y_C}=8.6+\dfrac{1.44}{103.2}=8.614\ \mathrm{m}">y_P=y_C+\dfrac{L^2}{12y_C}=8.6+\dfrac{1.44}{103.2}=8.614\ \mathrm{m}</span>, casi en <span data-latex="C">C</span> porque la puerta está muy hundida.</p></details>
+          <details class="prob"><summary>¿Qué fracción de un iceberg (<span data-latex="\rho=917\ \mathrm{kg/m^3}">\rho=917\ \mathrm{kg/m^3}</span>) asoma sobre el agua de mar (<span data-latex="\rho=1025\ \mathrm{kg/m^3}">\rho=1025\ \mathrm{kg/m^3}</span>)?</summary>
+            <p>En flotación, <span data-latex="\mathcal{V}_{\mathrm{sum}}/\mathcal{V}_{\mathrm{total}}=917/1025=0.895">\mathcal{V}_{\mathrm{sum}}/\mathcal{V}_{\mathrm{total}}=917/1025=0.895</span>. Asoma <span data-latex="1-0.895=0.105">1-0.895=0.105</span>, cerca del <span data-latex="10.5\,\%">10.5\,\%</span> del volumen total.</p></details>
+          <details class="prob"><summary>Una barcaza de sección rectangular tiene manga <span data-latex="6\ \mathrm{m}">6\ \mathrm{m}</span>, calado <span data-latex="1.5\ \mathrm{m}">1.5\ \mathrm{m}</span> y su centro de gravedad a <span data-latex="2.5\ \mathrm{m}">2.5\ \mathrm{m}</span> sobre la quilla. ¿Es estable?</summary>
+            <p>Por unidad de eslora, <span data-latex="I_{\mathrm{fl}}=6^3/12=18\ \mathrm{m^4/m}">I_{\mathrm{fl}}=6^3/12=18\ \mathrm{m^4/m}</span> y <span data-latex="\mathcal{V}_{\mathrm{sum}}=6\cdot 1.5=9\ \mathrm{m^3/m}">\mathcal{V}_{\mathrm{sum}}=6\cdot 1.5=9\ \mathrm{m^3/m}</span>, luego <span data-latex="\overline{BM}=2\ \mathrm{m}">\overline{BM}=2\ \mathrm{m}</span>. El centro de carena está a <span data-latex="d/2=0.75\ \mathrm{m}">d/2=0.75\ \mathrm{m}</span>, así que <span data-latex="\overline{BG}=2.5-0.75=1.75\ \mathrm{m}">\overline{BG}=2.5-0.75=1.75\ \mathrm{m}</span> y <span data-latex="\overline{GM}=2-1.75=0.25\ \mathrm{m}&gt;0">\overline{GM}=2-1.75=0.25\ \mathrm{m}&gt;0</span>: es estable, aunque con poco margen.</p></details>
+          <details class="prob"><summary>Un cilindro de <span data-latex="20\ \mathrm{cm}">20\ \mathrm{cm}</span> de radio contiene agua hasta <span data-latex="10\ \mathrm{cm}">10\ \mathrm{cm}</span> de altura. ¿A qué velocidad de giro queda seco el centro del fondo?</summary>
+            <p>El centro toca el fondo cuando <span data-latex="z_s(0)=h_0-\omega^2 R^2/(4g)=0">z_s(0)=h_0-\omega^2 R^2/(4g)=0</span>, luego <span data-latex="\omega=\dfrac{2\sqrt{g h_0}}{R}=\dfrac{2\sqrt{9.81\cdot 0.1}}{0.2}=9.90\ \mathrm{rad/s}">\omega=\dfrac{2\sqrt{g h_0}}{R}=\dfrac{2\sqrt{9.81\cdot 0.1}}{0.2}=9.90\ \mathrm{rad/s}</span>, es decir <span data-latex="9.90\cdot 60/(2\pi)\approx 94.6\ \mathrm{rpm}">9.90\cdot 60/(2\pi)\approx 94.6\ \mathrm{rpm}</span>. En ese instante el agua en la pared alcanza <span data-latex="2h_0=20\ \mathrm{cm}">2h_0=20\ \mathrm{cm}</span>.</p></details>
+        </section>
+      </article>
+      <nav class="sigue" aria-label="Navegación entre capítulos" data-no-subrayar>
+        <a href="cap02.html">← 2. Propiedades de los fluidos</a>
+        <a href="cap04.html">4. Cinemática de fluidos →</a>
+      </nav>
+    </main>
+  </div>
+</body>
+</html>

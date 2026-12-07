@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <!-- Política de contenido: solo recursos del propio sitio (ver CLAUDE.md, «Endurecimiento del sitio») -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.github.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>14. Turbomaquinaria · Mecánica de fluidos · Wolfgang Reséndiz</title>
+  <meta name="description" content="Bombas y turbinas: curvas, triángulos de velocidad, Euler, semejanza y velocidad específica.">
+
+  <!-- Buscadores: dirección principal y vista previa al compartir -->
+  <link rel="canonical" href="https://wolyf.github.io/web/guia-fluidos/cap14.html">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="es_MX">
+  <meta property="og:site_name" content="Wolfgang Reséndiz">
+  <meta property="og:title" content="14. Turbomaquinaria · Mecánica de fluidos">
+  <meta property="og:description" content="Bombas y turbinas: curvas, triángulos de velocidad, Euler, semejanza y velocidad específica.">
+  <meta property="og:url" content="https://wolyf.github.io/web/guia-fluidos/cap14.html">
+  <meta property="og:image" content="https://wolyf.github.io/web/img/vista-previa.png">
+
+  <!-- Color de la barra del navegador en celular -->
+  <meta name="theme-color" content="#fafbfd" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#14161a" media="(prefers-color-scheme: dark)">
+
+  <!-- Ícono: la cara de Darwin (zona general) -->
+  <link rel="icon" href="../img/darwin-cara.svg" type="image/svg+xml">
+
+  <!-- KaTeX 0.16.11 (copia local en js/vendor/katex/) y estilos del proyecto -->
+  <link rel="stylesheet" href="../js/vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="css/fluidos.css">
+
+  <!-- Tema y color de acento (zona general): sin defer, para aplicarlos antes de pintar -->
+  <script src="../js/tema.js"></script>
+
+  <!-- Darwin, la gatita del sitio (zona general, no se edita desde aquí) -->
+  <script src="../js/darwin.js" defer></script>
+
+  <!-- KaTeX y scripts del capítulo -->
+  <script src="../js/vendor/katex/katex.min.js" defer></script>
+  <script src="js/core.js" defer></script>
+  <script src="js/cap14.js" defer></script>
+</head>
+<body>
+  <a class="saltar" href="#vista">Saltar al contenido</a>
+
+  <header class="top" data-no-subrayar>
+    <div class="top__barra">
+      <div class="top__izquierda">
+        <a class="brand" href="../index.html">Wolfgang Reséndiz</a>
+        <span class="top__sep" aria-hidden="true">/</span>
+        <a class="guia-marca" href="index.html">Mecánica de fluidos</a>
+      </div>
+      <div class="ajustes">
+        <button class="ajuste" type="button" data-tema-accion="acento" aria-label="Cambiar color de acento">
+          <span class="ajuste__punto"></span>
+        </button>
+        <button class="ajuste" type="button" data-tema-accion="tema" aria-label="Cambiar tema">
+          <svg class="icono-luna" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+          <svg class="icono-sol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        </button>
+      </div>
+    </div>
+    <nav class="caps scroll" id="nav" aria-label="Capítulos"></nav>
+  </header>
+
+  <div class="marco">
+    <aside class="lado" aria-label="Índice de capítulos" data-no-subrayar>
+      <ol id="indice"></ol>
+    </aside>
+
+    <main id="vista" tabindex="-1">
+      <article class="cap" data-cap="14">
+        <header class="cap-head">
+          <p class="num">Capítulo 14</p>
+          <h1>Turbomaquinaria</h1>
+          <p class="lead">Una bomba o una turbina intercambia energía con el fluido cambiando su momento angular: <span data-latex="gH=\omega\,(r_2V_{2,t}-r_1V_{1,t})">gH=\omega\,(r_2V_{2,t}-r_1V_{1,t})</span>. El resto del capítulo es cómo elegirla, acoplarla al sistema y escalarla con semejanza.</p>
+        </header>
+
+        <section>
+          <h2>Una bomba sube la energía del fluido, casi siempre como presión</h2>
+          <p>Las turbomáquinas se dividen en <b>bombas</b> (añaden energía al fluido: bombas, ventiladores, compresores) y <b>turbinas</b> (la extraen). Si entrada y salida tienen el mismo diámetro, la continuidad obliga a que la velocidad media no cambie: lo que la bomba aumenta es la presión.</p>
+          <p>El desempeño se mide con la <b>altura neta</b> (net head) <span data-latex="H">H</span>: el cambio de carga de Bernoulli entre la entrada y la salida, en metros de columna del fluido bombeado.</p>
+          <div class="clave"><b>Altura neta, potencias y eficiencia</b><span data-latex="\begin{aligned}H &amp;= \left(\frac{P}{\rho g}+\frac{V^2}{2g}+z\right)_{\mathrm{sal}}-\left(\frac{P}{\rho g}+\frac{V^2}{2g}+z\right)_{\mathrm{ent}} \\ \dot W_{\mathrm{hid}} &amp;= \rho g\dot V H,\qquad \mathrm{bhp}=\omega T_{\mathrm{eje}},\qquad \eta_{\mathrm{bomba}}=\frac{\rho g\dot V H}{\omega T_{\mathrm{eje}}}\end{aligned}\tag{14.1}" data-display>\begin{aligned}H &amp;= \left(\frac{P}{\rho g}+\frac{V^2}{2g}+z\right)_{\mathrm{sal}}-\left(\frac{P}{\rho g}+\frac{V^2}{2g}+z\right)_{\mathrm{ent}} \\ \dot W_{\mathrm{hid}} &amp;= \rho g\dot V H,\qquad \mathrm{bhp}=\omega T_{\mathrm{eje}},\qquad \eta_{\mathrm{bomba}}=\frac{\rho g\dot V H}{\omega T_{\mathrm{eje}}}\end{aligned}\tag{14.1}</span></div>
+          <dl class="donde">
+            <dt><span data-latex="H">H</span></dt><dd>altura neta entregada al fluido (<span data-latex="\mathrm{m}">\mathrm{m}</span>)</dd>
+            <dt><span data-latex="\dot W_{\mathrm{hid}}">\dot W_{\mathrm{hid}}</span></dt><dd>potencia hidráulica recibida por el fluido (<span data-latex="\mathrm{W}">\mathrm{W}</span>)</dd>
+            <dt><span data-latex="\mathrm{bhp}">\mathrm{bhp}</span></dt><dd>potencia al freno suministrada por el eje (<span data-latex="\mathrm{W}">\mathrm{W}</span>)</dd>
+            <dt><span data-latex="\omega, T_{\mathrm{eje}}">\omega, T_{\mathrm{eje}}</span></dt><dd>velocidad angular (<span data-latex="\mathrm{rad/s}">\mathrm{rad/s}</span>) y par en el eje (<span data-latex="\mathrm{N\cdot m}">\mathrm{N\cdot m}</span>)</dd>
+            <dt><span data-latex="\eta_{\mathrm{bomba}}">\eta_{\mathrm{bomba}}</span></dt><dd>eficiencia global de la bomba</dd>
+          </dl>
+          <p>La potencia al freno (brake horsepower, <span data-latex="\mathrm{bhp}">\mathrm{bhp}</span>) es la que entra por el eje; la potencia hidráulica (water horsepower) es la que realmente recibe el fluido. Para una turbina la eficiencia es el cociente inverso: <span data-latex="\eta_{\mathrm{turbina}}=\mathrm{bhp}/(\rho g\dot V H)">\eta_{\mathrm{turbina}}=\mathrm{bhp}/(\rho g\dot V H)</span>.</p>
+          <p>Hay dos familias: de <b>desplazamiento positivo</b> (encierran un volumen y lo empujan: engranes, lóbulos, pistón, el corazón) y <b>dinámicas</b> (álabes giratorios que imparten momento: centrífugas, de flujo mixto, axiales). Aquí tratamos las dinámicas.</p>
+        </section>
+
+        <section>
+          <h2>El punto de operación está donde la curva de la bomba corta a la del sistema</h2>
+          <p>A velocidad fija, una bomba centrífuga solo puede trabajar sobre su <b>curva característica</b> <span data-latex="H(\dot V)">H(\dot V)</span>: máxima altura con la salida cerrada (altura de cierre, shutoff head), altura nula en la descarga libre (free delivery). Entre ambos extremos la eficiencia pasa por un máximo, el <b>punto de máxima eficiencia</b> (best efficiency point, BEP), marcado con asterisco: <span data-latex="\dot V^*, H^*, \mathrm{bhp}^*">\dot V^*, H^*, \mathrm{bhp}^*</span>.</p>
+          <p>El sistema de tuberías exige una altura que crece con el caudal: la ecuación de energía entre los puntos 1 y 2 (capítulos 5 y 8) da la <b>curva del sistema</b>.</p>
+          <div class="clave"><b>Curva del sistema y punto de operación</b><span data-latex="H_{\mathrm{req}}=\frac{P_2-P_1}{\rho g}+\frac{V_2^2-V_1^2}{2g}+(z_2-z_1)+\Big(f\frac{L}{D}+\sum K_L\Big)\frac{V^2}{2g},\qquad H_{\mathrm{req}}(\dot V)=H_{\mathrm{disp}}(\dot V)\tag{14.2}" data-display>H_{\mathrm{req}}=\frac{P_2-P_1}{\rho g}+\frac{V_2^2-V_1^2}{2g}+(z_2-z_1)+\Big(f\frac{L}{D}+\sum K_L\Big)\frac{V^2}{2g},\qquad H_{\mathrm{req}}(\dot V)=H_{\mathrm{disp}}(\dot V)\tag{14.2}</span></div>
+          <dl class="donde">
+            <dt><span data-latex="H_{\mathrm{req}}, H_{\mathrm{disp}}">H_{\mathrm{req}}, H_{\mathrm{disp}}</span></dt><dd>altura requerida por el sistema y altura disponible de la bomba (<span data-latex="\mathrm{m}">\mathrm{m}</span>)</dd>
+            <dt><span data-latex="P_1, P_2, z_1, z_2">P_1, P_2, z_1, z_2</span></dt><dd>presiones (<span data-latex="\mathrm{Pa}">\mathrm{Pa}</span>) y cotas (<span data-latex="\mathrm{m}">\mathrm{m}</span>) entre la succión y la descarga</dd>
+            <dt><span data-latex="f, L, D, K_L">f, L, D, K_L</span></dt><dd>factor de fricción, longitud, diámetro (<span data-latex="\mathrm{m}">\mathrm{m}</span>) y coeficientes de pérdida menor</dd>
+          </dl>
+          <div class="sim" id="c14-bomba">
+            <h3>Bomba, sistema y cavitación</h3>
+            <div class="fig alta"><svg role="img" aria-label="Curvas de altura, eficiencia y NPSH de una bomba centrífuga con la curva del sistema"></svg></div>
+            <div class="ctls" data-no-subrayar>
+              <label class="ctl"><span>Desnivel estático <span data-latex="z_2-z_1">z_2-z_1</span> <output data-u=" m"></output></span><input type="range" name="dz" min="0" max="28" step="0.5" value="18"></label>
+              <label class="ctl"><span>Válvula de descarga <span data-latex="K_v">K_v</span> <output></output></span><input type="range" name="kv" min="0" max="80" step="1" value="12"></label>
+              <label class="ctl"><span>Depósito de succión sobre la bomba <span data-latex="z_s">z_s</span> <output data-u=" m"></output></span><input type="range" name="zs" min="-7" max="4" step="0.1" value="1.5"></label>
+              <label class="ctl"><span>Temperatura del agua <output data-u=" °C"></output></span><input type="range" name="T" min="10" max="95" step="1" value="25"></label>
+              <dl class="lectura">
+                <div><dt>Caudal de operación <span data-latex="\dot V">\dot V</span></dt><dd id="c14-q"></dd></div>
+                <div><dt>Altura neta <span data-latex="H">H</span></dt><dd id="c14-h"></dd></div>
+                <div><dt>Eficiencia <span data-latex="\eta">\eta</span></dt><dd id="c14-eta"></dd></div>
+                <div><dt>Potencia al freno <span data-latex="\mathrm{bhp}">\mathrm{bhp}</span></dt><dd id="c14-bhp"></dd></div>
+                <div><dt><span data-latex="\mathrm{NPSH}_{\mathrm{disp}}/\mathrm{NPSH}_{\mathrm{req}}">\mathrm{NPSH}_{\mathrm{disp}}/\mathrm{NPSH}_{\mathrm{req}}</span></dt><dd id="c14-npsh"></dd></div>
+                <div><dt>Caudal máx. sin cavitar <span data-latex="\dot V_{\max}">\dot V_{\max}</span></dt><dd id="c14-qmax"></dd></div>
+              </dl>
+            </div>
+            <p class="pie">Curva típica modelada de una bomba centrífuga de 25 cm a 1750 rpm (no de catálogo de fabricante). Resuelve <span data-latex="H_{\mathrm{bomba}}(\dot V)=\Delta z+(fL/D+\sum K+K_v)V^2/2g">H_{\mathrm{bomba}}(\dot V)=\Delta z+(fL/D+\sum K+K_v)V^2/2g</span> por bisección, con <span data-latex="f">f</span> de Colebrook (<span data-latex="D=15">D=15</span> cm, <span data-latex="L=60">L=60</span> m, acero comercial), y abajo <span data-latex="\mathrm{NPSH}_{\mathrm{disp}}=\mathrm{NPSH}_{\mathrm{req}}">\mathrm{NPSH}_{\mathrm{disp}}=\mathrm{NPSH}_{\mathrm{req}}</span> con <span data-latex="\rho(T)">\rho(T)</span> empírica y <span data-latex="P_v(T)">P_v(T)</span> de Antoine.</p>
+          </div>
+          <div class="nota"><b>Intuición y acoplamiento en serie o paralelo.</b> Cerrar la válvula empina la curva del sistema y desplaza el punto hacia la izquierda: menos caudal, más altura; lo ideal es operar cerca del BEP. Si una sola bomba no basta, dos bombas en <em>serie</em> suman alturas a igual caudal (<span data-latex="H_{\mathrm{comb}}=\sum H_i">H_{\mathrm{comb}}=\sum H_i</span>) y en <em>paralelo</em> suman caudales a igual altura (<span data-latex="\dot V_{\mathrm{comb}}=\sum \dot V_i">\dot V_{\mathrm{comb}}=\sum \dot V_i</span>).</div>
+        </section>
+
+        <section>
+          <h2>La cavitación limita el caudal: el NPSH disponible debe superar al requerido</h2>
+          <p>Donde la presión local cae por debajo de la presión de vapor <span data-latex="P_v">P_v</span> se forman burbujas (cavitación); al colapsar en zonas de mayor presión producen ruido, vibración, caída de eficiencia y erosión de los álabes. Como la presión mínima ocurre dentro del impulsor, el criterio se expresa en la entrada con la <b>carga neta positiva de succión</b> (net positive suction head, NPSH).</p>
+          <div class="clave"><b>Carga neta positiva de succión</b><span data-latex="\mathrm{NPSH}=\left(\frac{P}{\rho g}+\frac{V^2}{2g}\right)_{\mathrm{ent}}-\frac{P_v}{\rho g},\qquad \mathrm{NPSH}_{\mathrm{disp}}=\frac{P_{\mathrm{atm}}-P_v}{\rho g}+z_s-h_{L,\text{succión}}\ge\mathrm{NPSH}_{\mathrm{req}}\tag{14.3}" data-display>\mathrm{NPSH}=\left(\frac{P}{\rho g}+\frac{V^2}{2g}\right)_{\mathrm{ent}}-\frac{P_v}{\rho g},\qquad \mathrm{NPSH}_{\mathrm{disp}}=\frac{P_{\mathrm{atm}}-P_v}{\rho g}+z_s-h_{L,\text{succión}}\ge\mathrm{NPSH}_{\mathrm{req}}\tag{14.3}</span></div>
+          <dl class="donde">
+            <dt><span data-latex="\mathrm{NPSH}_{\mathrm{disp}}, \mathrm{NPSH}_{\mathrm{req}}">\mathrm{NPSH}_{\mathrm{disp}}, \mathrm{NPSH}_{\mathrm{req}}</span></dt><dd>carga neta de succión disponible del sistema y requerida por la bomba (<span data-latex="\mathrm{m}">\mathrm{m}</span>)</dd>
+            <dt><span data-latex="P_{\mathrm{atm}}, P_v">P_{\mathrm{atm}}, P_v</span></dt><dd>presión atmosférica y presión de vapor del líquido (<span data-latex="\mathrm{Pa}">\mathrm{Pa}</span>)</dd>
+            <dt><span data-latex="z_s">z_s</span></dt><dd>cota del depósito de succión respecto al eje de la bomba (<span data-latex="\mathrm{m}">\mathrm{m}</span>; negativa si el depósito está abajo)</dd>
+            <dt><span data-latex="h_{L,\text{succión}}">h_{L,\text{succión}}</span></dt><dd>pérdida de carga en la tubería de succión (<span data-latex="\mathrm{m}">\mathrm{m}</span>)</dd>
+          </dl>
+          <p>El fabricante mide <span data-latex="\mathrm{NPSH}_{\mathrm{req}}">\mathrm{NPSH}_{\mathrm{req}}</span> y lo publica junto a la curva de la bomba; crece con el caudal. El disponible depende del sistema y <em>decrece</em> con el caudal porque las pérdidas de succión crecen como <span data-latex="\dot V^2">\dot V^2</span>. Su cruce da el caudal máximo sin cavitación (panel inferior de la simulación).</p>
+          <div class="nota"><b>Error típico.</b> Olvidar la temperatura. A 25 °C, <span data-latex="P_v\approx 3.2">P_v\approx 3.2</span> kPa y <span data-latex="(P_{\mathrm{atm}}-P_v)/\rho g\approx 10">(P_{\mathrm{atm}}-P_v)/\rho g\approx 10</span> m; a 80 °C, <span data-latex="P_v\approx 47">P_v\approx 47</span> kPa y ese término baja a unos 5.7 m. Agua caliente, bomba alta sobre el depósito (<span data-latex="z_s&lt;0">z_s&lt;0</span>) o succión larga y estrecha: receta para cavitar. Remedios: bajar la bomba, acortar y ensanchar la tubería de succión, enfriar el líquido.</div>
+        </section>
+
+        <section>
+          <h2>El par en el eje es el cambio de momento angular: la ecuación de Euler</h2>
+          <p>Un volumen de control alrededor del impulsor y la ecuación de momento angular (capítulo 6) dan el par. Solo cuentan las componentes tangenciales <span data-latex="V_t">V_t</span> de la velocidad absoluta. Multiplicando por <span data-latex="\omega">\omega</span> y suponiendo flujo sin pérdidas (<span data-latex="\mathrm{bhp}=\rho g\dot V H">\mathrm{bhp}=\rho g\dot V H</span>):</p>
+          <div class="clave"><b>Ecuación de Euler para turbomáquinas</b><span data-latex="T_{\mathrm{eje}}=\rho\dot V\,(r_2V_{2,t}-r_1V_{1,t}),\qquad H=\frac{U_2V_{2,t}-U_1V_{1,t}}{g},\qquad U=\omega r\tag{14.4}" data-display>T_{\mathrm{eje}}=\rho\dot V\,(r_2V_{2,t}-r_1V_{1,t}),\qquad H=\frac{U_2V_{2,t}-U_1V_{1,t}}{g},\qquad U=\omega r\tag{14.4}</span></div>
+          <dl class="donde">
+            <dt><span data-latex="T_{\mathrm{eje}}">T_{\mathrm{eje}}</span></dt><dd>par transmitido al impulsor (<span data-latex="\mathrm{N\cdot m}">\mathrm{N\cdot m}</span>)</dd>
+            <dt><span data-latex="r_1, r_2">r_1, r_2</span></dt><dd>radios de entrada y salida del impulsor (<span data-latex="\mathrm{m}">\mathrm{m}</span>)</dd>
+            <dt><span data-latex="V_{1,t}, V_{2,t}">V_{1,t}, V_{2,t}</span></dt><dd>componentes tangenciales de la velocidad absoluta (<span data-latex="\mathrm{m/s}">\mathrm{m/s}</span>)</dd>
+            <dt><span data-latex="U_1, U_2">U_1, U_2</span></dt><dd>velocidades periféricas de los álabes, <span data-latex="U=\omega r">U=\omega r</span> (<span data-latex="\mathrm{m/s}">\mathrm{m/s}</span>)</dd>
+          </dl>
+          <p>Las velocidades se relacionan en el <b>triángulo de velocidades</b>: la absoluta es la del álabe más la relativa, <span data-latex="\vec V=\vec U+\vec W">\vec V=\vec U+\vec W</span>. Si el flujo sale tangente al álabe (ángulo <span data-latex="\beta_2">\beta_2</span> medido desde la dirección tangencial opuesta al giro) y la componente radial sale de la continuidad,</p>
+          <div class="clave"><b>Triángulo de salida y caudal de diseño</b><span data-latex="V_{2,n}=\frac{\dot V}{2\pi r_2 b_2},\qquad V_{2,t}=\omega r_2-\frac{V_{2,n}}{\tan\beta_2},\qquad \dot V_{\text{diseño}}=2\pi b_1\omega r_1^2\tan\beta_1\ \ (V_{1,t}=0)\tag{14.5}" data-display>V_{2,n}=\frac{\dot V}{2\pi r_2 b_2},\qquad V_{2,t}=\omega r_2-\frac{V_{2,n}}{\tan\beta_2},\qquad \dot V_{\text{diseño}}=2\pi b_1\omega r_1^2\tan\beta_1\ \ (V_{1,t}=0)\tag{14.5}</span></div>
+          <dl class="donde">
+            <dt><span data-latex="V_{2,n}">V_{2,n}</span></dt><dd>componente normal (radial) de la velocidad a la salida (<span data-latex="\mathrm{m/s}">\mathrm{m/s}</span>)</dd>
+            <dt><span data-latex="b_1, b_2">b_1, b_2</span></dt><dd>anchos axiales del impulsor en la entrada y en la salida (<span data-latex="\mathrm{m}">\mathrm{m}</span>)</dd>
+            <dt><span data-latex="\beta_1, \beta_2">\beta_1, \beta_2</span></dt><dd>ángulos del álabe medidos desde la dirección tangencial inversa</dd>
+            <dt><span data-latex="\dot V_{\text{diseño}}">\dot V_{\text{diseño}}</span></dt><dd>caudal para el cual el fluido entra sin prerrotación (<span data-latex="V_{1,t}=0">V_{1,t}=0</span>)</dd>
+          </dl>
+          <p>Con <span data-latex="V_{1,t}=0">V_{1,t}=0</span> (entrada sin prerrotación, el caso de diseño y también para <span data-latex="\dot V&gt;\dot V_{\text{diseño}}">\dot V&gt;\dot V_{\text{diseño}}</span>, pues en el ojo de succión no hay álabes que induzcan prerrotación negativa) la altura ideal decrece linealmente con el caudal: <span data-latex="gH=U_2^2-U_2\dot V/(2\pi r_2b_2\tan\beta_2)">gH=U_2^2-U_2\dot V/(2\pi r_2b_2\tan\beta_2)</span>. En marco rotatorio con el rodete rige Bernoulli rotatorio (<span data-latex="P/\rho g+V_{\mathrm{rel}}^2/2g-\omega^2 r^2/2g+z=\mathrm{cte}">P/\rho g+V_{\mathrm{rel}}^2/2g-\omega^2 r^2/2g+z=\mathrm{cte}</span>); los álabes curvados hacia atrás (<span data-latex="\beta_2&lt;90^\circ">\beta_2&lt;90^\circ</span>) dan mayor estabilidad y eficiencia que los radiales o curvados adelante, y en ventiladores axiales se tuerce el álabe radialmente (<em>twist</em>) para compensar que <span data-latex="U=\omega r">U=\omega r</span> varía del cubo a la punta.</p>
+          <div class="sim" id="c14-euler">
+            <h3>Triángulos de velocidad de un impulsor</h3>
+            <div class="fig alta"><svg role="img" aria-label="Triángulos de velocidad a la entrada y salida del impulsor y altura de Euler"></svg></div>
+            <div class="ctls" data-no-subrayar>
+              <label class="ctl"><span>Velocidad de giro <span data-latex="n">n</span> <output data-u=" rpm"></output></span><input type="range" name="n" min="600" max="3600" step="10" value="1750"></label>
+              <label class="ctl"><span>Caudal <span data-latex="\dot V">\dot V</span> <output data-u=" L/s"></output></span><input type="range" name="q" min="5" max="120" step="1" value="50"></label>
+              <label class="ctl"><span>Ángulo de entrada <span data-latex="\beta_1">\beta_1</span> <output data-u="°"></output></span><input type="range" name="b1" min="10" max="60" step="0.5" value="23.5"></label>
+              <label class="ctl"><span>Ángulo de salida <span data-latex="\beta_2">\beta_2</span> <output data-u="°"></output></span><input type="range" name="b2" min="15" max="150" step="1" value="25"></label>
+              <dl class="lectura">
+                <div><dt><span data-latex="U_2 / V_{2,t}">U_2 / V_{2,t}</span></dt><dd id="c14-u2"></dd></div>
+                <div><dt><span data-latex="U_1 / V_{1,t}">U_1 / V_{1,t}</span></dt><dd id="c14-u1"></dd></div>
+                <div><dt>Altura de Euler <span data-latex="H">H</span></dt><dd id="c14-he"></dd></div>
+                <div><dt>Potencia ideal <span data-latex="\rho g\dot VH">\rho g\dot VH</span></dt><dd id="c14-pe"></dd></div>
+                <div><dt>Caudal <span data-latex="\dot V_{\text{diseño}}">\dot V_{\text{diseño}}</span></dt><dd id="c14-qd"></dd></div>
+              </dl>
+            </div>
+            <p class="pie">Impulsor con <span data-latex="r_1=5">r_1=5</span> cm, <span data-latex="b_1=4">b_1=4</span> cm, <span data-latex="r_2=12.5">r_2=12.5</span> cm, <span data-latex="b_2=2">b_2=2</span> cm, agua. Dibuja <span data-latex="\vec V=\vec U+\vec W">\vec V=\vec U+\vec W</span> con <span data-latex="V_t=\omega r-V_n/\tan\beta">V_t=\omega r-V_n/\tan\beta</span> (fijando <span data-latex="V_{1,t}=\max(0, U_1-V_{1,n}/\tan\beta_1)">V_{1,t}=\max(0, U_1-V_{1,n}/\tan\beta_1)</span>) y evalúa <span data-latex="H=(U_2V_{2,t}-U_1V_{1,t})/g">H=(U_2V_{2,t}-U_1V_{1,t})/g</span>. La gráfica muestra <span data-latex="H(\dot V)">H(\dot V)</span> a esta velocidad; la línea verde marca el caudal de diseño <span data-latex="2\pi b_1\omega r_1^2\tan\beta_1">2\pi b_1\omega r_1^2\tan\beta_1</span>, donde <span data-latex="V_{1,t}=0">V_{1,t}=0</span>.</p>
+          </div>
+          <div class="nota"><b>Intuición.</b> La altura de Euler es un techo. La bomba real entrega bastante menos: el flujo no sale exactamente tangente al álabe (deslizamiento, slip), hay fricción, recirculación y fugas. Con estos datos la recta ideal da unos 38 m a 50 L/s; la bomba de la primera simulación, del mismo tamaño, da unos 20 m.</div>
+        </section>
+
+        <section>
+          <h2>Bombas semejantes obedecen las leyes de afinidad</h2>
+          <p>El análisis dimensional (capítulo 7) reduce el desempeño de toda una familia de máquinas geométricamente semejantes a relaciones entre tres grupos: coeficiente de altura, de capacidad y de potencia.</p>
+          <div class="clave"><b>Coeficientes adimensionales</b><span data-latex="C_H=\frac{gH}{\omega^2D^2},\qquad C_Q=\frac{\dot V}{\omega D^3},\qquad C_P=\frac{\mathrm{bhp}}{\rho\,\omega^3D^5},\qquad \eta=\frac{C_QC_H}{C_P}\tag{14.6}" data-display>C_H=\frac{gH}{\omega^2D^2},\qquad C_Q=\frac{\dot V}{\omega D^3},\qquad C_P=\frac{\mathrm{bhp}}{\rho\,\omega^3D^5},\qquad \eta=\frac{C_QC_H}{C_P}\tag{14.6}</span></div>
+          <dl class="donde">
+            <dt><span data-latex="C_H, C_Q, C_P">C_H, C_Q, C_P</span></dt><dd>coeficientes adimensionales de altura, capacidad y potencia</dd>
+            <dt><span data-latex="D">D</span></dt><dd>diámetro característico del rodete o impulsor (<span data-latex="\mathrm{m}">\mathrm{m}</span>)</dd>
+            <dt><span data-latex="\omega">\omega</span></dt><dd>velocidad angular del eje (<span data-latex="\mathrm{rad/s}">\mathrm{rad/s}</span>)</dd>
+            <dt><span data-latex="\eta">\eta</span></dt><dd>eficiencia global de la bomba (<span data-latex="C_Q C_H / C_P">C_Q C_H / C_P</span>)</dd>
+          </dl>
+          <p>Dos estados homólogos (mismo <span data-latex="C_Q">C_Q</span>, por tanto mismos <span data-latex="C_H">C_H</span>, <span data-latex="C_P">C_P</span> y <span data-latex="\eta">\eta</span>) se relacionan con las <b>leyes de afinidad</b>, válidas para bombas y turbinas:</p>
+          <div class="clave"><b>Leyes de afinidad</b><span data-latex="\frac{\dot V_B}{\dot V_A}=\frac{\omega_B}{\omega_A}\Big(\frac{D_B}{D_A}\Big)^3,\qquad \frac{H_B}{H_A}=\Big(\frac{\omega_B}{\omega_A}\Big)^2\Big(\frac{D_B}{D_A}\Big)^2,\qquad \frac{\mathrm{bhp}_B}{\mathrm{bhp}_A}=\frac{\rho_B}{\rho_A}\Big(\frac{\omega_B}{\omega_A}\Big)^3\Big(\frac{D_B}{D_A}\Big)^5\tag{14.7}" data-display>\frac{\dot V_B}{\dot V_A}=\frac{\omega_B}{\omega_A}\Big(\frac{D_B}{D_A}\Big)^3,\qquad \frac{H_B}{H_A}=\Big(\frac{\omega_B}{\omega_A}\Big)^2\Big(\frac{D_B}{D_A}\Big)^2,\qquad \frac{\mathrm{bhp}_B}{\mathrm{bhp}_A}=\frac{\rho_B}{\rho_A}\Big(\frac{\omega_B}{\omega_A}\Big)^3\Big(\frac{D_B}{D_A}\Big)^5\tag{14.7}</span></div>
+          <dl class="donde">
+            <dt><span data-latex="\mathrm{A}, \mathrm{B}">\mathrm{A}, \mathrm{B}</span></dt><dd>estados homólogos en dos máquinas geométricamente semejantes (o una misma a distinta velocidad)</dd>
+            <dt><span data-latex="\omega_B/\omega_A">\omega_B/\omega_A</span></dt><dd>razón de velocidades angulares de rotación</dd>
+            <dt><span data-latex="D_B/D_A, \rho_B/\rho_A">D_B/D_A, \rho_B/\rho_A</span></dt><dd>razones de diámetros del impulsor y de densidades del fluido</dd>
+          </dl>
+          <div class="sim" id="c14-afin">
+            <h3>Escalar la curva con rpm y diámetro</h3>
+            <div class="fig"><svg role="img" aria-label="Curva de la bomba original y transformada por las leyes de afinidad"></svg></div>
+            <div class="ctls" data-no-subrayar>
+              <label class="ctl"><span>Velocidad <span data-latex="n">n</span> <output data-u=" rpm"></output></span><input type="range" name="n" min="900" max="3600" step="10" value="2100"></label>
+              <label class="ctl"><span>Diámetro del impulsor <span data-latex="D">D</span> <output data-u=" cm"></output></span><input type="range" name="D" min="18" max="32" step="0.5" value="25"></label>
+              <dl class="lectura">
+                <div><dt><span data-latex="\dot V^* / H^*">\dot V^* / H^*</span></dt><dd id="c14-abep"></dd></div>
+                <div><dt>Potencia al freno <span data-latex="\mathrm{bhp}^*">\mathrm{bhp}^*</span></dt><dd id="c14-abhp"></dd></div>
+                <div><dt><span data-latex="C_Q / C_H">C_Q / C_H</span> en el BEP</dt><dd id="c14-acoef"></dd></div>
+                <div><dt>Velocidad específica <span data-latex="N_{Sp}">N_{Sp}</span></dt><dd id="c14-ans"></dd></div>
+              </dl>
+            </div>
+            <p class="pie">Cada punto <span data-latex="(\dot V,H)">(\dot V,H)</span> de la curva original (gris, 1750 rpm, 25 cm) se mapea con <span data-latex="\dot V\propto\omega D^3">\dot V\propto\omega D^3</span>, <span data-latex="H\propto\omega^2D^2">H\propto\omega^2D^2</span>. Los estados homólogos de un mismo diámetro caen sobre la parábola <span data-latex="H=(H^*/\dot V^{*2})\,\dot V^2">H=(H^*/\dot V^{*2})\,\dot V^2</span> (punteada). La eficiencia en el BEP no cambia (80 %).</p>
+          </div>
+          <div class="nota"><b>Intuición.</b> Duplicar la velocidad duplica el caudal, cuadruplica la altura y multiplica por ocho la potencia. Por eso los variadores de velocidad ahorran tanto: bajar 20 % las rpm reduce la potencia casi a la mitad (<span data-latex="0.8^3=0.51">0.8^3=0.51</span>). Recortar el impulsor (trimming) no es semejanza geométrica exacta y las leyes en <span data-latex="D">D</span> son solo aproximadas; además, las máquinas grandes suelen ser más eficientes que sus modelos según la corrección de Moody: <span data-latex="\eta_{\mathrm{prot}}\approx 1-(1-\eta_{\mathrm{mod}})(D_{\mathrm{mod}}/D_{\mathrm{prot}})^{1/5}">\eta_{\mathrm{prot}}\approx 1-(1-\eta_{\mathrm{mod}})(D_{\mathrm{mod}}/D_{\mathrm{prot}})^{1/5}</span> (válida también para turbinas).</div>
+        </section>
+
+        <section>
+          <h2>Las turbinas extraen energía de chorros o de presión con el rodete invertido</h2>
+          <p>Una <b>turbina</b> transforma la carga neta <span data-latex="H=\mathrm{EGL}_{\mathrm{ent}}-\mathrm{EGL}_{\mathrm{sal}}">H=\mathrm{EGL}_{\mathrm{ent}}-\mathrm{EGL}_{\mathrm{sal}}</span> (menor que la altura bruta <span data-latex="H_{\mathrm{bruta}}">H_{\mathrm{bruta}}</span> por las pérdidas de conducción) en potencia de eje <span data-latex="\mathrm{bhp}=\eta_{\mathrm{turbina}}\,\rho g\dot V H">\mathrm{bhp}=\eta_{\mathrm{turbina}}\,\rho g\dot V H</span>, con <span data-latex="\eta_{\mathrm{turbina}}=C_P/(C_Q C_H)">\eta_{\mathrm{turbina}}=C_P/(C_Q C_H)</span>. La ecuación de Euler (14.4) mantiene su forma <span data-latex="T_{\mathrm{eje}}=\rho\dot V(r_2V_{2,t}-r_1V_{1,t})">T_{\mathrm{eje}}=\rho\dot V(r_2V_{2,t}-r_1V_{1,t})</span> porque en turbinas el subíndice <span data-latex="2">2</span> denota la entrada exterior y el <span data-latex="1">1</span> la salida interior.</p>
+          <p>En una <b>turbina de impulso (Pelton)</b> el chorro sale a presión atmosférica con rapidez <span data-latex="V_j">V_j</span> e incide tangencialmente sobre las cucharas (<span data-latex="r_1\approx r_2=r">r_1\approx r_2=r</span>), girando un ángulo <span data-latex="\beta\approx 160^\circ\text{–}165^\circ">\beta\approx 160^\circ\text{–}165^\circ</span>:</p>
+          <div class="clave"><b>Potencia ideal de una rueda Pelton</b><span data-latex="\dot W_{\mathrm{eje}}=\rho r\omega\dot V\,(V_j-r\omega)(1-\cos\beta),\qquad \eta_\beta=\frac{1-\cos\beta}{2}\quad\Big(\text{óptimo }r\omega=\frac{V_j}{2}\Big)\tag{14.8}" data-display>\dot W_{\mathrm{eje}}=\rho r\omega\dot V\,(V_j-r\omega)(1-\cos\beta),\qquad \eta_\beta=\frac{1-\cos\beta}{2}\quad\Big(\text{óptimo }r\omega=\frac{V_j}{2}\Big)\tag{14.8}</span></div>
+          <dl class="donde">
+            <dt><span data-latex="\dot W_{\mathrm{eje}}">\dot W_{\mathrm{eje}}</span></dt><dd>potencia ideal entregada al eje de la rueda Pelton (<span data-latex="\mathrm{W}">\mathrm{W}</span>)</dd>
+            <dt><span data-latex="V_j,\ r\omega">V_j,\ r\omega</span></dt><dd>rapidez del chorro incidente y velocidad tangencial de las cucharas (<span data-latex="\mathrm{m/s}">\mathrm{m/s}</span>)</dd>
+            <dt><span data-latex="\beta,\ \eta_\beta">\beta,\ \eta_\beta</span></dt><dd>ángulo de giro del chorro en la cuchara (<span data-latex="\beta&lt;180^\circ">\beta&lt;180^\circ</span>) y eficiencia ideal asociada</dd>
+          </dl>
+          <p>En las <b>turbinas de reacción</b> (<b>Francis</b>, radial o mixta con álabes directrices regulables o <em>wicket gates</em>; y <b>Kaplan</b>, axial con paso variable de álabes y tubo de aspiración o <em>draft tube</em> para recuperar energía cinética) el rodete opera lleno y aprovecha presión y velocidad; las centrales térmicas emplean turbinas axiales multietapa de gas o vapor.</p>
+        </section>
+
+        <section>
+          <h2>La velocidad específica elige el tipo de máquina</h2>
+          <p>Eliminando <span data-latex="D">D</span> entre <span data-latex="C_Q">C_Q</span> y <span data-latex="C_H">C_H</span> queda un número que depende solo de la forma del rodete. Se evalúa en el BEP y sirve para la selección preliminar: con los requisitos <span data-latex="(\dot V, H, \omega)">(\dot V, H, \omega)</span> indica qué geometría trabajará mejor. Para turbinas se usa la potencia en lugar del caudal.</p>
+          <div class="clave"><b>Velocidad específica de bomba y de turbina</b><span data-latex="N_{Sp}=\frac{C_Q^{1/2}}{C_H^{3/4}}=\frac{\omega\dot V^{1/2}}{(gH)^{3/4}},\qquad N_{St}=\frac{C_P^{1/2}}{C_H^{5/4}}=\frac{\omega\,\mathrm{bhp}^{1/2}}{\rho^{1/2}(gH)^{5/4}}=N_{Sp}\sqrt{\eta_{\mathrm{turbina}}}\tag{14.9}" data-display>N_{Sp}=\frac{C_Q^{1/2}}{C_H^{3/4}}=\frac{\omega\dot V^{1/2}}{(gH)^{3/4}},\qquad N_{St}=\frac{C_P^{1/2}}{C_H^{5/4}}=\frac{\omega\,\mathrm{bhp}^{1/2}}{\rho^{1/2}(gH)^{5/4}}=N_{Sp}\sqrt{\eta_{\mathrm{turbina}}}\tag{14.9}</span></div>
+          <dl class="donde">
+            <dt><span data-latex="N_{Sp}, N_{St}">N_{Sp}, N_{St}</span></dt><dd>velocidades específicas adimensionales de bomba y de turbina</dd>
+            <dt><span data-latex="\omega">\omega</span></dt><dd>velocidad angular en <span data-latex="\mathrm{rad/s}">\mathrm{rad/s}</span> (<span data-latex="\omega = 2\pi n/60">\omega = 2\pi n/60</span>)</dd>
+            <dt><span data-latex="\eta_{\mathrm{turbina}}">\eta_{\mathrm{turbina}}</span></dt><dd>eficiencia global de la turbina</dd>
+          </dl>
+          <p>Valores bajos: poco caudal y mucha altura (rodete radial estrecho, o una rueda Pelton que transforma un chorro de alta velocidad). Valores altos: mucho caudal y poca altura (hélice axial, turbina Kaplan). Con <span data-latex="\omega">\omega</span> en rad/s el número es adimensional; en unidades estadounidenses abundan formas dimensionales (<span data-latex="N_{Sp,\mathrm{US}}\approx 2734\,N_{Sp}">N_{Sp,\mathrm{US}}\approx 2734\,N_{Sp}</span> y <span data-latex="N_{St,\mathrm{US}}\approx 43.46\,N_{St}">N_{St,\mathrm{US}}\approx 43.46\,N_{St}</span>).</p>
+          <div class="tabla"><table>
+            <thead><tr><th>Máquina</th><th>Intervalo recomendado</th><th>Óptimo cerca de</th><th>Uso típico</th></tr></thead>
+            <tbody>
+              <tr><td>Bomba centrífuga (radial)</td><td><span data-latex="N_{Sp}&lt;1.5">N_{Sp}&lt;1.5</span></td><td class="n">1</td><td>Altura alta, caudal moderado</td></tr>
+              <tr><td>Bomba de flujo mixto</td><td><span data-latex="1.5&lt;N_{Sp}&lt;3.5">1.5&lt;N_{Sp}&lt;3.5</span></td><td class="n">2</td><td>Intermedio</td></tr>
+              <tr><td>Bomba axial</td><td><span data-latex="N_{Sp}&gt;3.5">N_{Sp}&gt;3.5</span></td><td class="n">5</td><td>Gran caudal, poca altura</td></tr>
+              <tr><td>Turbina de impulso (Pelton)</td><td><span data-latex="N_{St}&lt;0.3">N_{St}&lt;0.3</span></td><td class="n">0.15</td><td>Saltos de cientos de metros</td></tr>
+              <tr><td>Turbina Francis</td><td><span data-latex="0.3&lt;N_{St}&lt;2">0.3&lt;N_{St}&lt;2</span></td><td class="n">1</td><td>Saltos medios</td></tr>
+              <tr><td>Turbina Kaplan</td><td><span data-latex="N_{St}&gt;2">N_{St}&gt;2</span></td><td class="n">2.5</td><td>Saltos bajos, ríos caudalosos</td></tr>
+            </tbody>
+          </table></div>
+          <div class="sim" id="c14-ns">
+            <h3>Selector por velocidad específica</h3>
+            <div class="fig baja"><svg role="img" aria-label="Velocidad específica sobre las bandas de cada tipo de máquina"></svg></div>
+            <div class="ctls" data-no-subrayar>
+              <label class="ctl"><span>Máquina</span><select name="tipo"><option value="1">Turbina hidráulica</option><option value="0">Bomba</option></select></label>
+              <label class="ctl"><span>Caudal <span data-latex="\dot V">\dot V</span> <output></output></span><input type="range" name="lq" min="-3" max="2.7" step="0.01" value="1.7"></label>
+              <label class="ctl"><span>Altura neta <span data-latex="H">H</span> <output></output></span><input type="range" name="lh" min="0" max="3.2" step="0.01" value="2"></label>
+              <label class="ctl"><span>Velocidad <span data-latex="n">n</span> <output data-u=" rpm"></output></span><input type="range" name="n" min="50" max="3600" step="10" value="180"></label>
+              <dl class="lectura">
+                <div><dt>Velocidad específica <span data-latex="N_S">N_S</span></dt><dd id="c14-nsv"></dd></div>
+                <div><dt>Forma dimensional <span data-latex="\mathrm{US}">\mathrm{US}</span></dt><dd id="c14-nsus"></dd></div>
+                <div><dt>Potencia</dt><dd id="c14-nsp"></dd></div>
+                <div><dt>Tipo recomendado</dt><dd id="c14-nst"></dd></div>
+              </dl>
+            </div>
+            <p class="pie">Calcula <span data-latex="N_{Sp}=\omega\dot V^{1/2}/(gH)^{3/4}">N_{Sp}=\omega\dot V^{1/2}/(gH)^{3/4}</span> o <span data-latex="N_{St}=\omega\,\mathrm{bhp}^{1/2}/(\rho^{1/2}(gH)^{5/4})">N_{St}=\omega\,\mathrm{bhp}^{1/2}/(\rho^{1/2}(gH)^{5/4})</span> con <span data-latex="\mathrm{bhp}=\eta\rho g\dot VH">\mathrm{bhp}=\eta\rho g\dot VH</span>, <span data-latex="\eta=0.9">\eta=0.9</span> para la turbina; potencia hidráulica <span data-latex="\rho g\dot VH">\rho g\dot VH</span> para la bomba.</p>
+          </div>
+          <div class="nota"><b>Intuición.</b> En la rueda Pelton el chorro se invierte casi 180° en las cucharas; aplicando Euler, la potencia es máxima cuando la cuchara se mueve a la mitad de la velocidad del chorro, <span data-latex="\omega r=V_j/2">\omega r=V_j/2</span>. Las turbinas de reacción (Francis, Kaplan) van llenas de agua y aprovechan presión además de velocidad; el tubo de aspiración (draft tube) recupera energía cinética a la salida.</div>
+        </section>
+
+        <section class="resumen">
+          <h2>Lo esencial</h2>
+          <ul>
+            <li>Altura neta: cambio de carga de Bernoulli, <span data-latex="H=\Delta\big(P/\rho g+V^2/2g+z\big)">H=\Delta\big(P/\rho g+V^2/2g+z\big)</span>.</li>
+            <li><span data-latex="\dot W_{\mathrm{hid}}=\rho g\dot VH">\dot W_{\mathrm{hid}}=\rho g\dot VH</span>, <span data-latex="\mathrm{bhp}=\omega T">\mathrm{bhp}=\omega T</span>, <span data-latex="\eta_{\mathrm{bomba}}=\rho g\dot VH/\mathrm{bhp}">\eta_{\mathrm{bomba}}=\rho g\dot VH/\mathrm{bhp}</span>, <span data-latex="\eta_{\mathrm{turbina}}=\mathrm{bhp}/\rho g\dot VH">\eta_{\mathrm{turbina}}=\mathrm{bhp}/\rho g\dot VH</span>.</li>
+            <li>Punto de operación: <span data-latex="H_{\mathrm{bomba}}(\dot V)=H_{\mathrm{req}}(\dot V)=\Delta z+\Delta P/\rho g+h_L(\dot V)">H_{\mathrm{bomba}}(\dot V)=H_{\mathrm{req}}(\dot V)=\Delta z+\Delta P/\rho g+h_L(\dot V)</span>; conviene que caiga cerca del BEP.</li>
+            <li>Sin cavitación: <span data-latex="\mathrm{NPSH}_{\mathrm{disp}}=(P_{\mathrm{atm}}-P_v)/\rho g+z_s-h_{L,s}\ge\mathrm{NPSH}_{\mathrm{req}}">\mathrm{NPSH}_{\mathrm{disp}}=(P_{\mathrm{atm}}-P_v)/\rho g+z_s-h_{L,s}\ge\mathrm{NPSH}_{\mathrm{req}}</span>.</li>
+            <li>Euler: <span data-latex="T=\rho\dot V(r_2V_{2,t}-r_1V_{1,t})">T=\rho\dot V(r_2V_{2,t}-r_1V_{1,t})</span>, <span data-latex="H=(U_2V_{2,t}-U_1V_{1,t})/g">H=(U_2V_{2,t}-U_1V_{1,t})/g</span>.</li>
+            <li>Triángulo: <span data-latex="\vec V=\vec U+\vec W">\vec V=\vec U+\vec W</span>, <span data-latex="V_t=\omega r-V_n/\tan\beta">V_t=\omega r-V_n/\tan\beta</span>, <span data-latex="V_n=\dot V/(2\pi rb)">V_n=\dot V/(2\pi rb)</span>.</li>
+            <li>Afinidad: <span data-latex="\dot V\propto\omega D^3">\dot V\propto\omega D^3</span>, <span data-latex="H\propto\omega^2D^2">H\propto\omega^2D^2</span>, <span data-latex="\mathrm{bhp}\propto\rho\omega^3D^5">\mathrm{bhp}\propto\rho\omega^3D^5</span>.</li>
+            <li><span data-latex="N_{Sp}=\omega\dot V^{1/2}/(gH)^{3/4}">N_{Sp}=\omega\dot V^{1/2}/(gH)^{3/4}</span>: radial <span data-latex="&lt;1.5">&lt;1.5</span>, mixta <span data-latex="1.5">1.5</span> a <span data-latex="3.5">3.5</span>, axial <span data-latex="&gt;3.5">&gt;3.5</span>.</li>
+            <li><span data-latex="N_{St}=\omega\,\mathrm{bhp}^{1/2}/\rho^{1/2}(gH)^{5/4}">N_{St}=\omega\,\mathrm{bhp}^{1/2}/\rho^{1/2}(gH)^{5/4}</span>: Pelton <span data-latex="&lt;0.3">&lt;0.3</span>, Francis <span data-latex="0.3">0.3</span> a <span data-latex="2">2</span>, Kaplan <span data-latex="&gt;2">&gt;2</span>.</li>
+          </ul>
+          <h3>Errores típicos</h3>
+          <ul>
+            <li>Usar rpm en lugar de rad/s en <span data-latex="N_S">N_S</span> o en <span data-latex="U=\omega r">U=\omega r</span> (<span data-latex="\omega=2\pi n/60">\omega=2\pi n/60</span>).</li>
+            <li>Expresar NPSH o <span data-latex="H">H</span> en columna de agua cuando se bombea otro líquido: todo va en columna del fluido bombeado.</li>
+            <li>Creer que la bomba entrega la altura de Euler: es un límite ideal.</li>
+          </ul>
+          <h3>Comprueba</h3>
+          <details class="prob"><summary>Una bomba a 1750 rpm tiene su BEP en 40 L/s, <span data-latex="H=24.3">H=24.3</span> m y 11.9 kW en el eje. ¿Dónde queda el BEP a 2100 rpm?</summary><p>Razón de velocidades <span data-latex="2100/1750=1.2">2100/1750=1.2</span>. <span data-latex="\dot V=40(1.2)=48\ \mathrm{L/s}">\dot V=40(1.2)=48\ \mathrm{L/s}</span>; <span data-latex="H=24.3(1.2)^2=35.0\ \mathrm{m}">H=24.3(1.2)^2=35.0\ \mathrm{m}</span>; <span data-latex="\mathrm{bhp}=11.9(1.2)^3=20.6\ \mathrm{kW}">\mathrm{bhp}=11.9(1.2)^3=20.6\ \mathrm{kW}</span>. La eficiencia no cambia: <span data-latex="\rho g\dot VH/\mathrm{bhp}=9810(0.048)(35.0)/20\,600=0.80">\rho g\dot VH/\mathrm{bhp}=9810(0.048)(35.0)/20\,600=0.80</span>. Es lo que muestra la simulación de afinidad en su estado inicial.</p></details>
+          <details class="prob"><summary>Un ventilador centrífugo gira a 1750 rpm con <span data-latex="\dot V=0.13">\dot V=0.13</span> m³/s de aire (<span data-latex="\rho=1.20">\rho=1.20</span> kg/m³), <span data-latex="r_2=8">r_2=8</span> cm, <span data-latex="b_2=2.3">b_2=2.3</span> cm, entrada sin prerrotación y <span data-latex="\alpha_2=40°">\alpha_2=40°</span> desde la radial. Halla <span data-latex="H">H</span> y la potencia ideal.</summary><p><span data-latex="\omega=183.3\ \mathrm{rad/s}">\omega=183.3\ \mathrm{rad/s}</span>. <span data-latex="V_{2,n}=0.13/(2\pi\cdot 0.08\cdot 0.023)=11.24\ \mathrm{m/s}">V_{2,n}=0.13/(2\pi\cdot 0.08\cdot 0.023)=11.24\ \mathrm{m/s}</span>; <span data-latex="V_{2,t}=V_{2,n}\tan40°=9.43\ \mathrm{m/s}">V_{2,t}=V_{2,n}\tan40°=9.43\ \mathrm{m/s}</span>. Euler con <span data-latex="V_{1,t}=0">V_{1,t}=0</span>: <span data-latex="H=\omega r_2V_{2,t}/g=183.3(0.08)(9.43)/9.81=14.1\ \mathrm{m}">H=\omega r_2V_{2,t}/g=183.3(0.08)(9.43)/9.81=14.1\ \mathrm{m}</span> de aire (unos 17 mm de agua). <span data-latex="\mathrm{bhp}=\rho g\dot VH=1.20(9.81)(0.13)(14.1)=21.6\ \mathrm{W}">\mathrm{bhp}=\rho g\dot VH=1.20(9.81)(0.13)(14.1)=21.6\ \mathrm{W}</span>.</p></details>
+          <details class="prob"><summary>Agua a 25 °C (<span data-latex="\rho=997">\rho=997</span> kg/m³, <span data-latex="P_v=3.17">P_v=3.17</span> kPa); el depósito está 1.2 m sobre la bomba y la succión pierde 0.9 m. ¿Cavita si <span data-latex="\mathrm{NPSH}_{\mathrm{req}}=4.5">\mathrm{NPSH}_{\mathrm{req}}=4.5</span> m? ¿Y a 80 °C (<span data-latex="\rho=972">\rho=972</span>, <span data-latex="P_v=47.4">P_v=47.4</span> kPa)?</summary><p>25 °C: <span data-latex="(101\,325-3170)/(997\cdot 9.81)=10.04\ \mathrm{m}">(101\,325-3170)/(997\cdot 9.81)=10.04\ \mathrm{m}</span>; <span data-latex="\mathrm{NPSH}_{\mathrm{disp}}=10.04+1.2-0.9=10.3\ \mathrm{m}&gt;4.5">\mathrm{NPSH}_{\mathrm{disp}}=10.04+1.2-0.9=10.3\ \mathrm{m}&gt;4.5</span>: no cavita. 80 °C: <span data-latex="(101\,325-47\,400)/(972\cdot 9.81)=5.66\ \mathrm{m}">(101\,325-47\,400)/(972\cdot 9.81)=5.66\ \mathrm{m}</span>; <span data-latex="\mathrm{NPSH}_{\mathrm{disp}}=5.96\ \mathrm{m}">\mathrm{NPSH}_{\mathrm{disp}}=5.96\ \mathrm{m}</span>, apenas 1.5 m de margen. Si la bomba se instalara 1.5 m por encima del depósito (<span data-latex="z_s=-1.5">z_s=-1.5</span>) el disponible bajaría a 3.3 m y cavitaría.</p></details>
+          <details class="prob"><summary>Un aprovechamiento tiene <span data-latex="H=100">H=100</span> m, <span data-latex="\dot V=50">\dot V=50</span> m³/s y la turbina gira a 180 rpm con <span data-latex="\eta=0.9">\eta=0.9</span>. ¿Qué tipo de turbina conviene?</summary><p><span data-latex="\mathrm{bhp}=0.9(1000)(9.81)(50)(100)=44.1\ \mathrm{MW}">\mathrm{bhp}=0.9(1000)(9.81)(50)(100)=44.1\ \mathrm{MW}</span>; <span data-latex="\omega=18.85\ \mathrm{rad/s}">\omega=18.85\ \mathrm{rad/s}</span>. <span data-latex="N_{St}=\frac{18.85\sqrt{4.41\times10^7}}{\sqrt{1000}\,(981)^{5/4}}=\frac{1.252\times10^5}{31.6\cdot 5.50\times10^3}=0.72" data-display>N_{St}=\frac{18.85\sqrt{4.41\times10^7}}{\sqrt{1000}\,(981)^{5/4}}=\frac{1.252\times10^5}{31.6\cdot 5.50\times10^3}=0.72</span> Está entre 0.3 y 2: una Francis.</p></details>
+        </section>
+      </article>
+      <nav class="sigue" aria-label="Navegación entre capítulos" data-no-subrayar>
+        <a href="cap13.html">← 13. Flujo en canales abiertos</a>
+        <a href="cap15.html">15. Dinámica de fluidos computacional →</a>
+      </nav>
+    </main>
+  </div>
+</body>
+</html>

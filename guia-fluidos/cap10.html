@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <!-- Política de contenido: solo recursos del propio sitio (ver CLAUDE.md, «Endurecimiento del sitio») -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.github.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>10. Soluciones aproximadas de Navier-Stokes · Mecánica de fluidos · Wolfgang Reséndiz</title>
+  <meta name="description" content="Flujo de Stokes, flujo potencial, capa límite y espesores.">
+
+  <!-- Buscadores: dirección principal y vista previa al compartir -->
+  <link rel="canonical" href="https://wolyf.github.io/web/guia-fluidos/cap10.html">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="es_MX">
+  <meta property="og:site_name" content="Wolfgang Reséndiz">
+  <meta property="og:title" content="10. Soluciones aproximadas de Navier-Stokes · Mecánica de fluidos">
+  <meta property="og:description" content="Flujo de Stokes, flujo potencial, capa límite y espesores.">
+  <meta property="og:url" content="https://wolyf.github.io/web/guia-fluidos/cap10.html">
+  <meta property="og:image" content="https://wolyf.github.io/web/img/vista-previa.png">
+
+  <!-- Color de la barra del navegador en celular -->
+  <meta name="theme-color" content="#fafbfd" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#14161a" media="(prefers-color-scheme: dark)">
+
+  <!-- Ícono: la cara de Darwin (zona general) -->
+  <link rel="icon" href="../img/darwin-cara.svg" type="image/svg+xml">
+
+  <!-- KaTeX 0.16.11 (copia local en js/vendor/katex/) y estilos del proyecto -->
+  <link rel="stylesheet" href="../js/vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="css/fluidos.css">
+
+  <!-- Tema y color de acento (zona general): sin defer, para aplicarlos antes de pintar -->
+  <script src="../js/tema.js"></script>
+
+  <!-- Darwin, la gatita del sitio (zona general, no se edita desde aquí) -->
+  <script src="../js/darwin.js" defer></script>
+
+  <!-- KaTeX y scripts del capítulo -->
+  <script src="../js/vendor/katex/katex.min.js" defer></script>
+  <script src="js/core.js" defer></script>
+  <script src="js/cap10.js" defer></script>
+</head>
+<body>
+  <a class="saltar" href="#vista">Saltar al contenido</a>
+
+  <header class="top" data-no-subrayar>
+    <div class="top__barra">
+      <div class="top__izquierda">
+        <a class="brand" href="../index.html">Wolfgang Reséndiz</a>
+        <span class="top__sep" aria-hidden="true">/</span>
+        <a class="guia-marca" href="index.html">Mecánica de fluidos</a>
+      </div>
+      <div class="ajustes">
+        <button class="ajuste" type="button" data-tema-accion="acento" aria-label="Cambiar color de acento">
+          <span class="ajuste__punto"></span>
+        </button>
+        <button class="ajuste" type="button" data-tema-accion="tema" aria-label="Cambiar tema">
+          <svg class="icono-luna" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+          <svg class="icono-sol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        </button>
+      </div>
+    </div>
+    <nav class="caps scroll" id="nav" aria-label="Capítulos"></nav>
+  </header>
+
+  <div class="marco">
+    <aside class="lado" aria-label="Índice de capítulos" data-no-subrayar>
+      <ol id="indice"></ol>
+    </aside>
+
+    <main id="vista" tabindex="-1">
+      <article class="cap" data-cap="10">
+      <header class="cap-head">
+          <p class="num">Capítulo 10</p>
+          <h1>Soluciones aproximadas de la ecuación de Navier–Stokes</h1>
+          <p class="lead">Casi ningún flujo real admite solución exacta de Navier–Stokes, pero en cada región domina un balance distinto. Comparar inercia contra viscosidad con <span data-latex="\mathrm{Re}=\rho VL/\mu">\mathrm{Re}=\rho VL/\mu</span> indica qué términos pueden despreciarse: viscosidad pura (Stokes), inercia pura (Euler, flujo potencial) o una capa delgada donde ambas conviven (capa límite).</p>
+        </header>
+
+        <section>
+          <h2>Adimensionalizar Navier–Stokes dice qué términos se pueden despreciar</h2>
+          <p>Eligiendo escalas características <span data-latex="L">L</span>, <span data-latex="V">V</span>, frecuencia <span data-latex="f">f</span> y salto de presión <span data-latex="P_0-P_\infty">P_0-P_\infty</span>, y absorbiendo la gravedad en la presión modificada <span data-latex="P'=P+\rho g z">P'=P+\rho g z</span> (cuando no hay superficie libre), la ecuación de Navier–Stokes incompresible queda escrita con variables adimensionales de orden unidad (asterisco):</p>
+          <div class="clave"><b>Navier–Stokes adimensional</b><span data-latex="[\mathrm{St}]\,\frac{\partial \vec V^*}{\partial t^*}+(\vec V^*\cdot\nabla^*)\vec V^*=-[\mathrm{Eu}]\,\nabla^*P'^*+\left[\frac{1}{\mathrm{Re}}\right]\nabla^{*2}\vec V^*\tag{10.1}" data-display>[\mathrm{St}]\,\frac{\partial \vec V^*}{\partial t^*}+(\vec V^*\cdot\nabla^*)\vec V^*=-[\mathrm{Eu}]\,\nabla^*P'^*+\left[\frac{1}{\mathrm{Re}}\right]\nabla^{*2}\vec V^*\tag{10.1}</span></div>
+          <dl class="donde">
+            <dt><span data-latex="\vec V^*,\ t^*,\ P'^*">\vec V^*,\ t^*,\ P'^*</span></dt><dd>velocidad (<span data-latex="\vec V/V">\vec V/V</span>), tiempo (<span data-latex="f t">f t</span>) y presión modificada adimensionales</dd>
+            <dt><span data-latex="\mathrm{St}">\mathrm{St}</span></dt><dd>número de Strouhal, <span data-latex="\mathrm{St}=fL/V">\mathrm{St}=fL/V</span>, adimensional</dd>
+            <dt><span data-latex="\mathrm{Eu}">\mathrm{Eu}</span></dt><dd>número de Euler, <span data-latex="\mathrm{Eu}=(P_0-P_\infty)/(\rho V^2)">\mathrm{Eu}=(P_0-P_\infty)/(\rho V^2)</span>, adimensional</dd>
+            <dt><span data-latex="\mathrm{Re}">\mathrm{Re}</span></dt><dd>número de Reynolds, <span data-latex="\mathrm{Re}=\rho VL/\mu">\mathrm{Re}=\rho VL/\mu</span>, adimensional</dd>
+          </dl>
+          <p>Si <span data-latex="\mathrm{Re}\ll 1">\mathrm{Re}\ll 1</span>, el término viscoso domina sobre la inercia; si <span data-latex="\mathrm{Re}\gg 1">\mathrm{Re}\gg 1</span>, ocurre lo contrario en casi todo el dominio, salvo pegado a las paredes donde el no deslizamiento obliga a retener la viscosidad (con superficie libre aparece además gravedad <span data-latex="[\tfrac{1}{\mathrm{Fr}^2}]\vec g^*">[\tfrac{1}{\mathrm{Fr}^2}]\vec g^*</span>, y la semejanza dinámica exige igualar <span data-latex="\mathrm{St, Eu, Fr, Re}">\mathrm{St, Eu, Fr, Re}</span>):</p>
+          <div class="tabla"><table>
+            <thead><tr><th>Aproximación</th><th>Dónde vale</th><th>Qué se desprecia</th><th>Ecuación resultante</th><th>Qué se pierde</th></tr></thead>
+            <tbody>
+              <tr><td>Flujo reptante (Stokes)</td><td><span data-latex="\mathrm{Re}\ll 1">\mathrm{Re}\ll 1</span> en todo el campo</td><td>Inercia (lado izquierdo)</td><td><span data-latex="\nabla P'=\mu\nabla^2\vec V">\nabla P'=\mu\nabla^2\vec V</span></td><td>La densidad desaparece</td></tr>
+              <tr><td>No viscoso (Euler)</td><td><span data-latex="\mathrm{Re}\gg 1">\mathrm{Re}\gg 1</span> lejos de paredes y estelas</td><td>Término viscoso</td><td><span data-latex="\rho\,D\vec V/Dt=-\nabla P'">\rho\,D\vec V/Dt=-\nabla P'</span></td><td>No deslizamiento en paredes</td></tr>
+              <tr><td>Irrotacional (potencial)</td><td>Zonas no viscosas con <span data-latex="\vec\zeta=0">\vec\zeta=0</span></td><td>Viscosidad y vorticidad</td><td><span data-latex="\nabla^2\phi=0">\nabla^2\phi=0</span>, Bernoulli global</td><td>No deslizamiento, estela y arrastre</td></tr>
+              <tr><td>Capa límite</td><td><span data-latex="\mathrm{Re}\gg 1">\mathrm{Re}\gg 1</span>, capa delgada en pared</td><td><span data-latex="\partial^2 u/\partial x^2">\partial^2 u/\partial x^2</span> y ec. en <span data-latex="y">y</span></td><td><span data-latex="u\,u_x+v\,u_y=UU'+\nu u_{yy}">u\,u_x+v\,u_y=UU'+\nu u_{yy}</span></td><td>Falla tras separación del flujo</td></tr>
+            </tbody>
+          </table></div>
+          <div class="nota"><b>Ojo.</b> Una aproximación aplica a una <em>región</em>, no necesariamente a todo el flujo. Alrededor de un ala conviven flujo potencial afuera, capa límite pegada al perfil y estela turbulenta detrás.</div>
+        </section>
+
+        <section>
+          <h2>Con Reynolds muy pequeño la inercia desaparece y con ella la densidad</h2>
+          <p>En flujo reptante (creeping flow, <span data-latex="\mathrm{Re}\ll 1">\mathrm{Re}\ll 1</span>) la presión se equilibra directamente con la viscosidad, cuya escala es <span data-latex="\mu V/L">\mu V/L</span>. Al eliminar la inercia:</p>
+          <div class="clave"><b>Ecuación del flujo reptante</b><span data-latex="\nabla P'=\mu\nabla^2\vec V\qquad\Longrightarrow\qquad F_D=\mathrm{cte}\cdot\mu VL\tag{10.2}" data-display>\nabla P'=\mu\nabla^2\vec V\qquad\Longrightarrow\qquad F_D=\mathrm{cte}\cdot\mu VL\tag{10.2}</span></div>
+          <dl class="donde">
+            <dt><span data-latex="P'">P'</span></dt><dd>presión modificada (<span data-latex="P+\rho g z">P+\rho g z</span>), <span data-latex="\mathrm{Pa}">\mathrm{Pa}</span></dd>
+            <dt><span data-latex="\mu,\ \vec V">\mu,\ \vec V</span></dt><dd>viscosidad dinámica (<span data-latex="\mathrm{Pa\cdot s}">\mathrm{Pa\cdot s}</span>) y campo de velocidad (<span data-latex="\mathrm{m/s}">\mathrm{m/s}</span>)</dd>
+            <dt><span data-latex="F_D,\ L">F_D,\ L</span></dt><dd>fuerza de arrastre (<span data-latex="\mathrm{N}">\mathrm{N}</span>) y escala de tamaño del cuerpo (<span data-latex="\mathrm{m}">\mathrm{m}</span>)</dd>
+          </dl>
+          <p>La densidad <span data-latex="\rho">\rho</span> desaparece de la ecuación. Para una esfera de diámetro <span data-latex="D">D</span>, la solución analítica entrega la constante <span data-latex="3\pi">3\pi</span> (<em>ley de Stokes</em>). Igualando el arrastre con el peso neto (peso menos empuje) se obtiene la velocidad terminal <span data-latex="V_t">V_t</span>:</p>
+          <div class="clave"><b>Ley de Stokes para una esfera</b><span data-latex="\begin{aligned}F_D&amp;=3\pi\mu V D,\qquad C_D=\frac{F_D}{\tfrac{1}{2}\rho V^2(\pi D^2/4)}=\frac{24}{\mathrm{Re}}\\ V_t&amp;=\frac{D^2(\rho_p-\rho)\,g}{18\,\mu}\end{aligned}\tag{10.3}" data-display>\begin{aligned}F_D&amp;=3\pi\mu V D,\qquad C_D=\frac{F_D}{\tfrac{1}{2}\rho V^2(\pi D^2/4)}=\frac{24}{\mathrm{Re}}\\ V_t&amp;=\frac{D^2(\rho_p-\rho)\,g}{18\,\mu}\end{aligned}\tag{10.3}</span></div>
+          <dl class="donde">
+            <dt><span data-latex="F_D,\ C_D">F_D,\ C_D</span></dt><dd>fuerza (<span data-latex="\mathrm{N}">\mathrm{N}</span>) y coeficiente de arrastre de la esfera (adimensional)</dd>
+            <dt><span data-latex="\mu,\ \rho">\mu,\ \rho</span></dt><dd>viscosidad (<span data-latex="\mathrm{Pa\cdot s}">\mathrm{Pa\cdot s}</span>) y densidad (<span data-latex="\mathrm{kg/m^3}">\mathrm{kg/m^3}</span>) del fluido</dd>
+            <dt><span data-latex="D,\ \rho_p">D,\ \rho_p</span></dt><dd>diámetro (<span data-latex="\mathrm{m}">\mathrm{m}</span>) y densidad (<span data-latex="\mathrm{kg/m^3}">\mathrm{kg/m^3}</span>) de la esfera</dd>
+            <dt><span data-latex="V_t,\ g">V_t,\ g</span></dt><dd>velocidad terminal de caída (<span data-latex="\mathrm{m/s}">\mathrm{m/s}</span>) y gravedad (<span data-latex="9.81\ \mathrm{m/s^2}">9.81\ \mathrm{m/s^2}</span>)</dd>
+          </dl>
+          <p>Sin inercia el flujo es instantáneamente reversible: si cesa la fuerza, el cuerpo frena en seco.</p>
+          <div class="sim" id="c10-stokes">
+            <h3>Velocidad terminal de una esfera pequeña</h3>
+            <div class="fig"><svg role="img" aria-label="Coeficiente de arrastre de una esfera contra el número de Reynolds en escala logarítmica"></svg></div>
+            <div class="ctls" data-no-subrayar>
+              <label class="ctl"><span>Diámetro <span data-latex="D">D</span> <b class="c10-val" id="c10-dlab"></b></span><input type="range" name="lD" min="-6" max="-2" step="0.001" value="-4.301"></label>
+              <label class="ctl"><span>Densidad de la partícula <span data-latex="\rho_p">\rho_p</span> <output data-u=" kg/m³"></output></span><input type="range" name="rp" min="1000" max="8000" step="10" value="1240"></label>
+              <label class="ctl"><span>Fluido</span><select name="f"><option value="0">Aire en altura</option><option value="1">Aire a 20 °C</option><option value="2">Agua a 20 °C</option><option value="3">Glicerina a 20 °C</option></select></label>
+              <dl class="lectura">
+                <div><dt><span data-latex="V_t">V_t</span> de Stokes</dt><dd id="c10-vs"></dd></div>
+                <div><dt><span data-latex="V_t">V_t</span> real</dt><dd id="c10-vr"></dd></div>
+                <div><dt><span data-latex="\mathrm{Re}">\mathrm{Re}</span> real</dt><dd id="c10-re"></dd></div>
+                <div><dt>Error de Stokes</dt><dd id="c10-er"></dd></div>
+              </dl>
+            </div>
+            <p class="pie">Compara <span data-latex="C_D=24/\mathrm{Re}">C_D=24/\mathrm{Re}</span> (azul) frente a la correlación empírica de White <span data-latex="C_D=24/\mathrm{Re}+6/(1+\sqrt{\mathrm{Re}})+0.4">C_D=24/\mathrm{Re}+6/(1+\sqrt{\mathrm{Re}})+0.4</span> (curva negra) resolviendo <span data-latex="V_t">V_t</span> por bisección. Zona verde: <span data-latex="\mathrm{Re}&lt;1">\mathrm{Re}&lt;1</span>.</p>
+          </div>
+          <div class="nota"><b>Regla práctica.</b> Aunque Stokes se deduce para <span data-latex="\mathrm{Re}\ll 1">\mathrm{Re}\ll 1</span>, su error es menor al <span data-latex="10\,\%">10\,\%</span> hasta <span data-latex="\mathrm{Re}\approx 1">\mathrm{Re}\approx 1</span>. Ceniza volcánica de <span data-latex="50\ \mu\mathrm{m}">50\ \mu\mathrm{m}</span> en aire (<span data-latex="\mathrm{Re}\approx 0.3">\mathrm{Re}\approx 0.3</span>) cumple bien; un grano de arena de <span data-latex="1\ \mathrm{mm}">1\ \mathrm{mm}</span> en agua (<span data-latex="\mathrm{Re}\sim 100">\mathrm{Re}\sim 100</span>) ya no.</div>
+        </section>
+
+        <section>
+          <h2>Lejos de las paredes manda la inercia: Euler y flujo irrotacional</h2>
+          <p>Con <span data-latex="\mathrm{Re}\gg 1">\mathrm{Re}\gg 1</span> y fuera de capas límite y estelas, la fricción se desprecia y Navier–Stokes se reduce a la <em>ecuación de Euler</em>. Al bajar el orden de la EDP se pierde la condición de no deslizamiento: solo se exige impermeabilidad en las paredes (<span data-latex="\vec V\cdot\vec n=0">\vec V\cdot\vec n=0</span>).</p>
+          <div class="clave"><b>Ecuación de Euler (flujo no viscoso)</b><span data-latex="\rho\left[\frac{\partial \vec V}{\partial t}+(\vec V\cdot\nabla)\vec V\right]=-\nabla P+\rho\vec g\tag{10.4}" data-display>\rho\left[\frac{\partial \vec V}{\partial t}+(\vec V\cdot\nabla)\vec V\right]=-\nabla P+\rho\vec g\tag{10.4}</span></div>
+          <dl class="donde">
+            <dt><span data-latex="\rho,\ \vec V">\rho,\ \vec V</span></dt><dd>densidad (<span data-latex="\mathrm{kg/m^3}">\mathrm{kg/m^3}</span>) y campo de velocidad (<span data-latex="\mathrm{m/s}">\mathrm{m/s}</span>)</dd>
+            <dt><span data-latex="P,\ \vec g">P,\ \vec g</span></dt><dd>presión (<span data-latex="\mathrm{Pa}">\mathrm{Pa}</span>) y vector gravedad (<span data-latex="\mathrm{m/s^2}">\mathrm{m/s^2}</span>)</dd>
+          </dl>
+          <p>Si el flujo además es estacionario e <em>irrotacional</em> (<span data-latex="\vec\zeta=\nabla\times\vec V=0">\vec\zeta=\nabla\times\vec V=0</span>), la constante de Bernoulli es idéntica en todo el dominio y la velocidad deriva de un potencial escalar <span data-latex="\phi">\phi</span> que, por continuidad (<span data-latex="\nabla\cdot\vec V=0">\nabla\cdot\vec V=0</span>), obedece la ecuación lineal de Laplace:</p>
+          <div class="clave"><b>Flujo potencial</b><span data-latex="\vec V=\nabla\phi,\qquad \nabla^2\phi=0\qquad\text{y en 2D:}\quad \nabla^2\psi=0,\quad u=\frac{\partial\psi}{\partial y},\quad v=-\frac{\partial\psi}{\partial x}\tag{10.5}" data-display>\vec V=\nabla\phi,\qquad \nabla^2\phi=0\qquad\text{y en 2D:}\quad \nabla^2\psi=0,\quad u=\frac{\partial\psi}{\partial y},\quad v=-\frac{\partial\psi}{\partial x}\tag{10.5}</span></div>
+          <dl class="donde">
+            <dt><span data-latex="\phi,\ \psi">\phi,\ \psi</span></dt><dd>potencial de velocidad y función de corriente 2D, <span data-latex="\mathrm{m^2/s}">\mathrm{m^2/s}</span></dd>
+            <dt><span data-latex="u,\ v">u,\ v</span></dt><dd>componentes cartesianas de la velocidad, <span data-latex="\mathrm{m/s}">\mathrm{m/s}</span></dd>
+          </dl>
+          <p>El cálculo queda desacoplado: primero se resuelve la cinemática con <span data-latex="\nabla^2\phi=0">\nabla^2\phi=0</span>, y luego se halla la presión con <span data-latex="P+\tfrac{1}{2}\rho V^2=\mathrm{cte}">P+\tfrac{1}{2}\rho V^2=\mathrm{cte}</span>. Equipotenciales (<span data-latex="\phi=\mathrm{cte}">\phi=\mathrm{cte}</span>) y líneas de corriente (<span data-latex="\psi=\mathrm{cte}">\psi=\mathrm{cte}</span>) se cortan siempre en ángulo recto. (Un flujo no viscoso pero rotacional, como la rotación de cuerpo rígido <span data-latex="\vec\zeta=2\vec\omega">\vec\zeta=2\vec\omega</span>, cumple Euler pero su constante de Bernoulli cambia entre líneas de corriente.)</p>
+        </section>
+
+        <section>
+          <h2>Como Laplace es lineal, los flujos potenciales se suman</h2>
+          <p>Por linealidad de <span data-latex="\nabla^2\psi=0">\nabla^2\psi=0</span>, la suma de soluciones también es solución. Combinando cuatro flujos elementales en coordenadas polares (<span data-latex="r,\theta">r,\theta</span>) se modelan cuerpos completos, sustituyendo cualquier línea de corriente por una pared sólida:</p>
+          <div class="clave"><b>Bloques elementales de flujo potencial (2D)</b><span data-latex="\begin{aligned}\psi_{\mathrm{unif}}&amp;=V_\infty r\sin\theta, &amp; \psi_{\mathrm{fuente}}&amp;=\frac{\dot V/L}{2\pi}\,\theta\\ \psi_{\mathrm{doblete}}&amp;=-\frac{K\sin\theta}{r}, &amp; \psi_{\text{vórtice}}&amp;=-\frac{\Gamma}{2\pi}\ln r\end{aligned}\tag{10.6}" data-display>\begin{aligned}\psi_{\mathrm{unif}}&amp;=V_\infty r\sin\theta, &amp; \psi_{\mathrm{fuente}}&amp;=\frac{\dot V/L}{2\pi}\,\theta\\ \psi_{\mathrm{doblete}}&amp;=-\frac{K\sin\theta}{r}, &amp; \psi_{\text{vórtice}}&amp;=-\frac{\Gamma}{2\pi}\ln r\end{aligned}\tag{10.6}</span></div>
+          <dl class="donde">
+            <dt><span data-latex="V_\infty">V_\infty</span></dt><dd>velocidad uniforme de la corriente libre, <span data-latex="\mathrm{m/s}">\mathrm{m/s}</span></dd>
+            <dt><span data-latex="\dot V/L">\dot V/L</span></dt><dd>intensidad de fuente (<span data-latex="&gt;0">&gt;0</span>) o sumidero (<span data-latex="&lt;0">&lt;0</span>) por unidad de longitud, <span data-latex="\mathrm{m^2/s}">\mathrm{m^2/s}</span></dd>
+            <dt><span data-latex="K">K</span></dt><dd>intensidad del doblete (<span data-latex="K=V_\infty a^2">K=V_\infty a^2</span> para cilindro de radio <span data-latex="a">a</span>), <span data-latex="\mathrm{m^3/s}">\mathrm{m^3/s}</span></dd>
+            <dt><span data-latex="\Gamma">\Gamma</span></dt><dd>circulación del vórtice (<span data-latex="\Gamma&gt;0">\Gamma&gt;0</span> es antihorario en (10.6), <span data-latex="u_\theta=-\partial\psi/\partial r=+\frac{\Gamma}{2\pi r}">u_\theta=-\partial\psi/\partial r=+\frac{\Gamma}{2\pi r}</span>), <span data-latex="\mathrm{m^2/s}">\mathrm{m^2/s}</span></dd>
+          </dl>
+          <p>Superponiendo corriente uniforme, doblete (<span data-latex="K=V_\infty a^2">K=V_\infty a^2</span>) y un vórtice en sentido <b>horario</b> (signo opuesto en <span data-latex="\Gamma">\Gamma</span> para desviar la corriente hacia abajo y generar sustentación hacia arriba) resulta el cilindro de radio <span data-latex="a">a</span> con circulación:</p>
+          <div class="clave"><b>Cilindro circular con circulación</b><span data-latex="\psi=V_\infty\sin\theta\left(r-\frac{a^2}{r}\right)+\frac{\Gamma}{2\pi}\ln\frac{r}{a},\qquad u_\theta\big|_{r=a}=-2V_\infty\sin\theta-\frac{\Gamma}{2\pi a}\tag{10.7}" data-display>\psi=V_\infty\sin\theta\left(r-\frac{a^2}{r}\right)+\frac{\Gamma}{2\pi}\ln\frac{r}{a},\qquad u_\theta\big|_{r=a}=-2V_\infty\sin\theta-\frac{\Gamma}{2\pi a}\tag{10.7}</span></div>
+          <dl class="donde">
+            <dt><span data-latex="a,\ r,\ \theta">a,\ r,\ \theta</span></dt><dd>radio del cilindro (<span data-latex="\mathrm{m}">\mathrm{m}</span>) y coordenadas polares (<span data-latex="\mathrm{m}">\mathrm{m}</span>, <span data-latex="\mathrm{rad}">\mathrm{rad}</span>)</dd>
+            <dt><span data-latex="u_\theta|_{r=a}">u_\theta|_{r=a}</span></dt><dd>velocidad tangencial sobre la superficie del cilindro, <span data-latex="\mathrm{m/s}">\mathrm{m/s}</span></dd>
+            <dt><span data-latex="V_\infty,\ \Gamma">V_\infty,\ \Gamma</span></dt><dd>corriente libre (<span data-latex="\mathrm{m/s}">\mathrm{m/s}</span>) y circulación (<span data-latex="\mathrm{m^2/s}">\mathrm{m^2/s}</span>)</dd>
+          </dl>
+          <p>Sin circulación (<span data-latex="\Gamma=0">\Gamma=0</span>), el reparto simétrico de presión (<span data-latex="C_p=1-4\sin^2\theta">C_p=1-4\sin^2\theta</span>) da fuerza neta cero. Con circulación, los puntos de estancamiento descienden a <span data-latex="\sin\theta=-\Gamma/(4\pi V_\infty a)">\sin\theta=-\Gamma/(4\pi V_\infty a)</span> y surge la sustentación de Kutta–Joukowski <span data-latex="F_L=\rho V_\infty\Gamma">F_L=\rho V_\infty\Gamma</span> por unidad de envergadura, aunque el arrastre potencial siga siendo nulo.</p>
+          <div class="sim" id="c10-pot">
+            <h3>Superposición de flujos potenciales</h3>
+            <div class="fig alta"><canvas role="img" aria-label="Líneas de corriente del flujo potencial elegido"></canvas></div>
+            <div class="ctls" data-no-subrayar>
+              <label class="ctl"><span>Configuración</span><select name="cfg"><option value="0">Uniforme + fuente (semicuerpo)</option><option value="1">Uniforme + fuente + sumidero (óvalo)</option><option value="2" selected>Uniforme + doblete (cilindro)</option><option value="3">Cilindro + vórtice</option></select></label>
+              <label class="ctl"><span>Velocidad <span data-latex="V_\infty">V_\infty</span> <output data-u=" m/s"></output></span><input type="range" name="V" min="1" max="20" step="0.5" value="10"></label>
+              <label class="ctl" data-c="01"><span>Intensidad <span data-latex="\dot V/L">\dot V/L</span> <output data-u=" m²/s"></output></span><input type="range" name="m" min="2" max="80" step="1" value="25"></label>
+              <label class="ctl" data-c="23"><span>Radio <span data-latex="a">a</span> <output data-u=" m"></output></span><input type="range" name="a" min="0.3" max="1.4" step="0.05" value="0.8"></label>
+              <label class="ctl" data-c="3"><span>Circulación <span data-latex="\Gamma">\Gamma</span> <output data-u=" m²/s"></output></span><input type="range" name="G" min="-200" max="200" step="5" value="60"></label>
+              <dl class="lectura">
+                <div><dt id="c10-t1">Estancamiento</dt><dd id="c10-p1"></dd></div>
+                <div><dt id="c10-t2">Tamaño</dt><dd id="c10-p2"></dd></div>
+                <div><dt>Fuerza por metro (aire)</dt><dd id="c10-p3"></dd></div>
+              </dl>
+            </div>
+            <p class="pie">Traza contornos de la suma <span data-latex="\psi(x,y)">\psi(x,y)</span> por cuadrados marchantes; en naranja, la línea divisoria del cuerpo y los puntos de estancamiento (<span data-latex="\vec V=0">\vec V=0</span>). En el óvalo, fuente y sumidero están en <span data-latex="x=\mp 1\ \mathrm{m}">x=\mp 1\ \mathrm{m}</span>. (Incluye semicuerpo y óvalo de Rankine, y cilindro con circulación horaria <span data-latex="+\Gamma">+\Gamma</span> con <span data-latex="F_L=\rho V_\infty\Gamma">F_L=\rho V_\infty\Gamma</span>; en 3D también existen flujos axisimétricos con <span data-latex="\nabla^2\psi\neq 0">\nabla^2\psi\neq 0</span> y el método de imágenes cerca de una pared.)</p>
+          </div>
+          <div class="nota"><b>Paradoja de d'Alembert.</b> En flujo potencial estacionario todo cuerpo cerrado sufre arrastre cero. El arrastre real nace en la capa límite por fricción y por separación en la cara posterior.</div>
+        </section>
+
+        <section>
+          <h2>Junto a la pared, la viscosidad sobrevive en una capa delgada</h2>
+          <p>Prandtl (1904) unió ambos mundos: a <span data-latex="\mathrm{Re}\gg 1">\mathrm{Re}\gg 1</span>, la viscosidad actúa únicamente dentro de una <em>capa límite</em> (boundary layer) delgada de espesor <span data-latex="\delta\ll L">\delta\ll L</span>. Comparando inercia (<span data-latex="U^2/L">U^2/L</span>) con difusión viscosa (<span data-latex="\nu U/\delta^2">\nu U/\delta^2</span>) resulta la escala <span data-latex="\delta/L\sim \mathrm{Re}_L^{-1/2}">\delta/L\sim \mathrm{Re}_L^{-1/2}</span>, y Navier–Stokes se simplifica en 2D estacionario a:</p>
+          <div class="clave"><b>Ecuaciones de capa límite de Prandtl</b><span data-latex="\begin{aligned}\frac{\delta}{L}&amp;\sim\frac{1}{\sqrt{\mathrm{Re}_L}}, &amp; \frac{\partial u}{\partial x}+\frac{\partial v}{\partial y}&amp;=0, &amp; \frac{\partial P}{\partial y}&amp;=0\\ u\frac{\partial u}{\partial x}+v\frac{\partial u}{\partial y}&amp;=U\frac{dU}{dx}+\nu\frac{\partial^2 u}{\partial y^2}\end{aligned}\tag{10.8}" data-display>\begin{aligned}\frac{\delta}{L}&amp;\sim\frac{1}{\sqrt{\mathrm{Re}_L}}, &amp; \frac{\partial u}{\partial x}+\frac{\partial v}{\partial y}&amp;=0, &amp; \frac{\partial P}{\partial y}&amp;=0\\ u\frac{\partial u}{\partial x}+v\frac{\partial u}{\partial y}&amp;=U\frac{dU}{dx}+\nu\frac{\partial^2 u}{\partial y^2}\end{aligned}\tag{10.8}</span></div>
+          <dl class="donde">
+            <dt><span data-latex="\delta,\ L">\delta,\ L</span></dt><dd>espesor local de la capa límite y longitud característica en <span data-latex="x">x</span>, <span data-latex="\mathrm{m}">\mathrm{m}</span></dd>
+            <dt><span data-latex="U(x)">U(x)</span></dt><dd>velocidad del flujo exterior (potencial) justo fuera de la capa límite, <span data-latex="\mathrm{m/s}">\mathrm{m/s}</span></dd>
+            <dt><span data-latex="\nu">\nu</span></dt><dd>viscosidad cinemática del fluido, <span data-latex="\mathrm{m^2/s}">\mathrm{m^2/s}</span></dd>
+            <dt><span data-latex="\mathrm{Re}_L">\mathrm{Re}_L</span></dt><dd>número de Reynolds basado en <span data-latex="L">L</span> (<span data-latex="U L/\nu">U L/\nu</span>), adimensional</dd>
+          </dl>
+          <p>Como <span data-latex="\partial P/\partial y=0">\partial P/\partial y=0</span>, la presión exterior se transmite intacta a la pared: <span data-latex="-\frac{1}{\rho}\frac{dP}{dx}=U\frac{dU}{dx}">-\frac{1}{\rho}\frac{dP}{dx}=U\frac{dU}{dx}</span>.</p>
+          <p>Sobre una placa plana (<span data-latex="dU/dx=0">dU/dx=0</span>), Blasius colapsó las variables mediante <span data-latex="\eta=y\sqrt{U/(\nu x)}">\eta=y\sqrt{U/(\nu x)}</span> y <span data-latex="u/U=f'(\eta)">u/U=f'(\eta)</span>, reduciendo la EDP a una EDO ordinaria resuelta por método de disparo:</p>
+          <div class="clave"><b>Ecuación de Blasius (placa plana laminar)</b><span data-latex="f'''+\frac{1}{2}f f''=0,\qquad f(0)=f'(0)=0,\quad f'(\infty)=1\ \Longrightarrow\ f''(0)\approx 0.332\tag{10.9}" data-display>f'''+\frac{1}{2}f f''=0,\qquad f(0)=f'(0)=0,\quad f'(\infty)=1\ \Longrightarrow\ f''(0)\approx 0.332\tag{10.9}</span></div>
+          <dl class="donde">
+            <dt><span data-latex="\eta">\eta</span></dt><dd>coordenada de semejanza, <span data-latex="\eta=y\sqrt{U/(\nu x)}">\eta=y\sqrt{U/(\nu x)}</span>, adimensional</dd>
+            <dt><span data-latex="f(\eta),\ f'(\eta)">f(\eta),\ f'(\eta)</span></dt><dd>función de corriente adimensional y perfil de velocidad <span data-latex="u/U">u/U</span>, adimensionales</dd>
+          </dl>
+          <div class="nota"><b>Límites y separación.</b> La teoría falla cuando <span data-latex="\mathrm{Re}">\mathrm{Re}</span> no es alto o bajo un gradiente de presión adverso (<span data-latex="dP/dx&gt;0">dP/dx&gt;0</span>): como <span data-latex="\left.\partial^2 u/\partial y^2\right|_{y=0}=\frac{1}{\mu}\frac{dP}{dx}&gt;0">\left.\partial^2 u/\partial y^2\right|_{y=0}=\frac{1}{\mu}\frac{dP}{dx}&gt;0</span>, el perfil desarrolla un punto de inflexión hasta anular <span data-latex="\left.\partial u/\partial y\right|_w=0">\left.\partial u/\partial y\right|_w=0</span> y desprenderse de la pared (<em>separación</em>).</div>
+        </section>
+
+        <section>
+          <h2>Los espesores crecen como la raíz de x en laminar y casi linealmente en turbulento</h2>
+          <p>Además de <span data-latex="\delta_{99}">\delta_{99}</span> (donde <span data-latex="u=0.99U">u=0.99U</span>), se usan el <em>espesor de desplazamiento</em> <span data-latex="\delta^*">\delta^*</span> (desvío de las líneas exteriores por déficit de caudal) y el <em>espesor de cantidad de movimiento</em> <span data-latex="\theta">\theta</span> (déficit de momento ligado a la fricción local <span data-latex="C_{f,x}">C_{f,x}</span>):</p>
+          <div class="clave"><b>Espesores de capa límite y fricción local</b><span data-latex="\delta^*=\int_0^\infty\left(1-\frac{u}{U}\right)dy,\qquad \theta=\int_0^\infty\frac{u}{U}\left(1-\frac{u}{U}\right)dy,\qquad C_{f,x}=\frac{\tau_w}{\tfrac{1}{2}\rho U^2}\tag{10.10}" data-display>\delta^*=\int_0^\infty\left(1-\frac{u}{U}\right)dy,\qquad \theta=\int_0^\infty\frac{u}{U}\left(1-\frac{u}{U}\right)dy,\qquad C_{f,x}=\frac{\tau_w}{\tfrac{1}{2}\rho U^2}\tag{10.10}</span></div>
+          <dl class="donde">
+            <dt><span data-latex="\delta^*,\ \theta">\delta^*,\ \theta</span></dt><dd>espesores de desplazamiento y de cantidad de movimiento, <span data-latex="\mathrm{m}">\mathrm{m}</span></dd>
+            <dt><span data-latex="C_{f,x},\ \tau_w">C_{f,x},\ \tau_w</span></dt><dd>coeficiente local de fricción (adimensional) y esfuerzo cortante en la pared (<span data-latex="\mathrm{Pa}">\mathrm{Pa}</span>)</dd>
+            <dt><span data-latex="u,\ U">u,\ U</span></dt><dd>velocidad dentro de la capa límite y velocidad de corriente libre, <span data-latex="\mathrm{m/s}">\mathrm{m/s}</span></dd>
+          </dl>
+          <p>La transición a turbulencia sobre placa plana lisa ocurre entre <span data-latex="\mathrm{Re}_x\approx 10^5">\mathrm{Re}_x\approx 10^5</span> y <span data-latex="3\times 10^6">3\times 10^6</span>, tomando <span data-latex="\mathrm{Re}_{x,\mathrm{cr}}=5\times 10^5">\mathrm{Re}_{x,\mathrm{cr}}=5\times 10^5</span> como valor típico de ingeniería:</p>
+          <div class="tabla"><table>
+            <thead><tr><th>Placa plana lisa</th><th>Laminar (Blasius, exacto)</th><th>Turbulento (perfil <span data-latex="1/7">1/7</span> + tubo liso)</th></tr></thead>
+            <tbody>
+              <tr><td>Espesor <span data-latex="\delta/x">\delta/x</span></td><td><span data-latex="4.91/\sqrt{\mathrm{Re}_x}">4.91/\sqrt{\mathrm{Re}_x}</span></td><td><span data-latex="0.38/\mathrm{Re}_x^{1/5}">0.38/\mathrm{Re}_x^{1/5}</span></td></tr>
+              <tr><td>Desplazamiento <span data-latex="\delta^*/x">\delta^*/x</span></td><td><span data-latex="1.72/\sqrt{\mathrm{Re}_x}">1.72/\sqrt{\mathrm{Re}_x}</span></td><td><span data-latex="0.048/\mathrm{Re}_x^{1/5}">0.048/\mathrm{Re}_x^{1/5}</span></td></tr>
+              <tr><td>Cantidad de movimiento <span data-latex="\theta/x">\theta/x</span></td><td><span data-latex="0.664/\sqrt{\mathrm{Re}_x}">0.664/\sqrt{\mathrm{Re}_x}</span></td><td><span data-latex="0.037/\mathrm{Re}_x^{1/5}">0.037/\mathrm{Re}_x^{1/5}</span></td></tr>
+              <tr><td>Fricción local <span data-latex="C_{f,x}">C_{f,x}</span></td><td><span data-latex="0.664/\sqrt{\mathrm{Re}_x}">0.664/\sqrt{\mathrm{Re}_x}</span></td><td><span data-latex="0.059/\mathrm{Re}_x^{1/5}">0.059/\mathrm{Re}_x^{1/5}</span></td></tr>
+            </tbody>
+          </table></div>
+          <div class="sim" id="c10-capa">
+            <h3>Capa límite sobre una placa plana</h3>
+            <div class="fig alta"><svg role="img" aria-label="Crecimiento de los espesores de capa límite a lo largo de la placa y perfil de velocidad en la posición elegida"></svg></div>
+            <div class="ctls" data-no-subrayar>
+              <label class="ctl"><span>Fluido</span><select name="f"><option value="0">Aire a 20 °C</option><option value="1">Agua a 20 °C</option></select></label>
+              <label class="ctl"><span>Velocidad <span data-latex="U">U</span> <output data-u=" m/s"></output></span><input type="range" name="U" min="0.5" max="30" step="0.5" value="10"></label>
+              <label class="ctl"><span>Posición <span data-latex="x">x</span> <output data-u=" m"></output></span><input type="range" name="x" min="0.05" max="3" step="0.05" value="0.5"></label>
+              <dl class="lectura">
+                <div><dt><span data-latex="\mathrm{Re}_x">\mathrm{Re}_x</span></dt><dd id="c10-rx"></dd></div>
+                <div><dt>Régimen</dt><dd id="c10-rg"></dd></div>
+                <div><dt><span data-latex="\delta">\delta</span></dt><dd id="c10-dd"></dd></div>
+                <div><dt><span data-latex="\delta^*">\delta^*</span></dt><dd id="c10-ds"></dd></div>
+                <div><dt><span data-latex="\theta">\theta</span></dt><dd id="c10-th"></dd></div>
+                <div><dt><span data-latex="\tau_w">\tau_w</span></dt><dd id="c10-tw"></dd></div>
+                <div><dt><span data-latex="f''(0)">f''(0)</span> por disparo</dt><dd id="c10-fp"></dd></div>
+              </dl>
+            </div>
+            <p class="pie">Integra la EDO de Blasius (10.9) con RK4 y busca <span data-latex="f''(0)">f''(0)</span> por bisección al iniciar (azul: laminar). En naranja, correlaciones turbulentas y perfil <span data-latex="(y/\delta)^{1/7}">(y/\delta)^{1/7}</span>.</p>
+          </div>
+          <p>Para capas turbulentas existen también la <em>ley logarítmica</em> <span data-latex="u^+=\frac{1}{\kappa}\ln y^+ + B">u^+=\frac{1}{\kappa}\ln y^+ + B</span> (<span data-latex="\kappa=0.40">\kappa=0.40</span>, <span data-latex="B=5.0">B=5.0</span>, con <span data-latex="u_*=\sqrt{\tau_w/\rho}">u_*=\sqrt{\tau_w/\rho}</span> y <span data-latex="y^+=y u_*/\nu">y^+=y u_*/\nu</span>) y la <em>ley de pared de Spalding</em>, continua desde la subcapa viscosa hasta la zona logarítmica: <span data-latex="\frac{yu_*}{\nu}=u^++e^{-\kappa B}\big[e^{\kappa u^+}-1-\kappa u^+-\tfrac{(\kappa u^+)^2}{2}-\tfrac{(\kappa u^+)^3}{6}\big]">\frac{yu_*}{\nu}=u^++e^{-\kappa B}\big[e^{\kappa u^+}-1-\kappa u^+-\tfrac{(\kappa u^+)^2}{2}-\tfrac{(\kappa u^+)^3}{6}\big]</span>. El <em>factor de forma</em> <span data-latex="H=\delta^*/\theta">H=\delta^*/\theta</span> mide cuán lleno está el perfil (<span data-latex="2.59">2.59</span> laminar, <span data-latex="\approx 1.29">\approx 1.29</span> turbulento).</p>
+          <p>Integrando la ecuación de capa límite a través de <span data-latex="y">y</span> se obtiene la <em>ecuación integral de Kármán</em>, válida tanto en laminar como en turbulento incluso con <span data-latex="dU/dx\neq 0">dU/dx\neq 0</span>:</p>
+          <div class="clave"><b>Ecuación integral de Kármán</b><span data-latex="\frac{d}{dx}\left(U^2\theta\right)+U\frac{dU}{dx}\,\delta^*=\frac{\tau_w}{\rho}\qquad\xrightarrow{dU/dx=0}\qquad C_{f,x}=2\frac{d\theta}{dx}\tag{10.11}" data-display>\frac{d}{dx}\left(U^2\theta\right)+U\frac{dU}{dx}\,\delta^*=\frac{\tau_w}{\rho}\qquad\xrightarrow{dU/dx=0}\qquad C_{f,x}=2\frac{d\theta}{dx}\tag{10.11}</span></div>
+          <dl class="donde">
+            <dt><span data-latex="U(x),\ \rho">U(x),\ \rho</span></dt><dd>velocidad exterior (<span data-latex="\mathrm{m/s}">\mathrm{m/s}</span>) y densidad (<span data-latex="\mathrm{kg/m^3}">\mathrm{kg/m^3}</span>)</dd>
+            <dt><span data-latex="\theta,\ \delta^*">\theta,\ \delta^*</span></dt><dd>espesores de cantidad de movimiento y desplazamiento, <span data-latex="\mathrm{m}">\mathrm{m}</span></dd>
+            <dt><span data-latex="\tau_w,\ C_{f,x}">\tau_w,\ C_{f,x}</span></dt><dd>esfuerzo cortante en la pared (<span data-latex="\mathrm{Pa}">\mathrm{Pa}</span>) y coeficiente de fricción local (adimensional)</dd>
+          </dl>
+          <div class="nota"><b>Intuición.</b> La capa turbulenta es mucho más gruesa y más llena junto a la pared que la laminar a la misma <span data-latex="x">x</span>: por eso produce mayor gradiente en la pared y mayor arrastre por fricción.</div>
+        </section>
+
+        <section class="resumen">
+          <h2>Lo esencial</h2>
+          <ul>
+            <li>Adimensionalizar Navier–Stokes deja <span data-latex="1/\mathrm{Re}">1/\mathrm{Re}</span> frente al término viscoso: <span data-latex="\mathrm{Re}">\mathrm{Re}</span> decide qué término domina.</li>
+            <li>Flujo reptante (<span data-latex="\mathrm{Re}\ll 1">\mathrm{Re}\ll 1</span>): <span data-latex="\nabla P'=\mu\nabla^2\vec V">\nabla P'=\mu\nabla^2\vec V</span>; esfera de Stokes <span data-latex="F_D=3\pi\mu VD">F_D=3\pi\mu VD</span>, <span data-latex="C_D=24/\mathrm{Re}">C_D=24/\mathrm{Re}</span>, <span data-latex="V_t=D^2(\rho_p-\rho)g/(18\mu)">V_t=D^2(\rho_p-\rho)g/(18\mu)</span>.</li>
+            <li>Euler: Navier–Stokes sin viscosidad; si además <span data-latex="\vec\zeta=0">\vec\zeta=0</span> (irrotacional), <span data-latex="\vec V=\nabla\phi">\vec V=\nabla\phi</span> con <span data-latex="\nabla^2\phi=\nabla^2\psi=0">\nabla^2\phi=\nabla^2\psi=0</span>.</li>
+            <li>Cilindro potencial: <span data-latex="K=V_\infty a^2">K=V_\infty a^2</span>, <span data-latex="C_p=1-4\sin^2\theta">C_p=1-4\sin^2\theta</span>; con circulación <span data-latex="F_L=\rho V_\infty\Gamma">F_L=\rho V_\infty\Gamma</span> y arrastre nulo (d'Alembert).</li>
+            <li>Capa límite: <span data-latex="\delta/L\sim \mathrm{Re}_L^{-1/2}">\delta/L\sim \mathrm{Re}_L^{-1/2}</span>, <span data-latex="\partial P/\partial y=0">\partial P/\partial y=0</span> (presión impuesta por el flujo exterior).</li>
+            <li>Blasius laminar: <span data-latex="f'''+\tfrac{1}{2}ff''=0">f'''+\tfrac{1}{2}ff''=0</span>, <span data-latex="\delta/x=4.91/\sqrt{\mathrm{Re}_x}">\delta/x=4.91/\sqrt{\mathrm{Re}_x}</span>, <span data-latex="\delta^*/x=1.72/\sqrt{\mathrm{Re}_x}">\delta^*/x=1.72/\sqrt{\mathrm{Re}_x}</span>, <span data-latex="\theta/x=C_{f,x}=0.664/\sqrt{\mathrm{Re}_x}">\theta/x=C_{f,x}=0.664/\sqrt{\mathrm{Re}_x}</span>.</li>
+            <li>Turbulento (<span data-latex="\mathrm{Re}_x&gt;5\times 10^5">\mathrm{Re}_x&gt;5\times 10^5</span>): <span data-latex="\delta/x\approx 0.38\,\mathrm{Re}_x^{-1/5}">\delta/x\approx 0.38\,\mathrm{Re}_x^{-1/5}</span>, <span data-latex="C_{f,x}\approx 0.059\,\mathrm{Re}_x^{-1/5}">C_{f,x}\approx 0.059\,\mathrm{Re}_x^{-1/5}</span>.</li>
+            <li>Integral de Kármán: <span data-latex="\frac{d}{dx}(U^2\theta)+U(dU/dx)\delta^*=\tau_w/\rho">\frac{d}{dx}(U^2\theta)+U(dU/dx)\delta^*=\tau_w/\rho</span>; en placa plana <span data-latex="C_{f,x}=2\,d\theta/dx">C_{f,x}=2\,d\theta/dx</span>.</li>
+          </ul>
+          <h3>Errores típicos</h3>
+          <ul>
+            <li>Aplicar Stokes sin verificar después que <span data-latex="\mathrm{Re}=\rho V_t D/\mu\lesssim 1">\mathrm{Re}=\rho V_t D/\mu\lesssim 1</span>.</li>
+            <li>Exigir no deslizamiento a una solución de Euler o flujo potencial.</li>
+            <li>Calcular <span data-latex="\mathrm{Re}_x">\mathrm{Re}_x</span> con la longitud total de la placa en vez de la distancia local <span data-latex="x">x</span>.</li>
+          </ul>
+          <h3>Comprueba</h3>
+          <details class="prob"><summary>Una gota de niebla (<span data-latex="D=10\ \mu\mathrm{m}">D=10\ \mu\mathrm{m}</span>) cae en aire a <span data-latex="20\ ^\circ\mathrm{C}">20\ ^\circ\mathrm{C}</span> (<span data-latex="\mu=1.825\times 10^{-5}\ \mathrm{Pa\cdot s}">\mu=1.825\times 10^{-5}\ \mathrm{Pa\cdot s}</span>). ¿Velocidad terminal? ¿Vale Stokes?</summary>
+            <p><span data-latex="V_t=\dfrac{D^2(\rho_p-\rho)g}{18\mu}=\dfrac{(10^{-5})^2(998-1.2)(9.81)}{18(1.825\times 10^{-5})}=2.98\times 10^{-3}\ \mathrm{m/s}\approx 3\ \mathrm{mm/s}">V_t=\dfrac{D^2(\rho_p-\rho)g}{18\mu}=\dfrac{(10^{-5})^2(998-1.2)(9.81)}{18(1.825\times 10^{-5})}=2.98\times 10^{-3}\ \mathrm{m/s}\approx 3\ \mathrm{mm/s}</span>. <span data-latex="\mathrm{Re}=\dfrac{1.204(2.98\times 10^{-3})(10^{-5})}{1.825\times 10^{-5}}\approx 0.002\ll 1">\mathrm{Re}=\dfrac{1.204(2.98\times 10^{-3})(10^{-5})}{1.825\times 10^{-5}}\approx 0.002\ll 1</span>: Stokes es excelente.</p></details>
+          <details class="prob"><summary>Aire a <span data-latex="20\ ^\circ\mathrm{C}">20\ ^\circ\mathrm{C}</span> (<span data-latex="\nu=1.516\times 10^{-5}\ \mathrm{m^2/s}">\nu=1.516\times 10^{-5}\ \mathrm{m^2/s}</span>) fluye a <span data-latex="10\ \mathrm{m/s}">10\ \mathrm{m/s}</span> sobre una placa. Calcula <span data-latex="\delta">\delta</span>, <span data-latex="\delta^*">\delta^*</span>, <span data-latex="\theta">\theta</span> y <span data-latex="\tau_w">\tau_w</span> en <span data-latex="x=0.5\ \mathrm{m}">x=0.5\ \mathrm{m}</span>.</summary>
+            <p><span data-latex="\mathrm{Re}_x=\dfrac{10(0.5)}{1.516\times 10^{-5}}=3.30\times 10^5&lt;5\times 10^5">\mathrm{Re}_x=\dfrac{10(0.5)}{1.516\times 10^{-5}}=3.30\times 10^5&lt;5\times 10^5</span>: laminar (<span data-latex="\sqrt{\mathrm{Re}_x}=574">\sqrt{\mathrm{Re}_x}=574</span>). <span data-latex="\delta=4.91(0.5)/574=4.27\ \mathrm{mm}">\delta=4.91(0.5)/574=4.27\ \mathrm{mm}</span>, <span data-latex="\delta^*=1.72(0.5)/574=1.50\ \mathrm{mm}">\delta^*=1.72(0.5)/574=1.50\ \mathrm{mm}</span>, <span data-latex="\theta=0.664(0.5)/574=0.578\ \mathrm{mm}">\theta=0.664(0.5)/574=0.578\ \mathrm{mm}</span>, <span data-latex="C_{f,x}=1.16\times 10^{-3}">C_{f,x}=1.16\times 10^{-3}</span> y <span data-latex="\tau_w=\tfrac{1}{2}(1.204)(10^2)(1.16\times 10^{-3})=0.070\ \mathrm{Pa}">\tau_w=\tfrac{1}{2}(1.204)(10^2)(1.16\times 10^{-3})=0.070\ \mathrm{Pa}</span>.</p></details>
+          <details class="prob"><summary>Mismo flujo en <span data-latex="x=2\ \mathrm{m}">x=2\ \mathrm{m}</span>. Compara <span data-latex="\delta">\delta</span> y <span data-latex="C_{f,x}">C_{f,x}</span> suponiendo capa laminar y turbulenta.</summary>
+            <p><span data-latex="\mathrm{Re}_x=1.32\times 10^6">\mathrm{Re}_x=1.32\times 10^6</span> (<span data-latex="\mathrm{Re}_x^{1/5}=16.8">\mathrm{Re}_x^{1/5}=16.8</span>, <span data-latex="\sqrt{\mathrm{Re}_x}=1149">\sqrt{\mathrm{Re}_x}=1149</span>). Laminar: <span data-latex="\delta=8.5\ \mathrm{mm}">\delta=8.5\ \mathrm{mm}</span>, <span data-latex="C_{f,x}=5.8\times 10^{-4}">C_{f,x}=5.8\times 10^{-4}</span>. Turbulenta: <span data-latex="\delta=0.38(2)/16.8=45\ \mathrm{mm}">\delta=0.38(2)/16.8=45\ \mathrm{mm}</span>, <span data-latex="C_{f,x}=0.059/16.8=3.5\times 10^{-3}">C_{f,x}=0.059/16.8=3.5\times 10^{-3}</span>.</p></details>
+          <details class="prob"><summary>Un cilindro de radio <span data-latex="a=0.5\ \mathrm{m}">a=0.5\ \mathrm{m}</span> en aire (<span data-latex="\rho=1.204\ \mathrm{kg/m^3}">\rho=1.204\ \mathrm{kg/m^3}</span>) a <span data-latex="V_\infty=10\ \mathrm{m/s}">V_\infty=10\ \mathrm{m/s}</span>. ¿Qué circulación junta ambos puntos de estancamiento abajo y qué sustentación produce?</summary>
+            <p>Se juntan cuando <span data-latex="\sin\theta=-1">\sin\theta=-1</span>, es decir <span data-latex="\Gamma=4\pi V_\infty a=4\pi(10)(0.5)=62.83\ \mathrm{m^2/s}">\Gamma=4\pi V_\infty a=4\pi(10)(0.5)=62.83\ \mathrm{m^2/s}</span>. Entonces <span data-latex="F_L=\rho V_\infty\Gamma=1.204(10)(62.83)=756\ \mathrm{N/m}">F_L=\rho V_\infty\Gamma=1.204(10)(62.83)=756\ \mathrm{N/m}</span>, con arrastre potencial nulo.</p></details>
+        </section>
+      </article>
+      <nav class="sigue" aria-label="Navegación entre capítulos" data-no-subrayar>
+        <a href="cap09.html">← 9. Análisis diferencial</a>
+        <a href="cap11.html">11. Flujo sobre cuerpos: arrastre y sustentación →</a>
+      </nav>
+    </main>
+  </div>
+</body>
+</html>

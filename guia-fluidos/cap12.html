@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <!-- Política de contenido: solo recursos del propio sitio (ver CLAUDE.md, «Endurecimiento del sitio») -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.github.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>12. Flujo compresible · Mecánica de fluidos · Wolfgang Reséndiz</title>
+  <meta name="description" content="Estancamiento, número de Mach, toberas, ondas de choque, flujo de Fanno y Rayleigh.">
+
+  <!-- Buscadores: dirección principal y vista previa al compartir -->
+  <link rel="canonical" href="https://wolyf.github.io/web/guia-fluidos/cap12.html">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="es_MX">
+  <meta property="og:site_name" content="Wolfgang Reséndiz">
+  <meta property="og:title" content="12. Flujo compresible · Mecánica de fluidos">
+  <meta property="og:description" content="Estancamiento, número de Mach, toberas, ondas de choque, flujo de Fanno y Rayleigh.">
+  <meta property="og:url" content="https://wolyf.github.io/web/guia-fluidos/cap12.html">
+  <meta property="og:image" content="https://wolyf.github.io/web/img/vista-previa.png">
+
+  <!-- Color de la barra del navegador en celular -->
+  <meta name="theme-color" content="#fafbfd" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#14161a" media="(prefers-color-scheme: dark)">
+
+  <!-- Ícono: la cara de Darwin (zona general) -->
+  <link rel="icon" href="../img/darwin-cara.svg" type="image/svg+xml">
+
+  <!-- KaTeX 0.16.11 (copia local en js/vendor/katex/) y estilos del proyecto -->
+  <link rel="stylesheet" href="../js/vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="css/fluidos.css">
+
+  <!-- Tema y color de acento (zona general): sin defer, para aplicarlos antes de pintar -->
+  <script src="../js/tema.js"></script>
+
+  <!-- Darwin, la gatita del sitio (zona general, no se edita desde aquí) -->
+  <script src="../js/darwin.js" defer></script>
+
+  <!-- KaTeX y scripts del capítulo -->
+  <script src="../js/vendor/katex/katex.min.js" defer></script>
+  <script src="js/core.js" defer></script>
+  <script src="js/cap12.js" defer></script>
+</head>
+<body>
+  <a class="saltar" href="#vista">Saltar al contenido</a>
+
+  <header class="top" data-no-subrayar>
+    <div class="top__barra">
+      <div class="top__izquierda">
+        <a class="brand" href="../index.html">Wolfgang Reséndiz</a>
+        <span class="top__sep" aria-hidden="true">/</span>
+        <a class="guia-marca" href="index.html">Mecánica de fluidos</a>
+      </div>
+      <div class="ajustes">
+        <button class="ajuste" type="button" data-tema-accion="acento" aria-label="Cambiar color de acento">
+          <span class="ajuste__punto"></span>
+        </button>
+        <button class="ajuste" type="button" data-tema-accion="tema" aria-label="Cambiar tema">
+          <svg class="icono-luna" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+          <svg class="icono-sol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        </button>
+      </div>
+    </div>
+    <nav class="caps scroll" id="nav" aria-label="Capítulos"></nav>
+  </header>
+
+  <div class="marco">
+    <aside class="lado" aria-label="Índice de capítulos" data-no-subrayar>
+      <ol id="indice"></ol>
+    </aside>
+
+    <main id="vista" tabindex="-1">
+      <article class="cap" data-cap="12">
+      <header class="cap-head">
+          <p class="num">Capítulo 12</p>
+          <h1>Flujo compresible</h1>
+          <p class="lead">Cuando un gas se mueve rápido, su densidad cambia y la mecánica de fluidos se funde con la termodinámica. Un solo parámetro manda en todo: el número de Mach <span data-latex="\mathrm{Ma}=V/c">\mathrm{Ma}=V/c</span>, con <span data-latex="c=\sqrt{kRT}">c=\sqrt{kRT}</span>.</p>
+        </header>
+
+        <section>
+          <h2>Al frenar un gas, su energía cinética se convierte en temperatura</h2>
+          <p>En flujo rápido conviene reunir la entalpía estática y la energía cinética en la <em>entalpía de estancamiento</em> (stagnation enthalpy) <span data-latex="h_0=h+V^2/2">h_0=h+V^2/2</span>, la entalpía que alcanzaría el gas si se frenara al reposo de forma adiabática y sin trabajo. Para un gas ideal con calores específicos constantes (<span data-latex="h=c_p T">h=c_p T</span>), se define la <em>temperatura de estancamiento</em> <span data-latex="T_0">T_0</span>:</p>
+          <div class="clave"><b>Estancamiento, rapidez del sonido y Mach</b><span data-latex="T_0=T+\frac{V^2}{2c_p},\qquad c=\sqrt{\left(\frac{\partial P}{\partial\rho}\right)_s}=\sqrt{k R T},\qquad \mathrm{Ma}=\frac{V}{c}\tag{12.1}" data-display>T_0=T+\frac{V^2}{2c_p},\qquad c=\sqrt{\left(\frac{\partial P}{\partial\rho}\right)_s}=\sqrt{k R T},\qquad \mathrm{Ma}=\frac{V}{c}\tag{12.1}</span></div>
+          <dl class="donde">
+            <dt><span data-latex="T_0,\ T">T_0,\ T</span></dt><dd>temperatura de estancamiento (total) y temperatura estática absoluta, <span data-latex="\mathrm{K}">\mathrm{K}</span></dd>
+            <dt><span data-latex="V,\ c">V,\ c</span></dt><dd>rapidez del flujo y rapidez local del sonido, <span data-latex="\mathrm{m/s}">\mathrm{m/s}</span></dd>
+            <dt><span data-latex="c_p,\ R">c_p,\ R</span></dt><dd>calor específico a presión constante y constante del gas (<span data-latex="c_p=kR/(k-1)">c_p=kR/(k-1)</span>), <span data-latex="\mathrm{J/(kg\cdot K)}">\mathrm{J/(kg\cdot K)}</span></dd>
+            <dt><span data-latex="k">k</span></dt><dd>razón de calores específicos (<span data-latex="c_p/c_v">c_p/c_v</span>; aire: <span data-latex="1.40">1.40</span>), adimensional</dd>
+            <dt><span data-latex="\mathrm{Ma}">\mathrm{Ma}</span></dt><dd>número de Mach (<span data-latex="&lt;1">&lt;1</span> subsónico, <span data-latex="=1">=1</span> sónico, <span data-latex="&gt;1">&gt;1</span> supersónico), adimensional</dd>
+          </dl>
+          <p>Si el frenado además es isentrópico, alcanza la presión de estancamiento <span data-latex="P_0">P_0</span>, ligada a <span data-latex="T_0">T_0</span> por <span data-latex="P_0/P=(T_0/T)^{k/(k-1)}">P_0/P=(T_0/T)^{k/(k-1)}</span>. La rapidez del sonido <span data-latex="c">c</span> mide a qué velocidad viajan las ondas de presión infinitesimales.</p>
+          <div class="tabla"><table>
+            <thead><tr><th>Gas</th><th><span data-latex="k">k</span></th><th><span data-latex="R">R</span> (<span data-latex="\mathrm{J/(kg\cdot K)}">\mathrm{J/(kg\cdot K)}</span>)</th><th><span data-latex="c_p">c_p</span> (<span data-latex="\mathrm{J/(kg\cdot K)}">\mathrm{J/(kg\cdot K)}</span>)</th><th><span data-latex="c">c</span> a <span data-latex="300\ \mathrm{K}">300\ \mathrm{K}</span> (<span data-latex="\mathrm{m/s}">\mathrm{m/s}</span>)</th></tr></thead>
+            <tbody>
+              <tr><td>Aire</td><td class="n"><span data-latex="1.40">1.40</span></td><td class="n"><span data-latex="287">287</span></td><td class="n"><span data-latex="1005">1005</span></td><td class="n"><span data-latex="347">347</span></td></tr>
+              <tr><td>Helio</td><td class="n"><span data-latex="1.667">1.667</span></td><td class="n"><span data-latex="2077">2077</span></td><td class="n"><span data-latex="5193">5193</span></td><td class="n"><span data-latex="1019">1019</span></td></tr>
+              <tr><td>Dióxido de carbono</td><td class="n"><span data-latex="1.289">1.289</span></td><td class="n"><span data-latex="188.9">188.9</span></td><td class="n"><span data-latex="846">846</span></td><td class="n"><span data-latex="270">270</span></td></tr>
+              <tr><td>Gases de combustión (aprox.)</td><td class="n"><span data-latex="1.33">1.33</span></td><td class="n"><span data-latex="287">287</span></td><td class="n"><span data-latex="1157">1157</span></td><td class="n"><span data-latex="338">338</span></td></tr>
+            </tbody>
+          </table></div>
+          <div class="nota"><b>Regla práctica.</b> Por debajo de <span data-latex="\mathrm{Ma}\approx 0.3">\mathrm{Ma}\approx 0.3</span> la densidad cambia menos de <span data-latex="5\,\%">5\,\%</span> y el flujo puede tratarse como incompresible. Por encima, Bernoulli incompresible deja de ser válido.</div>
+        </section>
+
+        <section>
+          <h2>El número de Mach fija todas las razones isentrópicas</h2>
+          <p>Sustituyendo <span data-latex="c_p=kR/(k-1)">c_p=kR/(k-1)</span> y <span data-latex="V^2=\mathrm{Ma}^2 k R T">V^2=\mathrm{Ma}^2 k R T</span> en (12.1) resulta <span data-latex="T_0/T=1+\frac{k-1}{2}\mathrm{Ma}^2">T_0/T=1+\frac{k-1}{2}\mathrm{Ma}^2</span>. Aplicando las relaciones isentrópicas de gas ideal (<span data-latex="P\propto T^{k/(k-1)}">P\propto T^{k/(k-1)}</span>, <span data-latex="\rho\propto T^{1/(k-1)}">\rho\propto T^{1/(k-1)}</span>) se obtienen todas las razones respecto al estado de estancamiento:</p>
+          <div class="clave"><b>Relaciones isentrópicas de gas ideal</b><span data-latex="\begin{aligned}\frac{T_0}{T}&amp;=1+\frac{k-1}{2}\mathrm{Ma}^2\\ \frac{P_0}{P}&amp;=\left(1+\frac{k-1}{2}\mathrm{Ma}^2\right)^{\frac{k}{k-1}},\qquad \frac{\rho_0}{\rho}=\left(1+\frac{k-1}{2}\mathrm{Ma}^2\right)^{\frac{1}{k-1}}\end{aligned}\tag{12.2}" data-display>\begin{aligned}\frac{T_0}{T}&amp;=1+\frac{k-1}{2}\mathrm{Ma}^2\\ \frac{P_0}{P}&amp;=\left(1+\frac{k-1}{2}\mathrm{Ma}^2\right)^{\frac{k}{k-1}},\qquad \frac{\rho_0}{\rho}=\left(1+\frac{k-1}{2}\mathrm{Ma}^2\right)^{\frac{1}{k-1}}\end{aligned}\tag{12.2}</span></div>
+          <dl class="donde">
+            <dt><span data-latex="T_0/T">T_0/T</span></dt><dd>razón entre temperatura de estancamiento y estática, adimensional</dd>
+            <dt><span data-latex="P_0/P">P_0/P</span></dt><dd>razón entre presión de estancamiento y presión estática absoluta, adimensional</dd>
+            <dt><span data-latex="\rho_0/\rho">\rho_0/\rho</span></dt><dd>razón entre densidad de estancamiento y densidad estática, adimensional</dd>
+            <dt><span data-latex="\mathrm{Ma},\ k">\mathrm{Ma},\ k</span></dt><dd>número de Mach y exponente isentrópico (<span data-latex="c_p/c_v">c_p/c_v</span>), adimensionales</dd>
+          </dl>
+          <p>Evaluadas en <span data-latex="\mathrm{Ma}=1">\mathrm{Ma}=1</span> definen las <em>razones críticas</em> (asterisco): <span data-latex="T^*/T_0=2/(k+1)">T^*/T_0=2/(k+1)</span>, <span data-latex="P^*/P_0=[2/(k+1)]^{k/(k-1)}">P^*/P_0=[2/(k+1)]^{k/(k-1)}</span> y <span data-latex="\rho^*/\rho_0=[2/(k+1)]^{1/(k-1)}">\rho^*/\rho_0=[2/(k+1)]^{1/(k-1)}</span> (para aire: <span data-latex="0.8333">0.8333</span>, <span data-latex="0.5283">0.5283</span> y <span data-latex="0.6339">0.6339</span>).</p>
+          <div class="sim" id="c12-isen">
+            <h3>Razones isentrópicas contra Mach</h3>
+            <div class="fig"><svg role="img" aria-label="Curvas de T/T0, P/P0, rho/rho0 y A/A* contra el número de Mach"></svg></div>
+            <div class="ctls" data-no-subrayar>
+              <label class="ctl"><span>Número de Mach <span data-latex="\mathrm{Ma}">\mathrm{Ma}</span> <output data-d="2"></output></span><input type="range" name="M" min="0.05" max="3" step="0.01" value="2"></label>
+              <label class="ctl"><span>Gas (<span data-latex="k">k</span>)</span><select name="k"><option value="1.4">Aire, k = 1.4</option><option value="1.667">Helio o argón, k = 1.667</option><option value="1.33">Gases de combustión, k = 1.33</option><option value="1.289">CO₂, k = 1.289</option></select></label>
+              <dl class="lectura">
+                <div><dt><span data-latex="T/T_0">T/T_0</span></dt><dd id="c12-t"></dd></div>
+                <div><dt><span data-latex="P/P_0">P/P_0</span></dt><dd id="c12-p"></dd></div>
+                <div><dt><span data-latex="\rho/\rho_0">\rho/\rho_0</span></dt><dd id="c12-r"></dd></div>
+                <div><dt><span data-latex="A/A^*">A/A^*</span></dt><dd id="c12-a"></dd></div>
+              </dl>
+            </div>
+            <p class="pie">Evalúa (12.2) y <span data-latex="A/A^*">A/A^*</span> de (12.4) en el eje derecho. Nótese el mínimo de <span data-latex="A/A^*">A/A^*</span> en <span data-latex="\mathrm{Ma}=1">\mathrm{Ma}=1</span>: cada sección <span data-latex="A&gt;A^*">A&gt;A^*</span> admite dos Mach, uno subsónico y otro supersónico.</p>
+          </div>
+          <div class="nota"><b>Error típico.</b> Usar <span data-latex="P/P_0">P/P_0</span> con temperaturas en grados Celsius o mezclar <span data-latex="T_0">T_0</span> con <span data-latex="T">T</span>. Todas las razones usan temperatura absoluta; en flujo adiabático sin trabajo <span data-latex="T_0">T_0</span> es constante en todo el ducto.</div>
+        </section>
+
+        <section>
+          <h2>Para pasar de subsónico a supersónico hace falta una garganta</h2>
+          <p>Diferenciando continuidad (<span data-latex="\rho A V=\mathrm{cte}">\rho A V=\mathrm{cte}</span>), usando la ecuación de Euler isentrópica (<span data-latex="dP=-\rho V\,dV">dP=-\rho V\,dV</span>) y la definición de la rapidez del sonido (<span data-latex="dP=c^2 d\rho">dP=c^2 d\rho</span>):</p>
+          <div class="clave"><b>Relación área-velocidad</b><span data-latex="\frac{d\rho}{\rho}+\frac{dA}{A}+\frac{dV}{V}=0,\qquad \frac{d\rho}{\rho}=-\mathrm{Ma}^2\frac{dV}{V}\qquad\Longrightarrow\qquad \frac{dA}{A}=\left(\mathrm{Ma}^2-1\right)\frac{dV}{V}\tag{12.3}" data-display>\frac{d\rho}{\rho}+\frac{dA}{A}+\frac{dV}{V}=0,\qquad \frac{d\rho}{\rho}=-\mathrm{Ma}^2\frac{dV}{V}\qquad\Longrightarrow\qquad \frac{dA}{A}=\left(\mathrm{Ma}^2-1\right)\frac{dV}{V}\tag{12.3}</span></div>
+          <dl class="donde">
+            <dt><span data-latex="dA/A">dA/A</span></dt><dd>cambio relativo del área transversal del ducto, adimensional</dd>
+            <dt><span data-latex="dV/V">dV/V</span></dt><dd>cambio relativo de velocidad del gas, adimensional</dd>
+            <dt><span data-latex="\mathrm{Ma}">\mathrm{Ma}</span></dt><dd>número de Mach local, adimensional</dd>
+          </dl>
+          <p>Para acelerar (<span data-latex="dV&gt;0">dV&gt;0</span>): si <span data-latex="\mathrm{Ma}&lt;1">\mathrm{Ma}&lt;1</span> hace falta <span data-latex="dA&lt;0">dA&lt;0</span> (convergente); si <span data-latex="\mathrm{Ma}&gt;1">\mathrm{Ma}&gt;1</span> la densidad cae tan rápido que exige <span data-latex="dA&gt;0">dA&gt;0</span> (divergente). Por eso una tobera puramente convergente jamás supera <span data-latex="\mathrm{Ma}=1">\mathrm{Ma}=1</span>, y el estado sónico solo ocurre en la sección mínima (garganta, <span data-latex="dA=0">dA=0</span>). Integrando continuidad hasta el área crítica <span data-latex="A^*">A^*</span> (<span data-latex="\mathrm{Ma}=1">\mathrm{Ma}=1</span>):</p>
+          <div class="clave"><b>Relación de áreas y flujo másico estrangulado</b><span data-latex="\begin{aligned}\frac{A}{A^*}&amp;=\frac{1}{\mathrm{Ma}}\left[\frac{2}{k+1}\left(1+\frac{k-1}{2}\mathrm{Ma}^2\right)\right]^{\frac{k+1}{2(k-1)}}\\ \dot m_{\max}&amp;=A^* P_0\sqrt{\frac{k}{R T_0}}\left(\frac{2}{k+1}\right)^{\frac{k+1}{2(k-1)}}\end{aligned}\tag{12.4}" data-display>\begin{aligned}\frac{A}{A^*}&amp;=\frac{1}{\mathrm{Ma}}\left[\frac{2}{k+1}\left(1+\frac{k-1}{2}\mathrm{Ma}^2\right)\right]^{\frac{k+1}{2(k-1)}}\\ \dot m_{\max}&amp;=A^* P_0\sqrt{\frac{k}{R T_0}}\left(\frac{2}{k+1}\right)^{\frac{k+1}{2(k-1)}}\end{aligned}\tag{12.4}</span></div>
+          <dl class="donde">
+            <dt><span data-latex="A,\ A^*">A,\ A^*</span></dt><dd>área local (<span data-latex="\mathrm{m^2}">\mathrm{m^2}</span>) y área sónica de referencia donde <span data-latex="\mathrm{Ma}=1">\mathrm{Ma}=1</span> (<span data-latex="\mathrm{m^2}">\mathrm{m^2}</span>)</dd>
+            <dt><span data-latex="\dot m_{\max}">\dot m_{\max}</span></dt><dd>flujo másico máximo (tobera estrangulada), <span data-latex="\mathrm{kg/s}">\mathrm{kg/s}</span> (aire: <span data-latex="0.0404\,A^* P_0/\sqrt{T_0}">0.0404\,A^* P_0/\sqrt{T_0}</span>)</dd>
+            <dt><span data-latex="P_0,\ T_0">P_0,\ T_0</span></dt><dd>presión absoluta (<span data-latex="\mathrm{Pa}">\mathrm{Pa}</span>) y temperatura absoluta (<span data-latex="\mathrm{K}">\mathrm{K}</span>) de estancamiento</dd>
+          </dl>
+          <p>Cuando la garganta alcanza <span data-latex="\mathrm{Ma}=1">\mathrm{Ma}=1</span>, la tobera está <em>estrangulada</em> (choked): bajar más la contrapresión <span data-latex="P_b">P_b</span> no aumenta <span data-latex="\dot m">\dot m</span> porque las ondas de presión no remontan un flujo sónico.</p>
+          <div class="nota"><b>Intuición.</b> Invertir <span data-latex="A/A^*=f(\mathrm{Ma})">A/A^*=f(\mathrm{Ma})</span> no tiene solución cerrada: se resuelve numéricamente eligiendo la rama subsónica (<span data-latex="\mathrm{Ma}&lt;1">\mathrm{Ma}&lt;1</span>) o supersónica (<span data-latex="\mathrm{Ma}&gt;1">\mathrm{Ma}&gt;1</span>) según la física del tramo.</div>
+        </section>
+
+        <section>
+          <h2>La contrapresión decide el régimen de una tobera convergente-divergente</h2>
+          <p>Fijados <span data-latex="P_0">P_0</span>, <span data-latex="T_0">T_0</span> y <span data-latex="A_e/A_t">A_e/A_t</span>, la razón de contrapresión <span data-latex="P_b/P_0">P_b/P_0</span> determina seis regímenes separados por tres presiones críticas de salida (<span data-latex="P_{e1}&gt;P_{e2}&gt;P_{e3}">P_{e1}&gt;P_{e2}&gt;P_{e3}</span>):</p>
+          <ul>
+            <li><span data-latex="P_b&gt;P_{e1}">P_b&gt;P_{e1}</span>: flujo subsónico en toda la tobera (efecto venturi); la garganta no alcanza <span data-latex="\mathrm{Ma}=1">\mathrm{Ma}=1</span>.</li>
+            <li><span data-latex="P_b=P_{e1}">P_b=P_{e1}</span>: la garganta alcanza <span data-latex="\mathrm{Ma}=1">\mathrm{Ma}=1</span> (<span data-latex="\dot m=\dot m_{\max}">\dot m=\dot m_{\max}</span>), pero el difusor desacelera por la rama subsónica.</li>
+            <li><span data-latex="P_{e2}&lt;P_b&lt;P_{e1}">P_{e2}&lt;P_b&lt;P_{e1}</span>: expansión supersónica tras la garganta interrumpida por un <em>choque normal</em> dentro del divergente.</li>
+            <li><span data-latex="P_{e3}&lt;P_b&lt;P_{e2}">P_{e3}&lt;P_b&lt;P_{e2}</span>: flujo <em>sobreexpandido</em>; todo el interior es supersónico isentrópico y se ajusta afuera con choques oblicuos.</li>
+            <li><span data-latex="P_b=P_{e3}">P_b=P_{e3}</span>: condición de <em>diseño</em> (<span data-latex="P_e=P_b">P_e=P_b</span>), salida supersónica sin choques.</li>
+            <li><span data-latex="P_b&lt;P_{e3}">P_b&lt;P_{e3}</span>: flujo <em>subexpandido</em>; termina de expandirse afuera mediante abanicos de expansión.</li>
+          </ul>
+          <div class="sim" id="c12-tob">
+            <h3>Tobera convergente-divergente</h3>
+            <div class="fig alta"><svg role="img" aria-label="Forma de la tobera y distribución de presión P/P0 a lo largo de ella"></svg></div>
+            <div class="ctls" data-no-subrayar>
+              <label class="ctl"><span>Contrapresión <span data-latex="P_b/P_0">P_b/P_0</span> <output data-d="3"></output></span><input type="range" name="pb" min="0.01" max="1" step="0.001" value="0.7"></label>
+              <label class="ctl"><span>Relación de áreas <span data-latex="A_e/A_t">A_e/A_t</span> <output></output></span><input type="range" name="ae" min="1.2" max="4" step="0.1" value="2"></label>
+              <label class="ctl"><span>Gas (<span data-latex="k">k</span>)</span><select name="k"><option value="1.4">Aire, k = 1.4</option><option value="1.667">Helio, k = 1.667</option><option value="1.33">Gases de combustión, k = 1.33</option></select></label>
+              <div class="btns"><button class="btn" type="button" data-a="e1">Crítico subsónico</button><button class="btn" type="button" data-a="e2">Choque en la salida</button><button class="btn" type="button" data-a="e3">Diseño</button></div>
+              <dl class="lectura">
+                <div class="ancho"><dt>Régimen</dt><dd id="c12-reg"></dd></div>
+                <div><dt><span data-latex="\mathrm{Ma}">\mathrm{Ma}</span> en la salida</dt><dd id="c12-me"></dd></div>
+                <div><dt><span data-latex="P_e/P_0">P_e/P_0</span></dt><dd id="c12-pe"></dd></div>
+                <div class="ancho"><dt>Choque normal</dt><dd id="c12-xs"></dd></div>
+                <div><dt><span data-latex="\dot m/\dot m_{\max}">\dot m/\dot m_{\max}</span></dt><dd id="c12-mm"></dd></div>
+                <div class="ancho"><dt>Presiones críticas <span data-latex="P_{e1},\ P_{e2},\ P_{e3}">P_{e1},\ P_{e2},\ P_{e3}</span></dt><dd id="c12-pc"></dd></div>
+              </dl>
+            </div>
+            <p class="pie">Invierte <span data-latex="A(x)/A^*">A(x)/A^*</span> por bisección. Si hay choque dentro, encuentra el área <span data-latex="A_s">A_s</span> donde tras aplicar (12.5) y <span data-latex="A_2^*=A_t P_{01}/P_{02}">A_2^*=A_t P_{01}/P_{02}</span> la salida subsónica iguala <span data-latex="P_b">P_b</span>. Las curvas tenues son las ramas isentrópicas.</p>
+          </div>
+          <div class="nota"><b>Por qué <span data-latex="A^*">A^*</span> cambia tras un choque.</b> El gasto másico y <span data-latex="T_0">T_0</span> se conservan a través del choque, y <span data-latex="\dot m\propto P_0 A^*/\sqrt{T_0}">\dot m\propto P_0 A^*/\sqrt{T_0}</span>. Como el choque reduce <span data-latex="P_0">P_0</span>, el área sónica de referencia crece en proporción inversa: <span data-latex="A_2^*/A_1^*=P_{01}/P_{02}">A_2^*/A_1^*=P_{01}/P_{02}</span>.</div>
+        </section>
+
+        <section>
+          <h2>Un choque normal es un salto irreversible a flujo subsónico</h2>
+          <p>Una onda de choque normal mide apenas unos caminos libres medios de espesor y se modela como una discontinuidad adiabática. Conservando masa (<span data-latex="\rho_1 V_1=\rho_2 V_2">\rho_1 V_1=\rho_2 V_2</span>), cantidad de movimiento (<span data-latex="P_1+\rho_1 V_1^2=P_2+\rho_2 V_2^2">P_1+\rho_1 V_1^2=P_2+\rho_2 V_2^2</span>) y energía (<span data-latex="h_{01}=h_{02}">h_{01}=h_{02}</span>, luego <span data-latex="T_{01}=T_{02}">T_{01}=T_{02}</span>) para un gas ideal:</p>
+          <div class="clave"><b>Relaciones de choque normal (<span data-latex="k">k</span> constante)</b><span data-latex="\begin{aligned}\mathrm{Ma}_2^2&amp;=\frac{(k-1)\mathrm{Ma}_1^2+2}{2k\,\mathrm{Ma}_1^2-k+1}, &amp; \frac{P_2}{P_1}&amp;=\frac{2k\,\mathrm{Ma}_1^2-k+1}{k+1}\\ \frac{\rho_2}{\rho_1}&amp;=\frac{(k+1)\mathrm{Ma}_1^2}{2+(k-1)\mathrm{Ma}_1^2}, &amp; \frac{T_2}{T_1}&amp;=\frac{2+(k-1)\mathrm{Ma}_1^2}{2+(k-1)\mathrm{Ma}_2^2}\end{aligned}\tag{12.5}" data-display>\begin{aligned}\mathrm{Ma}_2^2&amp;=\frac{(k-1)\mathrm{Ma}_1^2+2}{2k\,\mathrm{Ma}_1^2-k+1}, &amp; \frac{P_2}{P_1}&amp;=\frac{2k\,\mathrm{Ma}_1^2-k+1}{k+1}\\ \frac{\rho_2}{\rho_1}&amp;=\frac{(k+1)\mathrm{Ma}_1^2}{2+(k-1)\mathrm{Ma}_1^2}, &amp; \frac{T_2}{T_1}&amp;=\frac{2+(k-1)\mathrm{Ma}_1^2}{2+(k-1)\mathrm{Ma}_2^2}\end{aligned}\tag{12.5}</span></div>
+          <dl class="donde">
+            <dt><span data-latex="\mathrm{Ma}_1,\ \mathrm{Ma}_2">\mathrm{Ma}_1,\ \mathrm{Ma}_2</span></dt><dd>números de Mach antes (<span data-latex="\mathrm{Ma}_1&gt;1">\mathrm{Ma}_1&gt;1</span>) y después (<span data-latex="\mathrm{Ma}_2&lt;1">\mathrm{Ma}_2&lt;1</span>) del choque, adimensionales</dd>
+            <dt><span data-latex="P_2/P_1,\ \rho_2/\rho_1,\ T_2/T_1">P_2/P_1,\ \rho_2/\rho_1,\ T_2/T_1</span></dt><dd>saltos de presión, densidad y temperatura estáticas a través del choque</dd>
+            <dt><span data-latex="k">k</span></dt><dd>exponente isentrópico del gas, adimensional</dd>
+          </dl>
+          <p>Por la segunda ley de la termodinámica (<span data-latex="s_2-s_1=-R\ln(P_{02}/P_{01})\ge 0">s_2-s_1=-R\ln(P_{02}/P_{01})\ge 0</span>), solo son físicamente posibles los choques con <span data-latex="\mathrm{Ma}_1&gt;1">\mathrm{Ma}_1&gt;1</span>, y la presión de estancamiento cae siempre (<span data-latex="P_{02}&lt;P_{01}">P_{02}&lt;P_{01}</span>).</p>
+          <div class="sim" id="c12-choque">
+            <h3>Propiedades a través de un choque normal</h3>
+            <div class="fig"><svg role="img" aria-label="Relaciones de choque normal contra el Mach aguas arriba, escala logarítmica"></svg></div>
+            <div class="ctls" data-no-subrayar>
+              <label class="ctl"><span>Mach aguas arriba <span data-latex="\mathrm{Ma}_1">\mathrm{Ma}_1</span> <output data-d="2"></output></span><input type="range" name="M" min="1" max="5" step="0.01" value="2"></label>
+              <label class="ctl"><span>Gas (<span data-latex="k">k</span>)</span><select name="k"><option value="1.4">Aire, k = 1.4</option><option value="1.667">Helio, k = 1.667</option><option value="1.33">Gases de combustión, k = 1.33</option></select></label>
+              <dl class="lectura">
+                <div><dt><span data-latex="\mathrm{Ma}_2">\mathrm{Ma}_2</span></dt><dd id="c12-m2"></dd></div>
+                <div><dt><span data-latex="P_2/P_1">P_2/P_1</span></dt><dd id="c12-p21"></dd></div>
+                <div><dt><span data-latex="T_2/T_1">T_2/T_1</span></dt><dd id="c12-t21"></dd></div>
+                <div><dt><span data-latex="\rho_2/\rho_1">\rho_2/\rho_1</span></dt><dd id="c12-r21"></dd></div>
+                <div><dt><span data-latex="P_{02}/P_{01}">P_{02}/P_{01}</span></dt><dd id="c12-p0"></dd></div>
+                <div><dt><span data-latex="(s_2-s_1)/R">(s_2-s_1)/R</span></dt><dd id="c12-ds"></dd></div>
+              </dl>
+            </div>
+            <p class="pie">Evalúa (12.5) y <span data-latex="P_{02}/P_{01}=\big[\frac{(k+1)\mathrm{Ma}_1^2}{2+(k-1)\mathrm{Ma}_1^2}\big]^{\frac{k}{k-1}}\big[\frac{k+1}{2k\mathrm{Ma}_1^2-k+1}\big]^{\frac{1}{k-1}}">P_{02}/P_{01}=\big[\frac{(k+1)\mathrm{Ma}_1^2}{2+(k-1)\mathrm{Ma}_1^2}\big]^{\frac{k}{k-1}}\big[\frac{k+1}{2k\mathrm{Ma}_1^2-k+1}\big]^{\frac{1}{k-1}}</span> en escala vertical logarítmica.</p>
+          </div>
+          <p>En un <em>choque oblicuo</em> inclinado un ángulo <span data-latex="\beta">\beta</span> tras una cuña de ángulo de giro <span data-latex="\theta">\theta</span> aplican las mismas ecuaciones (12.5) usando la componente normal <span data-latex="\mathrm{Ma}_{1n}=\mathrm{Ma}_1\sin\beta">\mathrm{Ma}_{1n}=\mathrm{Ma}_1\sin\beta</span>; la velocidad tangencial se conserva y el flujo aguas abajo puede seguir siendo supersónico. Al doblar hacia afuera en una esquina convexa (ángulo <span data-latex="\theta">\theta</span>) se forma un abanico isentrópico de <em>expansión de Prandtl–Meyer</em> entre ondas de Mach de ángulo <span data-latex="\mu=\sin^{-1}(1/\mathrm{Ma})">\mu=\sin^{-1}(1/\mathrm{Ma})</span>:</p>
+          <div class="clave"><b>Choque oblicuo y expansión de Prandtl–Meyer</b><span data-latex="\begin{aligned}\mathrm{Ma}_{1n}&amp;=\mathrm{Ma}_1\sin\beta,\qquad \mathrm{Ma}_{2n}=\mathrm{Ma}_2\sin(\beta-\theta),\qquad \mu=\sin^{-1}\!\left(\frac{1}{\mathrm{Ma}_1}\right)\\ \tan\theta&amp;=\frac{2\cot\beta\left(\mathrm{Ma}_1^2\sin^2\beta-1\right)}{\mathrm{Ma}_1^2(k+\cos 2\beta)+2},\qquad \theta=\nu(\mathrm{Ma}_2)-\nu(\mathrm{Ma}_1)\end{aligned}\tag{12.6}" data-display>\begin{aligned}\mathrm{Ma}_{1n}&amp;=\mathrm{Ma}_1\sin\beta,\qquad \mathrm{Ma}_{2n}=\mathrm{Ma}_2\sin(\beta-\theta),\qquad \mu=\sin^{-1}\!\left(\frac{1}{\mathrm{Ma}_1}\right)\\ \tan\theta&amp;=\frac{2\cot\beta\left(\mathrm{Ma}_1^2\sin^2\beta-1\right)}{\mathrm{Ma}_1^2(k+\cos 2\beta)+2},\qquad \theta=\nu(\mathrm{Ma}_2)-\nu(\mathrm{Ma}_1)\end{aligned}\tag{12.6}</span></div>
+          <dl class="donde">
+            <dt><span data-latex="\beta,\ \theta,\ \mu">\beta,\ \theta,\ \mu</span></dt><dd>ángulos de la onda de choque oblicua, de deflexión de la cuña y de Mach (<span data-latex="\mathrm{rad}">\mathrm{rad}</span> o grados)</dd>
+            <dt><span data-latex="\mathrm{Ma}_{1n},\ \mathrm{Ma}_{2n}">\mathrm{Ma}_{1n},\ \mathrm{Ma}_{2n}</span></dt><dd>componentes normales a la onda oblicua antes y después del choque</dd>
+            <dt><span data-latex="\nu(\mathrm{Ma})">\nu(\mathrm{Ma})</span></dt><dd>función de Prandtl–Meyer: <span data-latex="\sqrt{\frac{k+1}{k-1}}\tan^{-1}\!\sqrt{\frac{k-1}{k+1}(\mathrm{Ma}^2-1)}-\tan^{-1}\!\sqrt{\mathrm{Ma}^2-1}">\sqrt{\frac{k+1}{k-1}}\tan^{-1}\!\sqrt{\frac{k-1}{k+1}(\mathrm{Ma}^2-1)}-\tan^{-1}\!\sqrt{\mathrm{Ma}^2-1}</span> (<span data-latex="\nu(1)=0">\nu(1)=0</span>)</dd>
+          </dl>
+          <p>Para cada <span data-latex="\mathrm{Ma}_1">\mathrm{Ma}_1</span> existen dos soluciones si <span data-latex="\theta&lt;\theta_{\max}">\theta&lt;\theta_{\max}</span> (choque <em>débil</em> habitual y choque <em>fuerte</em>); si <span data-latex="\theta&gt;\theta_{\max}">\theta&gt;\theta_{\max}</span> la onda se desprende curva delante de la proa (<em>bow wave</em>).</p>
+          <div class="nota"><b>Intuición.</b> Cuando <span data-latex="\mathrm{Ma}_1\to\infty">\mathrm{Ma}_1\to\infty</span>, la densidad tiende al límite finito <span data-latex="(k+1)/(k-1)=6">(k+1)/(k-1)=6</span> en aire y <span data-latex="\mathrm{Ma}_2\to\sqrt{(k-1)/(2k)}=0.378">\mathrm{Ma}_2\to\sqrt{(k-1)/(2k)}=0.378</span> (límites hipersónicos), mientras <span data-latex="P_2/P_1">P_2/P_1</span> y <span data-latex="T_2/T_1">T_2/T_1</span> crecen sin límite (calentamiento hipersónico).</div>
+        </section>
+
+        <section>
+          <h2>Calor y fricción en un ducto empujan el flujo hacia Mach 1</h2>
+          <p>En un ducto de área constante, la adición de calor sin fricción (<em>flujo de Rayleigh</em>) cambia <span data-latex="T_0">T_0</span> (calentar empuja <span data-latex="\mathrm{Ma}">\mathrm{Ma}</span> hacia <span data-latex="1">1</span> y el máximo posible es <span data-latex="q_{\max}=c_p(T_0^*-T_{01})">q_{\max}=c_p(T_0^*-T_{01})</span>; enfriar aleja de <span data-latex="1">1</span>), mientras la fricción adiabática (<em>flujo de Fanno</em>) mantiene <span data-latex="T_0">T_0</span> constante y aumenta la entropía hasta <span data-latex="\mathrm{Ma}=1">\mathrm{Ma}=1</span>:</p>
+          <div class="clave"><b>Flujo de Rayleigh (área constante, sin fricción)</b><span data-latex="\begin{aligned}q&amp;=c_p\,(T_{02}-T_{01}), &amp; \frac{P}{P^*}&amp;=\frac{1+k}{1+k\,\mathrm{Ma}^2}, &amp; \frac{T}{T^*}&amp;=\left(\frac{\mathrm{Ma}\,(1+k)}{1+k\,\mathrm{Ma}^2}\right)^2\\ \frac{T_0}{T_0^*}&amp;=\frac{(k+1)\,\mathrm{Ma}^2\left[2+(k-1)\mathrm{Ma}^2\right]}{(1+k\,\mathrm{Ma}^2)^2}, &amp; \frac{P_0}{P_0^*}&amp;=\frac{1+k}{1+k\,\mathrm{Ma}^2}\left(\frac{2+(k-1)\mathrm{Ma}^2}{k+1}\right)^{\frac{k}{k-1}}\end{aligned}\tag{12.7}" data-display>\begin{aligned}q&amp;=c_p\,(T_{02}-T_{01}), &amp; \frac{P}{P^*}&amp;=\frac{1+k}{1+k\,\mathrm{Ma}^2}, &amp; \frac{T}{T^*}&amp;=\left(\frac{\mathrm{Ma}\,(1+k)}{1+k\,\mathrm{Ma}^2}\right)^2\\ \frac{T_0}{T_0^*}&amp;=\frac{(k+1)\,\mathrm{Ma}^2\left[2+(k-1)\mathrm{Ma}^2\right]}{(1+k\,\mathrm{Ma}^2)^2}, &amp; \frac{P_0}{P_0^*}&amp;=\frac{1+k}{1+k\,\mathrm{Ma}^2}\left(\frac{2+(k-1)\mathrm{Ma}^2}{k+1}\right)^{\frac{k}{k-1}}\end{aligned}\tag{12.7}</span></div>
+          <dl class="donde">
+            <dt><span data-latex="q">q</span></dt><dd>calor transferido por unidad de masa de gas, <span data-latex="\mathrm{J/kg}">\mathrm{J/kg}</span></dd>
+            <dt><span data-latex="P^*,\ T^*,\ T_0^*,\ P_0^*">P^*,\ T^*,\ T_0^*,\ P_0^*</span></dt><dd>propiedades estáticas y de estancamiento en el estado sónico (<span data-latex="\mathrm{Ma}=1">\mathrm{Ma}=1</span>) de Rayleigh</dd>
+            <dt><span data-latex="\mathrm{Ma},\ k">\mathrm{Ma},\ k</span></dt><dd>número de Mach local y exponente isentrópico, adimensionales</dd>
+          </dl>
+          <div class="clave"><b>Flujo de Fanno (área constante, adiabático con fricción)</b><span data-latex="\begin{aligned}\frac{f L^*}{D_h}&amp;=\frac{1-\mathrm{Ma}^2}{k\,\mathrm{Ma}^2}+\frac{k+1}{2k}\ln\frac{(k+1)\,\mathrm{Ma}^2}{2+(k-1)\,\mathrm{Ma}^2}, &amp; \frac{f L}{D_h}&amp;=\left(\frac{f L^*}{D_h}\right)_1-\left(\frac{f L^*}{D_h}\right)_2\\ \frac{P}{P^*}&amp;=\frac{1}{\mathrm{Ma}}\sqrt{\frac{k+1}{2+(k-1)\mathrm{Ma}^2}}, &amp; \frac{T}{T^*}&amp;=\frac{k+1}{2+(k-1)\mathrm{Ma}^2}\end{aligned}\tag{12.8}" data-display>\begin{aligned}\frac{f L^*}{D_h}&amp;=\frac{1-\mathrm{Ma}^2}{k\,\mathrm{Ma}^2}+\frac{k+1}{2k}\ln\frac{(k+1)\,\mathrm{Ma}^2}{2+(k-1)\,\mathrm{Ma}^2}, &amp; \frac{f L}{D_h}&amp;=\left(\frac{f L^*}{D_h}\right)_1-\left(\frac{f L^*}{D_h}\right)_2\\ \frac{P}{P^*}&amp;=\frac{1}{\mathrm{Ma}}\sqrt{\frac{k+1}{2+(k-1)\mathrm{Ma}^2}}, &amp; \frac{T}{T^*}&amp;=\frac{k+1}{2+(k-1)\mathrm{Ma}^2}\end{aligned}\tag{12.8}</span></div>
+          <dl class="donde">
+            <dt><span data-latex="f,\ D_h">f,\ D_h</span></dt><dd>factor de fricción medio de Darcy (adimensional) y diámetro hidráulico (<span data-latex="\mathrm{m}">\mathrm{m}</span>)</dd>
+            <dt><span data-latex="L^*">L^*</span></dt><dd>longitud de ducto necesaria para alcanzar <span data-latex="\mathrm{Ma}=1">\mathrm{Ma}=1</span> desde el Mach dado (<span data-latex="L&gt;L^*">L&gt;L^*</span> estrangula en subsónico o fuerza un choque en supersónico), <span data-latex="\mathrm{m}">\mathrm{m}</span></dd>
+            <dt><span data-latex="L">L</span></dt><dd>longitud real del tramo entre las secciones <span data-latex="1">1</span> y <span data-latex="2">2</span>, <span data-latex="\mathrm{m}">\mathrm{m}</span></dd>
+          </dl>
+          <div class="tabla"><table>
+            <thead><tr><th>Propiedad</th><th>Rayleigh, calentar (<span data-latex="\mathrm{Ma}&lt;1">\mathrm{Ma}&lt;1</span>)</th><th>Rayleigh, calentar (<span data-latex="\mathrm{Ma}&gt;1">\mathrm{Ma}&gt;1</span>)</th><th>Fanno (<span data-latex="\mathrm{Ma}&lt;1">\mathrm{Ma}&lt;1</span>)</th><th>Fanno (<span data-latex="\mathrm{Ma}&gt;1">\mathrm{Ma}&gt;1</span>)</th></tr></thead>
+            <tbody>
+              <tr><td><span data-latex="\mathrm{Ma}">\mathrm{Ma}</span></td><td>sube hacia <span data-latex="1">1</span></td><td>baja hacia <span data-latex="1">1</span></td><td>sube hacia <span data-latex="1">1</span></td><td>baja hacia <span data-latex="1">1</span></td></tr>
+              <tr><td><span data-latex="T_0">T_0</span></td><td>sube</td><td>sube</td><td>constante</td><td>constante</td></tr>
+              <tr><td><span data-latex="P_0">P_0</span></td><td>baja</td><td>baja</td><td>baja</td><td>baja</td></tr>
+              <tr><td><span data-latex="P">P</span></td><td>baja</td><td>sube</td><td>baja</td><td>sube</td></tr>
+              <tr><td><span data-latex="V">V</span></td><td>sube</td><td>baja</td><td>sube</td><td>baja</td></tr>
+              <tr><td><span data-latex="T">T</span></td><td>sube (baja si <span data-latex="1/\sqrt{k}&lt;\mathrm{Ma}&lt;1">1/\sqrt{k}&lt;\mathrm{Ma}&lt;1</span>)</td><td>sube</td><td>baja</td><td>sube</td></tr>
+            </tbody>
+          </table></div>
+          <div class="nota"><b>Contraintuitivo.</b> En Rayleigh subsónico entre <span data-latex="\mathrm{Ma}=1/\sqrt{k}">\mathrm{Ma}=1/\sqrt{k}</span> (<span data-latex="0.845">0.845</span> en aire) y <span data-latex="1">1</span>, añadir calor <em>enfría</em> el gas porque la energía extra se transforma en energía cinética más rápido de lo que entra calor.</div>
+        </section>
+
+        <section class="resumen">
+          <h2>Lo esencial</h2>
+          <ul>
+            <li><span data-latex="T_0=T+V^2/(2c_p)">T_0=T+V^2/(2c_p)</span>, <span data-latex="c=\sqrt{kRT}">c=\sqrt{kRT}</span>, <span data-latex="\mathrm{Ma}=V/c">\mathrm{Ma}=V/c</span>; si <span data-latex="\mathrm{Ma}&lt;0.3">\mathrm{Ma}&lt;0.3</span> el flujo es prácticamente incompresible.</li>
+            <li>Isentrópico: <span data-latex="T_0/T=1+\frac{k-1}{2}\mathrm{Ma}^2">T_0/T=1+\frac{k-1}{2}\mathrm{Ma}^2</span>, <span data-latex="P_0/P=(T_0/T)^{k/(k-1)}">P_0/P=(T_0/T)^{k/(k-1)}</span>, <span data-latex="\rho_0/\rho=(T_0/T)^{1/(k-1)}">\rho_0/\rho=(T_0/T)^{1/(k-1)}</span>.</li>
+            <li>Aire en <span data-latex="\mathrm{Ma}=1">\mathrm{Ma}=1</span>: <span data-latex="T^*/T_0=0.8333">T^*/T_0=0.8333</span>, <span data-latex="P^*/P_0=0.5283">P^*/P_0=0.5283</span>, <span data-latex="\rho^*/\rho_0=0.6339">\rho^*/\rho_0=0.6339</span>.</li>
+            <li><span data-latex="dA/A=(\mathrm{Ma}^2-1)\,dV/V">dA/A=(\mathrm{Ma}^2-1)\,dV/V</span>: subsónico acelera al estrecharse; supersónico al ensancharse.</li>
+            <li>Estrangulamiento: <span data-latex="\dot m_{\max}=A^* P_0\sqrt{k/(R T_0)}\,[2/(k+1)]^{\frac{k+1}{2(k-1)}}">\dot m_{\max}=A^* P_0\sqrt{k/(R T_0)}\,[2/(k+1)]^{\frac{k+1}{2(k-1)}}</span> (aire: <span data-latex="0.0404\,A^* P_0/\sqrt{T_0}">0.0404\,A^* P_0/\sqrt{T_0}</span>).</li>
+            <li>Choque normal: solo si <span data-latex="\mathrm{Ma}_1&gt;1">\mathrm{Ma}_1&gt;1</span>; pasa a <span data-latex="\mathrm{Ma}_2&lt;1">\mathrm{Ma}_2&lt;1</span>, conserva <span data-latex="T_0">T_0</span> pero baja <span data-latex="P_0">P_0</span> (<span data-latex="\Delta s&gt;0">\Delta s&gt;0</span>).</li>
+            <li>Tobera C-D: <span data-latex="P_{e1}">P_{e1}</span> (crítico subsónico), <span data-latex="P_{e2}">P_{e2}</span> (choque en salida) y <span data-latex="P_{e3}">P_{e3}</span> (diseño) separan los regímenes.</li>
+            <li>Rayleigh (<span data-latex="q=c_p\Delta T_0">q=c_p\Delta T_0</span>) y Fanno (<span data-latex="T_0=\mathrm{cte}">T_0=\mathrm{cte}</span>, <span data-latex="fL^*/D_h">fL^*/D_h</span>) empujan ambos el Mach hacia <span data-latex="1">1</span>.</li>
+          </ul>
+          <h3>Errores típicos</h3>
+          <ul>
+            <li>Aplicar Bernoulli incompresible a un gas con <span data-latex="\mathrm{Ma}&gt;0.3">\mathrm{Ma}&gt;0.3</span>.</li>
+            <li>Tomar la rama equivocada al invertir <span data-latex="A/A^*">A/A^*</span>, o usar el <span data-latex="A^*">A^*</span> de aguas arriba tras un choque (<span data-latex="A_2^*=A_1^* P_{01}/P_{02}">A_2^*=A_1^* P_{01}/P_{02}</span>).</li>
+            <li>Creer que bajar la contrapresión aumenta el caudal de una tobera ya estrangulada.</li>
+          </ul>
+          <h3>Comprueba</h3>
+          <details class="prob"><summary>Aire a <span data-latex="300\ \mathrm{K}">300\ \mathrm{K}</span> fluye a <span data-latex="200\ \mathrm{m/s}">200\ \mathrm{m/s}</span>. Halla <span data-latex="\mathrm{Ma}">\mathrm{Ma}</span> y <span data-latex="T_0">T_0</span>.</summary>
+            <p><span data-latex="c=\sqrt{1.4\cdot 287\cdot 300}=347.2\ \mathrm{m/s}">c=\sqrt{1.4\cdot 287\cdot 300}=347.2\ \mathrm{m/s}</span>, <span data-latex="\mathrm{Ma}=200/347.2=0.576">\mathrm{Ma}=200/347.2=0.576</span>. <span data-latex="T_0=300+200^2/(2\cdot 1005)=319.9\ \mathrm{K}">T_0=300+200^2/(2\cdot 1005)=319.9\ \mathrm{K}</span> (y <span data-latex="\rho_0/\rho=1.0664^{2.5}=1.174">\rho_0/\rho=1.0664^{2.5}=1.174</span>).</p></details>
+          <details class="prob"><summary>Una tobera de aire con garganta de <span data-latex="10\ \mathrm{cm^2}">10\ \mathrm{cm^2}</span> se alimenta desde un tanque a <span data-latex="1\ \mathrm{MPa}">1\ \mathrm{MPa}</span> y <span data-latex="600\ \mathrm{K}">600\ \mathrm{K}</span>. ¿Gasto máximo y presión en la garganta al estrangularse?</summary>
+            <p><span data-latex="\dot m_{\max}=0.04042\cdot 10^{-3}\cdot 10^6/\sqrt{600}=1.65\ \mathrm{kg/s}">\dot m_{\max}=0.04042\cdot 10^{-3}\cdot 10^6/\sqrt{600}=1.65\ \mathrm{kg/s}</span>. En la garganta <span data-latex="P^*=0.5283\ \mathrm{MPa}">P^*=0.5283\ \mathrm{MPa}</span> y <span data-latex="T^*=0.8333\cdot 600=500\ \mathrm{K}">T^*=0.8333\cdot 600=500\ \mathrm{K}</span>.</p></details>
+          <details class="prob"><summary>Un choque normal ocurre en aire con <span data-latex="\mathrm{Ma}_1=2">\mathrm{Ma}_1=2</span>, <span data-latex="P_1=50\ \mathrm{kPa}">P_1=50\ \mathrm{kPa}</span> y <span data-latex="T_1=200\ \mathrm{K}">T_1=200\ \mathrm{K}</span>. Halla <span data-latex="\mathrm{Ma}_2">\mathrm{Ma}_2</span>, <span data-latex="P_2">P_2</span>, <span data-latex="T_2">T_2</span> y pérdida de <span data-latex="P_0">P_0</span>.</summary>
+            <p><span data-latex="\mathrm{Ma}_2^2=(0.4\cdot 4+2)/(2.8\cdot 4-0.4)=3.6/10.8">\mathrm{Ma}_2^2=(0.4\cdot 4+2)/(2.8\cdot 4-0.4)=3.6/10.8</span>, <span data-latex="\mathrm{Ma}_2=0.577">\mathrm{Ma}_2=0.577</span>. <span data-latex="P_2/P_1=4.5">P_2/P_1=4.5</span> (<span data-latex="P_2=225\ \mathrm{kPa}">P_2=225\ \mathrm{kPa}</span>), <span data-latex="T_2/T_1=1.6875">T_2/T_1=1.6875</span> (<span data-latex="T_2=337.5\ \mathrm{K}">T_2=337.5\ \mathrm{K}</span>). <span data-latex="P_{02}/P_{01}=0.721">P_{02}/P_{01}=0.721</span> (cae <span data-latex="27.9\,\%">27.9\,\%</span>, <span data-latex="\Delta s=93.9\ \mathrm{J/(kg\cdot K)}">\Delta s=93.9\ \mathrm{J/(kg\cdot K)}</span>).</p></details>
+          <details class="prob"><summary>Una tobera convergente-divergente de aire tiene <span data-latex="A_e/A_t=2">A_e/A_t=2</span>. ¿Para qué rango de <span data-latex="P_b/P_0">P_b/P_0</span> hay un choque normal dentro?</summary>
+            <p>Invirtiendo <span data-latex="A/A^*=2">A/A^*=2</span>: rama subsónica <span data-latex="\mathrm{Ma}=0.306">\mathrm{Ma}=0.306</span> (<span data-latex="P_{e1}/P_0=0.937">P_{e1}/P_0=0.937</span>), supersónica <span data-latex="\mathrm{Ma}=2.197">\mathrm{Ma}=2.197</span> (<span data-latex="P_{e3}/P_0=0.0939">P_{e3}/P_0=0.0939</span>). Con choque en la salida <span data-latex="P_2/P_1=5.46">P_2/P_1=5.46</span>, luego <span data-latex="P_{e2}/P_0=0.0939\cdot 5.46=0.513">P_{e2}/P_0=0.0939\cdot 5.46=0.513</span>. Hay choque dentro para <span data-latex="0.513&lt;P_b/P_0&lt;0.937">0.513&lt;P_b/P_0&lt;0.937</span>.</p></details>
+          <details class="prob"><summary>Aire (<span data-latex="k=1.4">k=1.4</span>, <span data-latex="f=0.02">f=0.02</span>) entra en un ducto adiabático de diámetro <span data-latex="D=0.10\ \mathrm{m}">D=0.10\ \mathrm{m}</span> con <span data-latex="\mathrm{Ma}_1=0.5">\mathrm{Ma}_1=0.5</span>. ¿Qué longitud máxima <span data-latex="L^*">L^*</span> permite antes de estrangularse en la salida (<span data-latex="\mathrm{Ma}_2=1">\mathrm{Ma}_2=1</span>)?</summary>
+            <p>De (12.8): <span data-latex="\dfrac{f L^*}{D}=\dfrac{1-0.25}{1.4\cdot 0.25}+\dfrac{2.4}{2.8}\ln\dfrac{2.4\cdot 0.25}{2+0.4\cdot 0.25}=2.143-1.074=1.069">\dfrac{f L^*}{D}=\dfrac{1-0.25}{1.4\cdot 0.25}+\dfrac{2.4}{2.8}\ln\dfrac{2.4\cdot 0.25}{2+0.4\cdot 0.25}=2.143-1.074=1.069</span>. Por tanto <span data-latex="L^*=1.069\cdot 0.10/0.02=5.35\ \mathrm{m}">L^*=1.069\cdot 0.10/0.02=5.35\ \mathrm{m}</span>.</p></details>
+        </section>
+      </article>
+      <nav class="sigue" aria-label="Navegación entre capítulos" data-no-subrayar>
+        <a href="cap11.html">← 11. Flujo sobre cuerpos: arrastre y sustentación</a>
+        <a href="cap13.html">13. Flujo en canales abiertos →</a>
+      </nav>
+    </main>
+  </div>
+</body>
+</html>
