@@ -72,7 +72,7 @@ Plan por fases (el estado real está en «Estado» al final):
 | `anki/js/scheduler.mjs` | Núcleo puro: SM-2, reproducción del registro, día de estudio (corte a las 4:00) y cola con topes diarios |
 | `anki/js/sync.mjs` | Sincronización cifrada con la rama `anki` (`crearArchivo` genérico y `crearAnki`); reutiliza `clienteGitHub` de `../js/subrayados-sync.mjs` |
 | `anki/herramientas/pruebas/` | `modelo`, `render`, `scheduler`, `estudio` y `sync` (con una API de GitHub simulada), `rama` y `pwa`: corren con `npm test` |
-| `anki/herramientas/anki.mjs` | Comandos: `node anki/herramientas/anki.mjs rama` (crea la rama «anki», idempotente) y `estado` (lee y descifra la rama, solo lectura). Necesita `SITIO_TOKEN_GITHUB`, `SITIO_USUARIO` y `SITIO_CONTRASENA` |
+| `anki/herramientas/anki.mjs` | Comandos: `node anki/herramientas/anki.mjs rama` (crea la rama «anki», idempotente) y `estado` (lee y descifra la rama, solo lectura), y `agregar --frente "…" --reverso "…" [--tipo basico|cloze] [--etiquetas "a::b,c"]` (agrega una tarjeta desde Claude Code: lee, mezcla y escribe con reintento ante conflicto; no duplica una tarjeta viva igual). Necesita `SITIO_TOKEN_GITHUB`, `SITIO_USUARIO` y `SITIO_CONTRASENA` |
 | `anki/herramientas/iconos.mjs` | Genera los iconos de la PWA desde la cara de Darwin (Playwright) |
 | `anki/herramientas/verificar-ui.mjs` | Verificación en un navegador real (Playwright) sobre el `index.html` real, con acceso desechable y API de GitHub falsa; NO forma parte de `npm test`: `node anki/herramientas/verificar-ui.mjs [--salida dir]` (`ANKI_SOLO=celular|escritorio|rama|sin-sw|instalada`, `ANKI_OSCURO=1`). Ojo: `page.waitForFunction` con una función `async` se da por cumplida al instante; para eso está `esperarEn` |
 

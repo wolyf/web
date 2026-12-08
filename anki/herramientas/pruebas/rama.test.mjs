@@ -1,7 +1,7 @@
 // Pruebas del comando que crea la rama «anki» (anki/herramientas/anki.mjs) con una API de Git simulada
 import test from "node:test";
 import assert from "node:assert/strict";
-import { crearRamaAnki, leerRamaAnki } from "../anki.mjs";
+import { crearRamaAnki, leerRamaAnki, agregarTarjetaAnki } from "../anki.mjs";
 import * as M from "../../js/modelo.mjs";
 import * as L from "../../../js/llaves.mjs";
 
@@ -109,4 +109,32 @@ test("leerRamaAnki descifra lo que hay y devuelve null por archivo ausente", asy
   assert.deepEqual(datos.tarjetas, [tarjeta]);
   assert.equal(datos.repasos, null);
   await assert.rejects(leerRamaAnki({ token: "token-falso", llave: L.nuevaLlave(), fetch: f }), "otra llave no descifra");
+});
+
+test("agregarTarjetaAnki suma la tarjeta sin tocar las demás y no duplica una igual", async () => {
+  const llave = L.nuevaLlave();
+  const previa = M.canonicoTarjeta({ id: "a", tipo: "basico", frente: "f", reverso: "r", t: 5_000 });
+  const { f, e } = gitFalso({ ramas: { anki: { "tarjetas.enc": { bytes: Buffer.from(await M.cifrarTarjetas([previa], llave)), sha: "x1" } } } });
+  const tarjeta = { frente: "Desarrolla $(a+b)^2$", reverso: "$(a+b)^2 = a^2 + 2ab + b^2$", etiquetas: ["matematicas::algebra"] };
+  const r = await agregarTarjetaAnki({ token: "token-falso", llave, tarjeta, fetch: f, ahora: 1_000 });
+  assert.equal(r.estado, "agregada");
+  assert.ok(r.tarjeta.t > previa.t, "con el reloj atrasado, t sube sobre lo conocido");
+  const guardadas = await M.descifrarTarjetas(e.ramas.anki["tarjetas.enc"].bytes, llave);
+  assert.deepEqual(guardadas.map((x) => x.frente).sort(), ["Desarrolla $(a+b)^2$", "f"]);
+  assert.equal(guardadas.find((x) => x.id === r.tarjeta.id).tipo, "basico");
+  const otra = await agregarTarjetaAnki({ token: "token-falso", llave, tarjeta, fetch: f });
+  assert.equal(otra.estado, "existe");
+  assert.equal((await M.descifrarTarjetas(e.ramas.anki["tarjetas.enc"].bytes, llave)).length, 2);
+});
+
+test("agregarTarjetaAnki relee y reintenta ante un conflicto, y rechaza una tarjeta inválida", async () => {
+  const llave = L.nuevaLlave();
+  const { f: base, e } = gitFalso({ ramas: { anki: { "tarjetas.enc": { bytes: Buffer.from(await M.cifrarTarjetas([], llave)), sha: "x1" } } } });
+  let puts = 0;
+  const f = async (url, o = {}) => (o.method === "PUT" && puts++ === 0 ? { status: 409, ok: false, json: async () => ({}), headers: { get: () => null } } : base(url, o));
+  const r = await agregarTarjetaAnki({ token: "token-falso", llave, tarjeta: { frente: "p", reverso: "q" }, fetch: f });
+  assert.equal(r.estado, "agregada");
+  assert.equal(puts, 2);
+  assert.equal((await M.descifrarTarjetas(e.ramas.anki["tarjetas.enc"].bytes, llave)).length, 1);
+  await assert.rejects(agregarTarjetaAnki({ token: "token-falso", llave, tarjeta: { frente: "sin reverso" }, fetch: f }), /no es válida/);
 });
