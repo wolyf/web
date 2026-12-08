@@ -291,7 +291,9 @@ async function escenario(chromium, base, nombre, ventana, acceso) {
       await p.locator(".anki-notas").waitFor();
       if (i === 0) {
         const esperas = await p.locator(".anki-nota-espera").allInnerTexts();
-        igual(esperas, ["1 min", "6 min", "10 min", "4 d"], "esperas de una tarjeta nueva");
+        // Fácil gradúa a 4 días con la dispersión de Anki: entre 3 y 5
+        igual(esperas.slice(0, 3), ["1 min", "6 min", "10 min"], "esperas de una tarjeta nueva");
+        afirmar(/^[345] d$/.test(esperas[3]), `Fácil fuera de [3, 5] días: ${esperas[3]}`);
         afirmar((await p.locator(".anki-respuesta, .anki-reverso").count()) >= 1, "la respuesta debe verse");
         await sinBasura(p, "estudio con respuesta");
         await guardar(p, "03-estudio-respuesta");

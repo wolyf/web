@@ -75,7 +75,7 @@ export function vistaUnidad(prep, uid, ahora, cfg = S.CONFIG) {
   const unidad = prep.porUid.get(uid);
   const tarjeta = unidad && prep.porId.get(unidad.id);
   if (!unidad || !tarjeta) return null;
-  const estado = prep.estados.get(uid) ?? S.estadoNuevo();
+  const estado = prep.estados.get(uid) ?? S.estadoNuevo(uid);
   return {
     uid,
     n: unidad.n,

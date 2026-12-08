@@ -55,12 +55,24 @@ test("reaprender cuenta como aprendiendo; lapsos y respuestas extra salen del re
   cerca(est.vistasLapso, (5 * 1.3 + 1) / 6); // 1 reaprendiendo por 1 lapso
 });
 
-test("nuevas sostenibles: n* = ⌊T / (C_nueva + k·C_rep)⌋, creciente con T", () => {
+test("nuevas sostenibles: ν = T / (C_nueva + k·C_rep), creciente con T", () => {
   const est = T.estimar([]);
-  const ns = T.DURACIONES.map((m) => T.nuevasSostenibles(m, est));
-  for (const [i, m] of T.DURACIONES.entries()) assert.equal(ns[i], Math.floor((m * MIN) / (est.costo.nueva + est.k * est.costo.repaso)));
+  const ns = T.DURACIONES.map((m) => T.nuevasPorDia(m, est));
+  for (const [i, m] of T.DURACIONES.entries()) cerca(ns[i], (m * MIN) / (est.costo.nueva + est.k * est.costo.repaso));
   assert.deepEqual(ns, [...ns].sort((a, b) => a - b));
   assert.ok(ns[0] >= 1 && ns.at(-1) <= 20, `valores sensatos: ${ns}`);
+});
+
+test("reparto entre días: n_j = ⌊ν(j+1)⌋ − ⌊νj⌋ promedia exactamente ν y difiere a lo más en 1", () => {
+  const est = T.estimar([]);
+  for (const m of T.DURACIONES) {
+    const nu = T.nuevasPorDia(m, est);
+    const dias = Array.from({ length: 100 }, (_, i) => T.nuevasDelDia(m, est, 20_000 + i));
+    assert.equal(dias.reduce((s, x) => s + x, 0), Math.floor(nu * 20_100) - Math.floor(nu * 20_000));
+    assert.ok(Math.max(...dias) - Math.min(...dias) <= 1);
+  }
+  // días de estudio consecutivos
+  assert.equal(T.diaDeEstudio(T0 + DIA) - T.diaDeEstudio(T0), 1);
 });
 
 test("duraciones: solo 10, 15, 20 o 30; cualquier otra cosa da 15", () => {
@@ -83,14 +95,14 @@ test("plan: aprendizaje siempre, repasos mientras quepan y luego nuevas hasta el
     assert.equal(p.cuentas.nuevas, 0, "con atraso de repasos no entran nuevas");
     assert.deepEqual(p.uids.slice(2), repaso.slice(0, p.cuentas.repaso), "los repasos en el orden de la cola");
   }
-  // Sin repasos: entran nuevas hasta n*
+  // Sin repasos: entran nuevas hasta n_j
   const p = T.planificar({ cola: { ...colaVacia, nuevas }, ahora: T0, minutos: 15, est });
-  assert.equal(p.cuentas.nuevas, T.nuevasSostenibles(15, est));
+  assert.equal(p.cuentas.nuevas, T.nuevasDelDia(15, est, T.diaDeEstudio(T0)));
 });
 
 test("plan: las nuevas ya vistas hoy descuentan del límite diario", () => {
   const est = T.estimar([]);
-  const nstar = T.nuevasSostenibles(10, est);
+  const nstar = T.nuevasDelDia(10, est, T.diaDeEstudio(T0));
   const hoy = Array.from({ length: nstar }, (_, i) => ({ u: `h${i}`, t: T0 - i * MIN, g: 3, antes: "nueva", despues: "aprendiendo" }));
   const p = T.planificar({ cola: { ...colaVacia, nuevas: ["n1", "n2"] }, eventos: hoy, ahora: T0, minutos: 10, est });
   assert.equal(p.uids.length, 0);

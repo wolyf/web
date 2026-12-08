@@ -31,9 +31,12 @@
 //    corregido por los lapsos: k = K_bien / (1 − p)), aprender n nuevas cada día lleva, en régimen,
 //    a n·(C_nueva + k·C_rep) de trabajo diario. Para que T alcance también dentro de unas semanas:
 //
-//        n* = ⌊T / (C_nueva + k·C_rep)⌋
+//        ν = T / (C_nueva + k·C_rep)        (nuevas por día, número real)
 //
-//    y hoy entran a lo más n* − (nuevas ya vistas hoy).
+//    Redondear ν hacia abajo cada día pierde hasta una nueva diaria (ν = 3,5 daría 3 siempre; en
+//    la simulación eso dejaba sin usar el 15 % del tiempo). Se reparte el error entre días: el día
+//    de estudio j admite n_j = ⌊ν(j + 1)⌋ − ⌊νj⌋, así Σ n_j = ⌊νJ⌋ y la media es exactamente ν.
+//    Hoy entran a lo más n_j − (nuevas ya vistas hoy).
 //
 // 5. Plan (orden de la cola): todo el aprendizaje vencido; luego repasos por vencimiento mientras
 //    Σ C ≤ T; luego nuevas mientras Σ C ≤ T y no pasen del límite. Si nada cabe pero hay algo
@@ -103,13 +106,22 @@ export function estimar(eventos = [], cfg = S.CONFIG, ajuste = AJUSTE) {
   return { ms, n, extraNueva, pLapso, vistasLapso, costo, k };
 }
 
-// n* = ⌊T / (C_nueva + k·C_rep)⌋, con T en minutos
-export const nuevasSostenibles = (minutos, est) => Math.floor((minutos * S.MIN) / (est.costo.nueva + est.k * est.costo.repaso));
+// ν = T / (C_nueva + k·C_rep), con T en minutos
+export const nuevasPorDia = (minutos, est) => (minutos * S.MIN) / (est.costo.nueva + est.k * est.costo.repaso);
+
+// n_j = ⌊ν(j + 1)⌋ − ⌊νj⌋ para el día de estudio j (entero)
+export const nuevasDelDia = (minutos, est, j) => {
+  const nu = nuevasPorDia(minutos, est);
+  return Math.floor(nu * (j + 1)) - Math.floor(nu * j);
+};
+
+// Índice del día de estudio que contiene `ahora` (corte a la hora de cfg)
+export const diaDeEstudio = (ahora, cfg = S.CONFIG, desfaseMin = 0) => Math.round(S.finDelDia(ahora, desfaseMin, cfg.horaCorte) / S.DIA);
 
 export const duracionValida = (m) => (DURACIONES.includes(Number(m)) ? Number(m) : DURACION_INICIAL);
 
 // Plan de una sesión de `minutos`. `cola` y `eventos` son los de estudio.prepararEstudio (sin plan).
-// → { uids, estimado (ms), cuentas: { aprendizaje, repaso, nuevas }, limiteNuevas, sostenibles, est }
+// → { uids, estimado (ms), cuentas: { aprendizaje, repaso, nuevas }, limiteNuevas, sostenibles (n_j), hechasHoy, est }
 export function planificar({ cola, eventos = [], ahora, cfg = S.CONFIG, desfaseMin = 0, minutos, est = estimar(eventos, cfg) }) {
   const T = duracionValida(minutos) * S.MIN;
   const uids = [];
@@ -127,7 +139,7 @@ export function planificar({ cola, eventos = [], ahora, cfg = S.CONFIG, desfaseM
     if (!cabe(est.costo.repaso)) break;
     poner(uid, est.costo.repaso, "repaso");
   }
-  const sostenibles = nuevasSostenibles(duracionValida(minutos), est);
+  const sostenibles = nuevasDelDia(duracionValida(minutos), est, diaDeEstudio(ahora, cfg, desfaseMin));
   const hechasHoy = S.cuentasDelDia(eventos, ahora, cfg, desfaseMin).nuevas;
   const limiteNuevas = Math.max(0, sostenibles - hechasHoy);
   for (const uid of cola.nuevas) {
