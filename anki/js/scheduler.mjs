@@ -228,7 +228,7 @@ export function etiquetaIntervalo(ms) {
 
 // ---- Reproducción del registro ----
 
-const ordenRepasos = (a, b) => a.t - b.t || (a.u < b.u ? -1 : a.u > b.u ? 1 : 0) || a.g - b.g;
+export const ordenRepasos = (a, b) => a.t - b.t || (a.u < b.u ? -1 : a.u > b.u ? 1 : 0) || a.g - b.g;
 
 // → { estados: Map uid → estado, eventos: [{ u, t, g, d?, antes, despues }] }
 // (antes y despues = fase previa y siguiente; d = milisegundos que tardaste, si se midió)

@@ -127,3 +127,87 @@
 .anki-plan { margin: 0; }
 .anki-reloj { font-family: var(--font-mono); font-size: 0.8rem; color: var(--muted); font-variant-numeric: tabular-nums; }
 .anki-reloj[data-cumplido="true"] { color: var(--accent); font-weight: 700; }
+
+/* Panel de estadísticas. Estados del mazo en tonos del acento, de claro (nueva) a pleno (madura):
+   es una escala ordinal, así que basta un solo tono; cada segmento lleva además nombre y número. */
+.anki {
+  --anki-e-nueva: color-mix(in srgb, var(--accent) 18%, var(--surface));
+  --anki-e-aprendiendo: color-mix(in srgb, var(--accent) 42%, var(--surface));
+  --anki-e-joven: color-mix(in srgb, var(--accent) 68%, var(--surface));
+  --anki-e-madura: var(--accent);
+}
+.anki-fichas { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 0 0 8px; }
+.anki-ficha { display: grid; align-content: start; gap: 4px; padding: 12px 14px; background: var(--surface); border: 1px solid var(--border-card); border-radius: var(--radius); }
+.anki-ficha-titulo { font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.02em; color: var(--muted); }
+.anki-ficha strong { font-family: var(--font-titulo); font-size: 1.6rem; line-height: 1.15; color: var(--text-strong); font-variant-numeric: tabular-nums; }
+.anki-ficha-detalle { font-size: 0.78rem; line-height: 1.35; color: var(--muted); }
+.anki-medidor { display: block; height: 6px; margin: 2px 0; background: var(--surface-2); border-radius: 3px; overflow: hidden; }
+.anki-medidor-relleno { display: block; height: 100%; background: var(--accent); border-radius: 3px; }
+
+.anki-panel-seccion { margin: 0; }
+.anki-panel-seccion .anki-nota { margin-top: 10px; }
+
+/* Barras verticales: una columna por día; la altura es un porcentaje del máximo */
+.anki-barras { --rotulo: 18px; --arriba: 16px; position: relative; display: flex; align-items: stretch; gap: 2px; height: 150px; padding-top: var(--arriba); }
+.anki-barras--actividad { height: 120px; }
+.anki-barras-col { position: relative; flex: 1 1 0; min-width: 0; display: grid; grid-template-rows: 1fr var(--rotulo); }
+.anki-barras-area { position: relative; display: flex; flex-direction: column; justify-content: flex-end; align-items: stretch; border-bottom: 1px solid var(--border-strong); }
+.anki-barras-col:hover .anki-barras-area { background: var(--surface-2); }
+.anki-barra-valor { display: block; background: color-mix(in srgb, var(--accent) 55%, var(--surface)); border-radius: 4px 4px 0 0; }
+.anki-barras-col--marca .anki-barra-valor { background: var(--accent); }
+.anki-barras-num { flex: 0 0 auto; padding-bottom: 2px; text-align: center; font-family: var(--font-mono); font-size: 0.7rem; line-height: 1; color: var(--text); }
+.anki-barra-valor { flex: 0 0 auto; }
+.anki-barras-rotulo { padding-top: 3px; font-family: var(--font-mono); font-size: 0.66rem; color: var(--muted); text-align: center; white-space: nowrap; overflow: visible; }
+.anki-barras-col--marca .anki-barras-rotulo { color: var(--text-strong); font-weight: 700; }
+.anki-barras-meta { position: absolute; left: 0; right: 0; height: 0; border-top: 1px dashed var(--muted); pointer-events: none; }
+.anki-barras-meta span { position: absolute; right: 0; bottom: 2px; padding: 0 4px; font-family: var(--font-mono); font-size: 0.66rem; color: var(--muted); background: var(--bg); }
+
+/* Barra segmentada del estado del mazo */
+.anki-segmentos { display: flex; gap: 2px; height: 18px; margin: 4px 0 10px; border-radius: 4px; overflow: hidden; background: var(--surface-2); }
+.anki-segmentos--mini { width: 100%; min-width: 80px; height: 10px; margin: 0; }
+.anki-segmento { flex: 1 1 0; min-width: 3px; }
+.anki-segmento[data-estado="nueva"], .anki-muestra[data-estado="nueva"] { background: var(--anki-e-nueva); }
+.anki-segmento[data-estado="aprendiendo"], .anki-muestra[data-estado="aprendiendo"] { background: var(--anki-e-aprendiendo); }
+.anki-segmento[data-estado="joven"], .anki-muestra[data-estado="joven"] { background: var(--anki-e-joven); }
+.anki-segmento[data-estado="madura"], .anki-muestra[data-estado="madura"] { background: var(--anki-e-madura); }
+.anki-leyenda { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0; padding: 0; list-style: none; font-size: 0.85rem; color: var(--text); }
+.anki-leyenda li { display: inline-flex; align-items: center; gap: 6px; }
+.anki-leyenda strong { font-variant-numeric: tabular-nums; color: var(--text-strong); }
+.anki-muestra { width: 12px; height: 12px; border-radius: 3px; border: 1px solid var(--border-strong); }
+
+/* Tablas */
+.anki-tabla-envoltura { overflow-x: auto; }
+.anki-tabla { width: 100%; border-collapse: collapse; font-size: 0.88rem; font-variant-numeric: tabular-nums; }
+.anki-tabla th, .anki-tabla td { padding: 7px 8px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: middle; }
+.anki-tabla thead th { font-family: var(--font-mono); font-size: 0.72rem; font-weight: 500; color: var(--muted); border-bottom-color: var(--border-strong); }
+.anki-tabla tbody th { font-weight: 600; color: var(--text-strong); }
+.anki-tabla--etiquetas tr[data-nivel="0"] th { font-weight: 700; }
+.anki-tabla--etiquetas td:nth-child(4) { width: 30%; }
+
+/* Respuestas por botón */
+.anki-botones { display: grid; gap: 6px; margin: 14px 0 0; }
+.anki-botones-fila { display: grid; grid-template-columns: 5.5rem 1fr 6.5rem; align-items: center; gap: 10px; font-size: 0.85rem; }
+.anki-botones-nombre { color: var(--text); }
+.anki-botones-pista { height: 10px; background: var(--surface-2); border-radius: 4px; overflow: hidden; }
+.anki-botones-relleno { display: block; height: 100%; border-radius: 0 4px 4px 0; }
+.anki-botones-relleno.anki-g1 { background: var(--anki-error); }
+.anki-botones-relleno.anki-g2 { background: var(--anki-aviso); }
+.anki-botones-relleno.anki-g3 { background: var(--anki-ok); }
+.anki-botones-relleno.anki-g4 { background: var(--accent); }
+.anki-botones-n { font-family: var(--font-mono); font-size: 0.78rem; color: var(--muted); text-align: right; }
+
+/* Sesiones y difíciles */
+.anki-sesiones { margin: 0; padding: 0; list-style: none; display: grid; gap: 0; }
+.anki-sesiones li { display: grid; grid-template-columns: 11rem 5rem 1fr; gap: 4px 12px; align-items: baseline; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 0.88rem; }
+.anki-sesion-fecha { font-family: var(--font-mono); font-size: 0.78rem; color: var(--muted); }
+.anki-sesiones strong { color: var(--text-strong); font-variant-numeric: tabular-nums; }
+.anki-sesion-detalle { color: var(--text); }
+.anki-dificiles { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.anki-dificiles .anki-fila-meta { font-size: 0.8rem; color: var(--muted); gap: 4px 12px; }
+
+@media (max-width: 640px) {
+  .anki-fichas { grid-template-columns: repeat(2, 1fr); }
+  .anki-sesiones li { grid-template-columns: 1fr auto; }
+  .anki-sesion-detalle { grid-column: 1 / -1; }
+  .anki-barras-num { font-size: 0.6rem; }
+}
