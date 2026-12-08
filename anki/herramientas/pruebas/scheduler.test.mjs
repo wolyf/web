@@ -120,7 +120,30 @@ test("intervalos pequeños: cada botón da al menos un día más que el anterior
   // Con I = 1 y la facilidad mínima, las fórmulas crudas darían 1, 1 y 2
   const e = enRepaso({ intervalo: 1, facilidad: 1300, vence: T0  });
   const [d, b, f] = [2, 3, 4].map((g) => S.siguiente(e, g, T0).intervalo);
-  assert.deepEqual([d, b, f], [1, 2, 3]);
+  assert.deepEqual([d, b, f], [2, 3, 4]);
+});
+
+test("Difícil siempre avanza: una unidad calificada Difícil una y otra vez no se atasca en 1 o 2 días", () => {
+  let e = graduada();
+  const intervalos = [];
+  for (let i = 0; i < 6; i++) {
+    e = S.siguiente(e, 2, e.vence);
+    intervalos.push(e.intervalo);
+  }
+  // I' = max(I + 1, ⌊1,2·I⌉): 2, 3, 4, 5, 6, 7
+  assert.deepEqual(intervalos, [2, 3, 4, 5, 6, 7]);
+  assert.equal(e.facilidad, 2500 - 6 * 150);
+});
+
+test("reproducir: cada evento lleva la fase siguiente y la duración si se midió", () => {
+  const { eventos } = S.reproducir([
+    { u: "a", t: T0, g: 3, d: 12_000 },
+    { u: "a", t: T0 + 10 * MIN, g: 3 },
+  ]);
+  assert.deepEqual(eventos, [
+    { u: "a", t: T0, g: 3, antes: "nueva", despues: "aprendiendo", d: 12_000 },
+    { u: "a", t: T0 + 10 * MIN, g: 3, antes: "aprendiendo", despues: "repaso" },
+  ]);
 });
 
 test("lapso: cuenta, baja la facilidad, reaprende y vuelve con intervalo mínimo 1", () => {

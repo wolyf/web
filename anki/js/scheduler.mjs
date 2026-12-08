@@ -17,11 +17,14 @@
 //   repaso                                 intervalos en días
 //
 // Con I el intervalo, F la facilidad (‰) y R los días de retraso (≥ 0):
-//   Difícil   I' = max(I, ⌊(I + R/4)·mDificil⌉)                F ← F − 150
+//   Difícil   I' = max(I + 1, ⌊(I + R/4)·mDificil⌉)            F ← F − 150
 //   Bien      I' = max(I_dificil + 1, ⌊(I + R/2)·F/1000⌉)
 //   Fácil     I' = max(I_bien + 1, ⌊(I + R)·F/1000·bonoFacil⌉)  F ← F + 150
 //   Otra vez  I' = max(1, ⌊I·mLapso⌉),  F ← F − 200, a reaprender
 // (los tres intervalos usan la F anterior; F ≥ facilidadMin; I ≤ intervaloMax).
+// Difícil siempre avanza al menos un día (como Anki v2 y v3 con mDificil > 1): con max(I, ·)
+// los intervalos de 1 y 2 días no crecían nunca con Difícil (⌊1,2⌉ = 1, ⌊2,4⌉ = 2) mientras F
+// bajaba hasta el mínimo, y la unidad quedaba atrapada en repasos diarios.
 //
 // Repasos duplicados: un repaso de una unidad en repaso, distinto de «Otra vez», hecho más
 // de `margenAdelanto` (1 día) antes de que venza no mueve la programación (ver siguiente()).
@@ -118,7 +121,8 @@ function repasar(base, g, ahora, cfg) {
   const F = base.facilidad;
   const R = Math.max(0, Math.floor((ahora - base.vence) / DIA));
   const tope = (x) => Math.min(cfg.intervaloMax, x);
-  const dificil = tope(Math.max(I, redondear((I + R / 4) * cfg.multDificil)));
+  const minDificil = cfg.multDificil > 1 ? I + 1 : I;
+  const dificil = tope(Math.max(minDificil, redondear((I + R / 4) * cfg.multDificil)));
   const bien = tope(Math.max(dificil + 1, redondear(((I + R / 2) * F) / 1000)));
   const facil = tope(Math.max(bien + 1, redondear(((I + R) * F * cfg.bonoFacil) / 1000)));
   const fijar = (intervalo, facilidad) => ({
@@ -157,14 +161,18 @@ export function etiquetaIntervalo(ms) {
 
 const ordenRepasos = (a, b) => a.t - b.t || (a.u < b.u ? -1 : a.u > b.u ? 1 : 0) || a.g - b.g;
 
-// → { estados: Map uid → estado, eventos: [{ u, t, g, antes }] } (antes = fase previa)
+// → { estados: Map uid → estado, eventos: [{ u, t, g, d?, antes, despues }] }
+// (antes y despues = fase previa y siguiente; d = milisegundos que tardaste, si se midió)
 export function reproducir(repasos, cfg = CONFIG) {
   const estados = new Map();
   const eventos = [];
   for (const r of [...repasos].sort(ordenRepasos)) {
     const previo = estados.get(r.u) ?? estadoNuevo();
-    eventos.push({ u: r.u, t: r.t, g: r.g, antes: previo.fase });
-    estados.set(r.u, siguiente(previo, r.g, r.t, cfg));
+    const nuevo = siguiente(previo, r.g, r.t, cfg);
+    const ev = { u: r.u, t: r.t, g: r.g, antes: previo.fase, despues: nuevo.fase };
+    if (r.d != null) ev.d = r.d;
+    eventos.push(ev);
+    estados.set(r.u, nuevo);
   }
   return { estados, eventos };
 }

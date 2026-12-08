@@ -22,10 +22,12 @@ import * as S from "./scheduler.mjs";
 import * as R from "./render.mjs";
 import * as E from "./estudio.mjs";
 import * as Y from "./sync.mjs";
+import * as T from "./tiempo.mjs";
 
 const NOMBRE_BLOQUEO = "wr-anki:activa";
 const ESPERA_ATAJO = 250; // ms tras mostrar la respuesta antes de aceptar Espacio o Enter como «Bien»
 const POR_PAGINA = 100;
+const CLAVE_DURACION = "wr-anki:duracion"; // minutos elegidos la última vez (preferencia, sin datos privados)
 
 const TEXTO_ESTADO = {
   sincronizado: "Sincronizado",
@@ -59,7 +61,22 @@ export function montar(raiz, deps = {}) {
   let tengoBloqueo = false;
   let epocaBloqueo = 0; // cada adquisición tiene la suya: un rechazo viejo no puede afectar a la actual
   let reloj = null;
-  const est = { filtro: "", prep: null, uid: null, revelada: false, desde: 0, reveladaEn: 0, ultimoId: null, hechas: 0 };
+  const est = { filtro: "", prep: null, uid: null, revelada: false, desde: 0, reveladaEn: 0, ultimoId: null, hechas: 0, plan: null, minutos: leerDuracion(), inicio: 0, estimado: 0, ocultaEn: 0 };
+  let relojSesion = null;
+
+  function leerDuracion() {
+    try {
+      return T.duracionValida(ventana.localStorage?.getItem(CLAVE_DURACION));
+    } catch {
+      return T.DURACION_INICIAL;
+    }
+  }
+  function guardarDuracion(m) {
+    est.minutos = T.duracionValida(m);
+    try {
+      ventana.localStorage?.setItem(CLAVE_DURACION, String(est.minutos));
+    } catch {}
+  }
   const ed = { id: null, tipo: "basico", retorno: "inicio" };
   const nav = { busqueda: "", pagina: 1 };
   let mensaje = "";
@@ -159,6 +176,7 @@ export function montar(raiz, deps = {}) {
   // ---- Vistas ----
   function mostrar(nueva, ...hijos) {
     vista = nueva;
+    if (nueva !== "estudio" && nueva !== "editor") pararRelojSesion();
     pintarBarra();
     contenido.replaceChildren(...hijos.flat().filter(Boolean)); // replaceChildren(null) pintaría «null»
     contenido.dataset.vista = nueva;
@@ -182,8 +200,12 @@ export function montar(raiz, deps = {}) {
     );
   }
 
-  function foto(filtro = est.filtro) {
-    return E.prepararEstudio({ tarjetas: anki.tarjetas.items(), repasos: anki.repasos.items(), ahora: ahora(), desfaseMin: desfaseMin(), filtro });
+  function foto(filtro = est.filtro, plan = null) {
+    return E.prepararEstudio({ tarjetas: anki.tarjetas.items(), repasos: anki.repasos.items(), ahora: ahora(), desfaseMin: desfaseMin(), filtro, plan });
+  }
+
+  function planDe(prep) {
+    return T.planificar({ cola: prep.cola, eventos: prep.eventos, ahora: ahora(), desfaseMin: desfaseMin(), minutos: est.minutos });
   }
 
   function selectorEtiqueta(valor, alCambiar) {
@@ -198,18 +220,25 @@ export function montar(raiz, deps = {}) {
 
   function vistaInicio() {
     const prep = foto();
+    const plan = planDe(prep);
     const total = anki.tarjetas.items().filter((t) => !t.b).length;
     const r = prep.resumen;
+    const n = plan.uids.length;
     const contador = (n, nombre, clave) => h("div", { clase: "anki-cuenta", "data-cuenta": clave }, h("strong", {}, n), h("span", {}, nombre));
     mostrar(
       "inicio",
       h("h1", {}, "Anki personal"),
       total ? selectorEtiqueta(est.filtro, (v) => { est.filtro = v; vistaInicio(); }) : null,
       h("div", { clase: "anki-cuentas" }, contador(r.nuevas, "Nuevas", "nuevas"), contador(r.aprendiendo, "Aprendiendo", "aprendiendo"), contador(r.repaso, "Repaso", "repaso")),
+      r.pendientes ? selectorDuracion(plan) : null,
       h(
         "div",
         { clase: "anki-acciones" },
-        h("button", { type: "button", clase: "anki-primario", disabled: r.pendientes === 0, al: { click: iniciarEstudio } }, r.pendientes ? "Estudiar" : total ? "Nada que estudiar hoy" : "Sin tarjetas todavía"),
+        h(
+          "button",
+          { type: "button", clase: "anki-primario", disabled: n === 0, al: { click: iniciarEstudio } },
+          n ? `Estudiar ${n} ${n === 1 ? "tarjeta" : "tarjetas"}` : r.pendientes ? "Nada más por hoy" : total ? "Nada que estudiar hoy" : "Sin tarjetas todavía",
+        ),
         h("button", { type: "button", clase: "anki-secundario", al: { click: () => abrirEditor(null, "inicio") } }, "Nueva tarjeta"),
         total ? h("button", { type: "button", clase: "anki-secundario", al: { click: vistaTarjetas } }, `Tarjetas (${total})`) : null,
       ),
@@ -217,16 +246,86 @@ export function montar(raiz, deps = {}) {
     );
   }
 
+  // Duración de la sesión (10, 15, 20 o 30 min) y lo que cabe en ella con tus tiempos medidos
+  function selectorDuracion(plan) {
+    const c = plan.cuentas;
+    const partes = [];
+    if (c.aprendizaje) partes.push(`${c.aprendizaje} en aprendizaje`);
+    if (c.repaso) partes.push(`${c.repaso} ${c.repaso === 1 ? "repaso" : "repasos"}`);
+    if (c.nuevas) partes.push(`${c.nuevas} ${c.nuevas === 1 ? "nueva" : "nuevas"}`);
+    const medidas = plan.est.n.nueva + plan.est.n.aprendiendo + plan.est.n.repaso;
+    const detalle = plan.uids.length
+      ? `${partes.join(", ")}: unos ${T.etiquetaDuracion(plan.estimado)}.`
+      : `Ya viste hoy las ${plan.hechasHoy} nuevas que caben en ${est.minutos} min diarios sin que los repasos futuros se acumulen.`;
+    const base = medidas ? `Estimado con ${medidas} ${medidas === 1 ? "respuesta medida" : "respuestas medidas"}.` : "Estimado con tiempos iniciales: se afina con cada respuesta.";
+    return h(
+      "div",
+      { clase: "anki-duracion" },
+      h(
+        "div",
+        { clase: "anki-duraciones", role: "group", "aria-label": "Tiempo de estudio" },
+        T.DURACIONES.map((m) =>
+          h(
+            "button",
+            { type: "button", clase: "anki-duracion-boton", "data-minutos": m, "aria-pressed": String(m === est.minutos), al: { click: () => { guardarDuracion(m); vistaInicio(); } } },
+            `${m} min`,
+          ),
+        ),
+      ),
+      h("p", { clase: "anki-nota anki-plan" }, `${detalle} ${base}`),
+    );
+  }
+
   // ---- Estudio ----
   function iniciarEstudio() {
+    const plan = planDe(foto());
+    if (!plan.uids.length) return vistaInicio();
+    est.plan = new Set(plan.uids);
+    est.estimado = plan.estimado;
+    est.inicio = ahora();
+    est.ocultaEn = doc.visibilityState === "hidden" ? ahora() : 0;
     est.hechas = 0;
+    est.vistas = new Set();
     est.ultimoId = null;
     avisar("");
     siguienteUnidad();
   }
 
+  const transcurrido = () => (est.ocultaEn || ahora()) - est.inicio;
+
+  function pintarReloj() {
+    const el = contenido.querySelector(".anki-reloj");
+    if (!el) return;
+    const ms = transcurrido();
+    el.textContent = `${T.reloj(ms)} / ${est.minutos}:00`;
+    el.dataset.cumplido = String(ms >= est.minutos * S.MIN);
+  }
+  function arrancarRelojSesion() {
+    if (relojSesion) return;
+    relojSesion = ventana.setInterval(pintarReloj, 1000);
+  }
+  function pararRelojSesion() {
+    ventana.clearInterval(relojSesion);
+    relojSesion = null;
+  }
+
+  // Con la pestaña oculta no corre ni el reloj de la sesión ni el de la tarjeta: lo que se mide es
+  // lo que de verdad tardas en responder
+  function pausarMedicion(oculta) {
+    if (!est.plan) return;
+    if (oculta) {
+      if (!est.ocultaEn) est.ocultaEn = ahora();
+    } else if (est.ocultaEn) {
+      const pausa = ahora() - est.ocultaEn;
+      est.inicio += pausa;
+      est.desde += pausa;
+      est.ocultaEn = 0;
+      pintarReloj();
+    }
+  }
+
   function siguienteUnidad() {
-    est.prep = foto();
+    est.prep = foto(est.filtro, est.plan);
     est.uid = E.elegirSiguiente(est.prep, est.ultimoId);
     est.revelada = false;
     est.desde = ahora();
@@ -271,6 +370,7 @@ export function montar(raiz, deps = {}) {
         "div",
         { clase: "anki-encabezado" },
         h("div", { clase: "anki-progreso" }, tipoCuenta("nueva", r.nuevas, "nuevas"), tipoCuenta("aprendiendo", r.aprendiendo, "aprendiendo"), tipoCuenta("repaso", r.repaso, "repaso")),
+        est.plan ? h("span", { clase: "anki-reloj", role: "timer", "aria-label": "Tiempo de la sesión" }) : null,
         h(
           "div",
           { clase: "anki-herramientas" },
@@ -282,6 +382,8 @@ export function montar(raiz, deps = {}) {
       (t.etiquetas ?? []).length ? h("p", { clase: "anki-etiquetas" }, t.etiquetas.map((e) => h("span", { clase: "etiqueta" }, e))) : null,
       acciones,
     );
+    pintarReloj();
+    if (est.plan) arrancarRelojSesion();
     // Tras revelar, el foco va a la tarjeta (no a un botón de nota): un Espacio de más no califica
     if (est.revelada) contenido.querySelector(".anki-tarjeta")?.focus({ preventScroll: true });
     else contenido.querySelector(".anki-mostrar")?.focus({ preventScroll: true });
@@ -296,9 +398,10 @@ export function montar(raiz, deps = {}) {
 
   function responder(g) {
     if (vista !== "estudio" || !est.revelada || !est.uid) return;
-    const duracion = Math.min(Math.max(0, ahora() - est.desde), M.MAX_DURACION);
+    const duracion = Math.min(Math.max(0, (est.ocultaEn || ahora()) - est.desde), M.MAX_DURACION);
     est.ultimoId = est.prep.porUid.get(est.uid)?.id ?? null;
     est.hechas++;
+    est.vistas?.add(est.uid);
     // Sin await: el repaso ya está en memoria (síncrono); el guardado sigue en segundo plano
     Promise.resolve(anki.registrarRepaso(est.uid, g, duracion)).catch((e) => avisar(`No se pudo registrar el repaso: ${e.message}`, "error"));
     siguienteUnidad();
@@ -307,10 +410,15 @@ export function montar(raiz, deps = {}) {
   function vistaTerminado() {
     anki?.vaciar?.().catch?.(() => {});
     const hechas = est.hechas;
+    const usado = est.plan ? transcurrido() : 0;
+    const estimado = est.estimado;
+    const tarjetas = est.vistas?.size ?? hechas;
+    est.plan = null;
+    est.ocultaEn = 0;
     mostrar(
       "terminado",
-      h("h1", {}, hechas ? "Listo por hoy" : "Nada que estudiar"),
-      h("p", { clase: "anki-nota" }, hechas ? `Repasaste ${hechas} ${hechas === 1 ? "tarjeta" : "tarjetas"}. Tu progreso se está guardando.` : "No hay tarjetas pendientes ahora mismo."),
+      h("h1", {}, hechas ? "Sesión terminada" : "Nada que estudiar"),
+      h("p", { clase: "anki-nota" }, hechas ? `Estudiaste ${tarjetas} ${tarjetas === 1 ? "tarjeta" : "tarjetas"} (${hechas} ${hechas === 1 ? "respuesta" : "respuestas"}) en ${T.reloj(usado)}; el plan estimaba ${T.etiquetaDuracion(estimado)}. Tu progreso se está guardando y estos tiempos afinan la próxima estimación.` : "No hay tarjetas pendientes ahora mismo."),
       h("button", { type: "button", clase: "anki-primario", al: { click: vistaInicio } }, "Volver al inicio"),
     );
     contenido.focus({ preventScroll: true });
@@ -318,6 +426,8 @@ export function montar(raiz, deps = {}) {
 
   function salirDeEstudio() {
     anki?.vaciar?.().catch?.(() => {});
+    est.plan = null;
+    est.ocultaEn = 0;
     vistaInicio();
   }
 
@@ -678,6 +788,8 @@ export function montar(raiz, deps = {}) {
     tengoBloqueo = false;
     est.prep = null;
     est.uid = null;
+    est.plan = null;
+    est.ocultaEn = 0;
     avisar("");
     vistaSinSesion();
   }
@@ -685,6 +797,7 @@ export function montar(raiz, deps = {}) {
   doc.addEventListener("keydown", alTeclear);
   doc.addEventListener("visibilitychange", () => {
     if (!anki) return;
+    pausarMedicion(doc.visibilityState === "hidden");
     if (doc.visibilityState === "hidden") anki.vaciar().catch(() => {});
     else if (tengoBloqueo) anki.sincronizar();
   });
@@ -703,6 +816,7 @@ export function montar(raiz, deps = {}) {
   return {
     destruir() {
       dejarDeEscuchar?.();
+      pararRelojSesion();
       doc.removeEventListener("keydown", alTeclear);
       pararDatos();
       soltarBloqueo?.();
