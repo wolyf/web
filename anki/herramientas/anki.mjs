@@ -5,6 +5,8 @@
 //
 //   node anki/herramientas/anki.mjs rama      crea la rama «anki» si no existe
 //   node anki/herramientas/anki.mjs estado    lee y descifra lo que hay en la rama (solo lectura)
+//   node anki/herramientas/anki.mjs agregar --frente "…" --reverso "…" [--tipo basico|cloze] [--etiquetas "a::b,c"]
+//                                             agrega una tarjeta a la rama (no duplica una igual)
 //   node anki/herramientas/anki.mjs ayuda
 //
 // Variables del entorno de Claude Code (nunca en el chat ni impresas):
@@ -17,6 +19,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { parseArgs } from "node:util";
 import * as L from "../../js/llaves.mjs";
 import * as M from "../js/modelo.mjs";
 import { ARCHIVOS, RAMA } from "../js/sync.mjs";
@@ -105,6 +108,27 @@ export async function leerRamaAnki({ token, llave, repo = REPO, rama = RAMA, fet
   return salida;
 }
 
+// Agrega una tarjeta a tarjetas.enc de la rama: lee, mezcla y escribe con el sha previo; ante 409 o
+// 422 relee y reintenta. Si ya hay una tarjeta viva del mismo tipo con el mismo frente y reverso, no
+// escribe nada. → { estado: "agregada" | "existe", tarjeta }
+export async function agregarTarjetaAnki({ token, llave, tarjeta, repo = REPO, rama = RAMA, fetch: f = globalThis.fetch, ahora = Date.now(), intentos = 4 }) {
+  const cliente = clienteGitHub({ token, repo, rama, ruta: ARCHIVOS.tarjetas, mensaje: "Agrega una tarjeta", fetch: f });
+  for (let i = 0; i < intentos; i++) {
+    const { sha, bytes } = await cliente.leer();
+    if (!sha) throw new Error(`La rama «${rama}» no tiene ${ARCHIVOS.tarjetas}: corre «rama».`);
+    const lista = await M.descifrarTarjetas(bytes, llave);
+    const igual = lista.find((x) => !x.b && x.tipo === (tarjeta.tipo ?? "basico") && x.frente.trim() === String(tarjeta.frente ?? "").normalize("NFC").trim() && (x.reverso ?? "").trim() === String(tarjeta.reverso ?? "").normalize("NFC").trim());
+    if (igual) return { estado: "existe", tarjeta: igual };
+    // t por encima de todo lo conocido, por si el reloj va atrasado
+    const t = Math.max(ahora, ...lista.map((x) => x.t + 1));
+    const nueva = M.canonicoTarjeta({ tipo: "basico", ...tarjeta, id: M.idNuevo(t), t });
+    if (!nueva) throw new Error("La tarjeta no es válida (frente vacío, reverso vacío en una básica o cloze sin huecos).");
+    const escrito = await cliente.escribir(await M.cifrarTarjetas(M.mezclarTarjetas(lista, [nueva]), llave), sha);
+    if (!escrito.conflicto) return { estado: "agregada", tarjeta: nueva };
+  }
+  throw new Error(`GitHub rechazó la escritura ${intentos} veces seguidas (conflicto): vuelve a intentarlo.`);
+}
+
 // ---- Línea de órdenes ----
 
 function fallar(mensaje) {
@@ -149,8 +173,19 @@ const ordenes = {
     console.log(`✓ Rama «${RAMA}» legible y descifrada: ${vivas} tarjeta(s) y ${(datos.repasos ?? []).length} repaso(s).`);
   },
 
+  async agregar() {
+    const { values: v } = parseArgs({
+      args: process.argv.slice(3),
+      options: { tipo: { type: "string", default: "basico" }, frente: { type: "string" }, reverso: { type: "string", default: "" }, etiquetas: { type: "string", default: "" } },
+    });
+    if (!v.frente) fallar("Falta --frente.");
+    const tarjeta = { tipo: v.tipo, frente: v.frente, reverso: v.reverso, etiquetas: v.etiquetas.split(",") };
+    const { estado, tarjeta: t } = await agregarTarjetaAnki({ token: tokenDelEntorno(), llave: await abrirLlave(), tarjeta });
+    console.log(estado === "agregada" ? `✓ Tarjeta ${t.id} agregada a la rama «${RAMA}».` : `✓ Ya había una tarjeta igual (${t.id}): no se cambió nada.`);
+  },
+
   ayuda() {
-    console.log("Uso: node anki/herramientas/anki.mjs <rama|estado|ayuda>\n  rama     crea la rama «anki» (sin historial, con archivos iniciales cifrados) si no existe\n  estado   lee y descifra lo que hay en la rama (solo lectura)");
+    console.log("Uso: node anki/herramientas/anki.mjs <rama|estado|agregar|ayuda>\n  rama     crea la rama «anki» (sin historial, con archivos iniciales cifrados) si no existe\n  estado   lee y descifra lo que hay en la rama (solo lectura)\n  agregar  --frente \"…\" --reverso \"…\" [--tipo basico|cloze] [--etiquetas \"a::b,c\"]: agrega una tarjeta (no duplica una igual)");
   },
 };
 
