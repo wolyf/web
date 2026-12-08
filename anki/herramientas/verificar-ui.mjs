@@ -273,7 +273,15 @@ async function escenario(chromium, base, nombre, ventana, acceso) {
   let repasosAntes = 0; // commits de repasos.enc antes de estudiar (incluye la creación inicial del archivo vacío)
   await paso("estudiar: no salen seguidas dos unidades de la misma tarjeta cloze", async () => {
     repasosAntes = api.estado.escrituras.filter((e) => e.archivo === "repasos.enc").length;
+    // Duración de la sesión: cuatro opciones, la elegida queda marcada y el plan lo dice
+    igual(await p.locator(".anki-duracion-boton").allInnerTexts(), ["10 min", "15 min", "20 min", "30 min"], "duraciones");
+    await p.locator('.anki-duracion-boton[data-minutos="20"]').click();
+    await p.locator('.anki-duracion-boton[data-minutos="20"][aria-pressed="true"]').waitFor();
+    afirmar(/unos \d+ (min|s)\./.test(await texto(p, ".anki-plan")), "el plan debe decir el tiempo estimado");
+    afirmar(/Estudiar \d+ tarjetas?/.test(await texto(p, "button.anki-primario")), "el botón debe decir cuántas tarjetas");
     await p.locator("button.anki-primario", { hasText: "Estudiar" }).click();
+    await p.locator(".anki-reloj").waitFor();
+    afirmar(/^\d+:\d\d \/ 20:00$/.test(await texto(p, ".anki-reloj")), "reloj de la sesión");
     const vistos = [];
     const t0 = Date.now();
     for (let i = 0; i < 3; i++) {
@@ -283,7 +291,9 @@ async function escenario(chromium, base, nombre, ventana, acceso) {
       await p.locator(".anki-notas").waitFor();
       if (i === 0) {
         const esperas = await p.locator(".anki-nota-espera").allInnerTexts();
-        igual(esperas, ["1 min", "6 min", "10 min", "4 d"], "esperas de una tarjeta nueva");
+        // Fácil gradúa a 4 días con la dispersión de Anki: entre 3 y 5
+        igual(esperas.slice(0, 3), ["1 min", "6 min", "10 min"], "esperas de una tarjeta nueva");
+        afirmar(/^[345] d$/.test(esperas[3]), `Fácil fuera de [3, 5] días: ${esperas[3]}`);
         afirmar((await p.locator(".anki-respuesta, .anki-reverso").count()) >= 1, "la respuesta debe verse");
         await sinBasura(p, "estudio con respuesta");
         await guardar(p, "03-estudio-respuesta");
@@ -298,7 +308,7 @@ async function escenario(chromium, base, nombre, ventana, acceso) {
 
   await paso("al terminar: pantalla final y un único commit de repasos", async () => {
     await p.locator('.anki-vista[data-vista="terminado"]').waitFor();
-    afirmar((await texto(p, ".anki-vista")).includes("Repasaste 3"), "falta el recuento");
+    afirmar((await texto(p, ".anki-vista")).includes("Estudiaste 3 tarjetas"), "falta el recuento");
     await sinBasura(p, "terminado");
     await p.waitForFunction(() => document.querySelector(".anki-estado")?.dataset.estado === "sincronizado" && !/pendientes/.test(document.querySelector(".anki-estado").textContent));
     const repasos = api.estado.escrituras.filter((e) => e.archivo === "repasos.enc");
@@ -387,7 +397,7 @@ async function escenario(chromium, base, nombre, ventana, acceso) {
   await paso("PWA: manifiesto válido y, tras una visita en línea, abre sin red desde la caché y permite estudiar", async () => {
     // El worker toma el control y llena la caché
     await p.waitForFunction(() => navigator.serviceWorker?.controller, null, { timeout: 15_000 });
-    await esperarEn(p, async () => (await caches.keys()).includes("wr-anki-v1") && (await (await caches.open("wr-anki-v1")).keys()).length > 40, null, { timeout: 15_000 });
+    await esperarEn(p, async () => (await caches.keys()).includes("wr-anki-v2") && (await (await caches.open("wr-anki-v2")).keys()).length > 40, null, { timeout: 15_000 });
     const manifiesto = await p.evaluate(() => fetch(document.querySelector('link[rel="manifest"]').href).then((r) => r.json()));
     igual([manifiesto.short_name, manifiesto.display], ["Anki", "standalone"], "manifiesto");
     const iconos = await p.evaluate((lista) => Promise.all(lista.map((i) => fetch(new URL(i.src, document.baseURI)).then((r) => r.status))), manifiesto.icons);
@@ -542,7 +552,7 @@ async function instalada(chromium, base, acceso) {
     await iniciarSesion(p);
     await nuevaTarjeta(p, { frente: "instalada $x^2$", reverso: "ok" });
     await p.waitForFunction(() => document.querySelector(".anki-estado")?.dataset.estado === "sincronizado" && !/pendientes/.test(document.querySelector(".anki-estado").textContent), null, { timeout: 10_000 });
-    await esperarEn(p, async () => (await caches.keys()).includes("wr-anki-v1") && (await (await caches.open("wr-anki-v1")).keys()).length > 40, null, { timeout: 15_000 });
+    await esperarEn(p, async () => (await caches.keys()).includes("wr-anki-v2") && (await (await caches.open("wr-anki-v2")).keys()).length > 40, null, { timeout: 15_000 });
     await p.reload();
     await alInicio();
   });
@@ -565,7 +575,7 @@ async function instalada(chromium, base, acceso) {
     await p.reload({ waitUntil: "commit" });
     await alInicio();
     await esperarEn(p, async () => {
-      const respuesta = await (await caches.open("wr-anki-v1")).match("css/anki.css");
+      const respuesta = await (await caches.open("wr-anki-v2")).match("css/anki.css");
       return respuesta && (await respuesta.text()).includes("version-nueva-tardia");
     }, null, { timeout: 15_000 });
     delete control.reemplazos["/anki/css/anki.css"];

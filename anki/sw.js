@@ -42,6 +42,7 @@ const PRECARGA = [
   "./js/render.mjs",
   "./js/scheduler.mjs",
   "./js/sync.mjs",
+  "./js/tiempo.mjs",
   // comunes del sitio: estilos y fuentes
   "../css/styles.css",
   "../css/fuentes.css",

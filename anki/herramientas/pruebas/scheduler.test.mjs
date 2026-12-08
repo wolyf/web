@@ -120,7 +120,30 @@ test("intervalos pequeños: cada botón da al menos un día más que el anterior
   // Con I = 1 y la facilidad mínima, las fórmulas crudas darían 1, 1 y 2
   const e = enRepaso({ intervalo: 1, facilidad: 1300, vence: T0  });
   const [d, b, f] = [2, 3, 4].map((g) => S.siguiente(e, g, T0).intervalo);
-  assert.deepEqual([d, b, f], [1, 2, 3]);
+  assert.deepEqual([d, b, f], [2, 3, 4]);
+});
+
+test("Difícil siempre avanza: una unidad calificada Difícil una y otra vez no se atasca en 1 o 2 días", () => {
+  let e = graduada();
+  const intervalos = [];
+  for (let i = 0; i < 6; i++) {
+    e = S.siguiente(e, 2, e.vence);
+    intervalos.push(e.intervalo);
+  }
+  // I' = max(I + 1, ⌊1,2·I⌉): 2, 3, 4, 5, 6, 7
+  assert.deepEqual(intervalos, [2, 3, 4, 5, 6, 7]);
+  assert.equal(e.facilidad, 2500 - 6 * 150);
+});
+
+test("reproducir: cada evento lleva la fase siguiente y la duración si se midió", () => {
+  const { eventos } = S.reproducir([
+    { u: "a", t: T0, g: 3, d: 12_000 },
+    { u: "a", t: T0 + 10 * MIN, g: 3 },
+  ]);
+  assert.deepEqual(eventos, [
+    { u: "a", t: T0, g: 3, antes: "nueva", despues: "aprendiendo", d: 12_000 },
+    { u: "a", t: T0 + 10 * MIN, g: 3, antes: "aprendiendo", despues: "repaso" },
+  ]);
 });
 
 test("lapso: cuenta, baja la facilidad, reaprende y vuelve con intervalo mínimo 1", () => {
@@ -365,4 +388,79 @@ test("propiedad: toda unidad que la cola presenta, al responder 2, 3 o 4, sale d
     }
   }
   assert.ok(probadas > 200, `la propiedad se probó solo ${probadas} veces`);
+});
+
+// ---- Contraste con Anki (rslib/src/scheduler/states/*.rs, sus propias pruebas) ----
+
+test("Anki fuzz.rs: with_review_fuzz da los mismos límites, centro y extremos", () => {
+  assert.equal(S.difusa(1.5, 1, 100), 2);
+  assert.equal(S.difusa(0.1, 1, 100), 1);
+  assert.equal(S.difusa(101, 1, 100), 100);
+  const casos = [
+    [1.0, 1, 1000, 1, 1, 1],
+    [2.49, 1, 1000, 2, 2, 2],
+    [2.5, 1, 1000, 2, 3, 4],
+    [7.0, 1, 1000, 5, 7, 9],
+    [17.0, 1, 1000, 14, 17, 20],
+    [37.0, 1, 1000, 33, 37, 41],
+    [2.0, 2, 1000, 2, 2, 2],
+    [2.0, 3, 1000, 3, 4, 4],
+    [2.0, 3, 3, 3, 3, 3],
+    [6.9, 3, 1000, 5, 7, 9],
+    [7.0, 3, 1000, 5, 7, 9],
+    [7.1, 3, 1000, 5, 7, 9],
+    [19.9, 3, 1000, 17, 20, 23],
+    [20.0, 3, 1000, 17, 20, 23],
+    [20.1, 3, 1000, 17, 20, 23],
+    [100.0, 101, 1000, 101, 105, 108],
+    [100.0, 1, 99, 92, 96, 99],
+    [100.0, 97, 103, 97, 100, 103],
+  ];
+  for (const [x, min, max, inf, medio, sup] of casos) {
+    assert.deepEqual([0, 0.5, 0.99].map((phi) => S.difusa(x, min, max, phi)), [inf, medio, sup], `x = ${x}, [${min}, ${max}]`);
+  }
+});
+
+test("Anki review.rs: extreme_multiplier_fuzz y low_hard_multiplier_does_not_pull_good_down", () => {
+  const e = { intervalo: 1, facilidad: 1300 };
+  assert.deepEqual(S.intervalosRepaso(e, 0, S.CONFIG, 0), [2, 3, 4]);
+  assert.deepEqual(S.intervalosRepaso(e, 0, S.CONFIG, 0.99), [2, 4, 6]);
+  assert.deepEqual(S.intervalosRepaso({ intervalo: 2, facilidad: 1300 }, 0, { ...S.CONFIG, multDificil: 0.1 }, 0), [1, 3, 4]);
+});
+
+test("Anki steps.rs: Difícil en el primer paso promedia dos pasos o, con uno solo, da 1,5 veces (máx. +1 día)", () => {
+  const re = S.siguiente(graduada(), 1, T0 + DIA); // lapso: reaprendiendo con pasosRe = [10]
+  assert.equal(S.siguiente(re, 2, T0 + DIA + MIN).vence - (T0 + DIA + MIN), 15 * MIN);
+  const largo = { ...S.CONFIG, pasos: [3 * 1440] };
+  assert.equal(S.siguiente(S.estadoNuevo(), 2, T0, largo).vence - T0, 4 * DIA);
+});
+
+test("dispersión determinista: misma unidad y reps dan lo mismo; la vista previa coincide con lo aplicado", () => {
+  const e = { ...enRepaso({ intervalo: 30, facilidad: 2500, vence: T0 }), u: "abc#c1" };
+  const previa = S.vistaPrevia(e, T0);
+  for (const g of [2, 3, 4]) assert.equal(S.siguiente(e, g, T0 + 5).vence - (T0 + 5), previa[g - 1]);
+  // el Bien sin dispersión sería 75; con ella queda en los límites de Anki
+  const [inf, sup] = S.limitesDifusa(75, 37, S.CONFIG.intervaloMax);
+  const bien = S.siguiente(e, 3, T0).intervalo;
+  assert.ok(bien >= inf && bien <= sup, `${bien} ∉ [${inf}, ${sup}]`);
+  assert.equal(S.siguiente(e, 3, T0).intervalo, bien);
+});
+
+test("dispersión: φ uniforme en [0, 1) y 100 tarjetas aprendidas el mismo día no vencen todas juntas", () => {
+  const n = 20_000;
+  const cubetas = Array(10).fill(0);
+  for (let i = 0; i < n; i++) cubetas[Math.floor(S.factorDifusa(`u${i}`, i % 7) * 10)]++;
+  // χ² con 9 grados de libertad: el percentil 99,9 es 27,88
+  const chi2 = cubetas.reduce((s, c) => s + (c - n / 10) ** 2 / (n / 10), 0);
+  assert.ok(chi2 < 27.88, `χ² = ${chi2}`);
+  // 100 unidades, siempre «Bien» a tiempo: al cuarto repaso ya no comparten día
+  const fechas = new Set();
+  for (let i = 0; i < 100; i++) {
+    let e = S.estadoNuevo(`t${i}`);
+    e = S.siguiente(e, 3, T0);
+    e = S.siguiente(e, 3, T0 + 10 * MIN);
+    for (let k = 0; k < 4; k++) e = S.siguiente(e, 3, e.vence);
+    fechas.add(Math.floor((e.vence - T0) / DIA));
+  }
+  assert.ok(fechas.size >= 5, `vencen en solo ${fechas.size} días distintos`);
 });

@@ -34,10 +34,13 @@ export function etiquetasConPadres(tarjetas) {
 }
 
 // Foto de lo que hay que estudiar. Los topes diarios cuentan TODOS los repasos de hoy, también
-// los de unidades fuera del filtro.
-export function prepararEstudio({ tarjetas, repasos, ahora, cfg = S.CONFIG, desfaseMin = 0, filtro = "" }) {
+// los de unidades fuera del filtro. Con `plan` (conjunto de uid de una sesión por tiempo, ver
+// tiempo.mjs) solo se consideran esas unidades: así los pasos de aprendizaje de lo que entró en la
+// sesión siguen apareciendo, y nada de fuera se cuela.
+export function prepararEstudio({ tarjetas, repasos, ahora, cfg = S.CONFIG, desfaseMin = 0, filtro = "", plan = null }) {
   const vivas = tarjetas.filter((t) => !t.b && coincideEtiqueta(t.etiquetas, filtro));
-  const unidades = M.unidadesDeTodas(vivas);
+  const todas = M.unidadesDeTodas(vivas);
+  const unidades = plan ? todas.filter((u) => plan.has(u.uid)) : todas;
   const porUid = new Map(unidades.map((u) => [u.uid, u]));
   const porId = new Map(vivas.map((t) => [t.id, t]));
   const { estados, eventos } = S.reproducir(repasos, cfg);
@@ -72,7 +75,7 @@ export function vistaUnidad(prep, uid, ahora, cfg = S.CONFIG) {
   const unidad = prep.porUid.get(uid);
   const tarjeta = unidad && prep.porId.get(unidad.id);
   if (!unidad || !tarjeta) return null;
-  const estado = prep.estados.get(uid) ?? S.estadoNuevo();
+  const estado = prep.estados.get(uid) ?? S.estadoNuevo(uid);
   return {
     uid,
     n: unidad.n,
