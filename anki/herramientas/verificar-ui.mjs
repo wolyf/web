@@ -321,8 +321,20 @@ async function escenario(chromium, base, nombre, ventana, acceso) {
     await guardar(p, "04-terminado");
   });
 
-  await paso("responder es rápido: la siguiente tarjeta aparece sin esperar al guardado", async () => {
+  await paso("panel: muestra la sesión recién hecha", async () => {
     await p.locator("button", { hasText: "Volver al inicio" }).click();
+    await p.locator('[data-accion="panel"]').click();
+    await p.locator('.anki-vista[data-vista="panel"]').waitFor();
+    afirmar((await texto(p, '.anki-ficha[data-ficha="hoy"]')).includes("3 respuestas"), "la ficha de hoy no cuenta las 3 respuestas");
+    afirmar((await p.locator(".anki-sesiones li").count()) === 1, "debe haber una sesión");
+    afirmar((await p.locator(".anki-barras--prevision .anki-barras-col").count()) === 14, "la previsión debe tener 14 días");
+    await sinBasura(p, "panel");
+    await guardar(p, "04b-panel");
+    await p.locator("button.anki-enlace", { hasText: "Volver" }).click();
+    await p.locator('.anki-vista[data-vista="inicio"]').waitFor();
+  });
+
+  await paso("responder es rápido: la siguiente tarjeta aparece sin esperar al guardado", async () => {
     await nuevaTarjeta(p, { frente: "uno", reverso: "1" });
     await nuevaTarjeta(p, { frente: "dos", reverso: "2" });
     await p.locator("button.anki-primario", { hasText: "Estudiar" }).click();

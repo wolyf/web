@@ -23,6 +23,8 @@ import * as R from "./render.mjs";
 import * as E from "./estudio.mjs";
 import * as Y from "./sync.mjs";
 import * as T from "./tiempo.mjs";
+import * as X from "./estadisticas.mjs";
+import { pintarPanel } from "./panel.mjs";
 
 const NOMBRE_BLOQUEO = "wr-anki:activa";
 const ESPERA_ATAJO = 250; // ms tras mostrar la respuesta antes de aceptar Espacio o Enter como «Bien»
@@ -241,6 +243,7 @@ export function montar(raiz, deps = {}) {
         ),
         h("button", { type: "button", clase: "anki-secundario", al: { click: () => abrirEditor(null, "inicio") } }, "Nueva tarjeta"),
         total ? h("button", { type: "button", clase: "anki-secundario", al: { click: vistaTarjetas } }, `Tarjetas (${total})`) : null,
+        total ? h("button", { type: "button", clase: "anki-secundario", "data-accion": "panel", al: { click: () => vistaPanel(true) } }, "Panel") : null,
       ),
       total ? null : h("p", { clase: "anki-nota" }, "Crea tu primera tarjeta con «Nueva tarjeta». Las fórmulas van entre $…$ y los huecos de cloze como {{c1::respuesta}}."),
     );
@@ -571,6 +574,7 @@ export function montar(raiz, deps = {}) {
       est.ultimoId = null;
       siguienteUnidad();
     } else if (ed.retorno === "tarjetas") vistaTarjetas();
+    else if (ed.retorno === "panel") vistaPanel();
     else vistaInicio();
   }
 
@@ -621,6 +625,30 @@ export function montar(raiz, deps = {}) {
       b?.focus({ preventScroll: true });
       b?.setSelectionRange?.(nav.busqueda.length, nav.busqueda.length);
     }
+  }
+
+  // ---- Panel de estadísticas ----
+  function vistaPanel(enfocar = false) {
+    avisar("");
+    const datos = X.calcular({ tarjetas: anki.tarjetas.items(), repasos: anki.repasos.items(), ahora: ahora(), desfaseMin: desfaseMin(), filtro: est.filtro, minutos: est.minutos });
+    const desfase = desfaseMin();
+    mostrar(
+      "panel",
+      pintarPanel(
+        {
+          h,
+          selector: selectorEtiqueta(est.filtro, (v) => { est.filtro = v; vistaPanel(); }),
+          alVolver: vistaInicio,
+          alEditar: (id) => abrirEditor(id, "panel"),
+          resumenTexto,
+          pintarTexto,
+          // Día de estudio (índice de tiempo.diaDeEstudio) → fecha local a mediodía
+          fechaDeDia: (i) => new Date((i - 1) * S.DIA + 12 * S.HORA - desfase * S.MIN),
+        },
+        datos,
+      ),
+    );
+    if (enfocar === true) contenido.focus({ preventScroll: true });
   }
 
   // Una línea para la lista: el texto como se escribió, con cada hueco cloze como [respuesta]
@@ -737,7 +765,7 @@ export function montar(raiz, deps = {}) {
       alCambiar: (tipo) => {
         if (mia !== generacion) return;
         pintarBarra();
-        if (tipo === "datos" && (vista === "inicio" || vista === "tarjetas")) (vista === "inicio" ? vistaInicio : vistaTarjetas)();
+        if (tipo === "datos" && (vista === "inicio" || vista === "tarjetas" || vista === "panel")) ({ inicio: vistaInicio, tarjetas: vistaTarjetas, panel: vistaPanel })[vista]();
       },
       ...(deps.opcionesAnki ?? {}),
     });
