@@ -129,7 +129,9 @@ export function revisarCambio(archivos, proyectos, { rama = "", varias = false, 
 //   <!-- proyectos:total -->…<!-- /proyectos:total -->          «N proyectos»
 // Campos de cada proyecto (además de nombre y carpetas): corto, inicio,
 // descripcion, anio, icono, area, tipo, etiquetas, privado, codigo (false oculta el
-// enlace al código) y oculto (true lo deja fuera de la portada).
+// enlace al código), oculto (true lo deja fuera de la portada) y subproyectos
+// (lista opcional de { nombre, corto, inicio, descripcion, privado,
+// visibleSinSesion, oculto } que se muestran anidados en la tarjeta y el menú).
 //
 // Un proyecto `privado` solo se muestra con la sesión del sitio iniciada
 // (data-solo-sesion, cosmético: la tarjeta sigue en el HTML), salvo que lleve
@@ -141,6 +143,8 @@ export const escaparHTML = (texto) => String(texto).replace(/[&<>"]/g, (c) => `&
 const visibles = (proyectos) => Object.entries(proyectos).filter(([, p]) => !p.oculto);
 const inicioDe = (id, p) => p.inicio || `${(p.carpetas ?? [id])[0]}/`;
 export const soloConSesion = (p) => Boolean(p.privado && !p.visibleSinSesion);
+const subproyectosVisibles = (p) => (p.subproyectos ?? []).filter((s) => !s.oculto);
+const subproyectoSoloConSesion = (p, s) => soloConSesion(p) || soloConSesion(s);
 const atributoSesion = (oculto) => (oculto ? " data-solo-sesion" : "");
 
 export function tarjetaProyecto(id, p, { repositorio = "" } = {}) {
@@ -149,6 +153,19 @@ export function tarjetaProyecto(id, p, { repositorio = "" } = {}) {
   const etiquetas = (p.etiquetas ?? []).map((t) => `<span class="etiqueta">#${e(t)}</span>`).join(" ");
   const enlaces = [`<a href="${e(inicioDe(id, p))}">Abrir</a>`];
   if (repositorio && p.codigo !== false) enlaces.push(`<a href="${e(`${repositorio}/tree/main/${(p.carpetas ?? [id])[0]}`)}">Código</a>`);
+  const subs = subproyectosVisibles(p);
+  const listaSubs = subs.length
+    ? [
+        `  <ul class="proyecto__subproyectos"${atributoSesion(!soloConSesion(p) && subs.every((s) => soloConSesion(s)))}>`,
+        ...subs.flatMap((s) => [
+          `    <li class="proyecto__subproyecto"${atributoSesion(soloConSesion(s))}>`,
+          `      <h4 class="proyecto__subproyecto-titulo"><a href="${e(s.inicio)}">${e(s.nombre)}</a></h4>`,
+          ...(s.descripcion ? [`      <p class="proyecto__subproyecto-desc">${e(s.descripcion)}</p>`] : []),
+          `    </li>`,
+        ]),
+        `  </ul>`,
+      ]
+    : [];
   return [
     `<article class="proyecto"${atributoSesion(soloConSesion(p))}>`,
     `  <p class="proyecto__meta"><span>${meta}</span><span class="proyecto__icono" aria-hidden="true">${e(p.icono || "📁")}</span></p>`,
@@ -156,6 +173,7 @@ export function tarjetaProyecto(id, p, { repositorio = "" } = {}) {
     ...(p.descripcion ? [`  <p class="proyecto__desc">${e(p.descripcion)}</p>`] : []),
     ...(etiquetas ? [`  <p class="proyecto__etiquetas">${etiquetas}</p>`] : []),
     `  <p class="proyecto__enlaces">${enlaces.join(" ")}</p>`,
+    ...listaSubs,
     `</article>`,
   ];
 }
@@ -175,6 +193,14 @@ export function agruparPorArea(proyectos, areas = {}) {
 export function enlaceMenu(id, p) {
   const e = escaparHTML;
   return `<a href="${e(inicioDe(id, p))}"${atributoSesion(soloConSesion(p))}><span class="lateral__icono" aria-hidden="true">${e(p.icono || "📁")}</span>${e(p.corto || p.nombre)}</a>`;
+}
+
+export function enlacesMenu(id, p) {
+  const e = escaparHTML;
+  const subs = subproyectosVisibles(p).map(
+    (s) => `<a class="lateral__sub" href="${e(s.inicio)}"${atributoSesion(subproyectoSoloConSesion(p, s))}>${e(s.corto || s.nombre)}</a>`
+  );
+  return [enlaceMenu(id, p), ...subs];
 }
 
 // Sustituye lo que hay entre <!-- proyectos:nombre --> y <!-- /proyectos:nombre -->.
@@ -201,8 +227,8 @@ export function actualizarPortada(html, proyectos, sitio = {}, areas = {}) {
   const agrupado = grupos.some((g) => g.nombre);
   const areaOculta = (g) => atributoSesion(g.items.every(([, p]) => soloConSesion(p)));
   const menu = agrupado
-    ? grupos.flatMap((g) => [`<p class="lateral__titulo"${areaOculta(g)}>${escaparHTML(g.nombre)}</p>`, ...g.items.map(([id, p]) => enlaceMenu(id, p))])
-    : lista.map(([id, p]) => enlaceMenu(id, p));
+    ? grupos.flatMap((g) => [`<p class="lateral__titulo"${areaOculta(g)}>${escaparHTML(g.nombre)}</p>`, ...g.items.flatMap(([id, p]) => enlacesMenu(id, p))])
+    : lista.flatMap(([id, p]) => enlacesMenu(id, p));
   const tarjetas = agrupado
     ? grupos.flatMap((g) => [
         `<div class="area" data-area="${escaparHTML(g.id)}"${areaOculta(g)}>`,
@@ -225,13 +251,22 @@ export function actualizarPortada(html, proyectos, sitio = {}, areas = {}) {
   return nuevo;
 }
 
-// sitemap.xml para buscadores: la portada y la página de inicio de cada proyecto
-// visible y no privado, más las páginas generales de sitio.paginas (p. ej. «Sobre mí»). Lo demás (p. ej. cada libro de los manuales) lo encuentra
+// sitemap.xml para buscadores: la portada, la página de inicio de cada proyecto
+// y subproyecto visible y no privado, más las páginas generales de sitio.paginas
+// (p. ej. «Sobre mí»). Lo demás (p. ej. cada libro de los manuales) lo encuentra
 // Google siguiendo los enlaces de esas páginas.
 export function generarSitemap(proyectos, sitio = {}) {
   if (!sitio.url) throw new Error("Falta sitio.url en proyectos.json (p. ej. https://wolyf.github.io/web/).");
   const base = sitio.url.endsWith("/") ? sitio.url : `${sitio.url}/`;
-  const rutas = ["", ...(sitio.paginas ?? []), ...visibles(proyectos).filter(([, p]) => !p.privado).map(([id, p]) => inicioDe(id, p))];
+  const rutasProyectos = visibles(proyectos)
+    .filter(([, p]) => !p.privado)
+    .flatMap(([id, p]) => [
+      inicioDe(id, p),
+      ...subproyectosVisibles(p)
+        .filter((s) => !s.privado)
+        .map((s) => s.inicio),
+    ]);
+  const rutas = [...new Set(["", ...(sitio.paginas ?? []), ...rutasProyectos])];
   return [
     `<?xml version="1.0" encoding="UTF-8"?>`,
     `<!-- Generado desde proyectos.json: npm run proyectos -- portada -->`,

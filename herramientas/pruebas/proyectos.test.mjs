@@ -181,6 +181,73 @@ test("los proyectos privados solo se muestran con sesión, salvo visibleSinSesio
   assert.equal(actualizarPortada(html, varios, {}, areas), html);
 });
 
+test("los subproyectos se muestran anidados en tarjeta y menú sin alterar el total", () => {
+  const areas = { a: { nombre: "Ingeniería", orden: 1 } };
+  const varios = {
+    calc: {
+      nombre: "Calculadoras",
+      carpetas: ["calc"],
+      area: "a",
+      subproyectos: [
+        { nombre: "Caudal <Q>", corto: "Caudal", inicio: "calc/caudal.html", descripcion: "Desc & uno" },
+        { nombre: "Oculto", inicio: "calc/oculto.html", oculto: true },
+        { nombre: "Privado", inicio: "calc/priv.html", privado: true },
+      ],
+    },
+    otro: { nombre: "Otro", carpetas: ["otro"], area: "a" },
+  };
+  const html = actualizarPortada(BASE, varios, {}, areas);
+  assert.match(html, /<a href="calc\/">.*Calculadoras<\/a>\n\s+<a class="lateral__sub" href="calc\/caudal\.html">Caudal<\/a>\n\s+<a class="lateral__sub" href="calc\/priv\.html" data-solo-sesion>Privado<\/a>/);
+  assert.doesNotMatch(html, /calc\/oculto\.html/);
+  assert.match(html, /<ul class="proyecto__subproyectos">/);
+  assert.match(html, /<h4 class="proyecto__subproyecto-titulo"><a href="calc\/caudal\.html">Caudal &#60;Q&#62;<\/a><\/h4>/);
+  assert.match(html, /<p class="proyecto__subproyecto-desc">Desc &#38; uno<\/p>/);
+  assert.match(html, /<li class="proyecto__subproyecto" data-solo-sesion>/);
+  assert.match(html, /<!-- proyectos:total -->2 proyectos<!-- \/proyectos:total -->/);
+  assert.equal(actualizarPortada(html, varios, {}, areas), html);
+
+  const soloPrivados = {
+    p: {
+      nombre: "Padre privado",
+      carpetas: ["p"],
+      privado: true,
+      subproyectos: [{ nombre: "Hijo", inicio: "p/h.html" }],
+    },
+    q: {
+      nombre: "Padre público",
+      carpetas: ["q"],
+      subproyectos: [{ nombre: "Solo sesión", inicio: "q/s.html", privado: true }],
+    },
+  };
+  const htmlPriv = actualizarPortada(BASE, soloPrivados, {});
+  assert.match(htmlPriv, /<a class="lateral__sub" href="p\/h\.html" data-solo-sesion>Hijo<\/a>/);
+  assert.match(htmlPriv, /<ul class="proyecto__subproyectos" data-solo-sesion>/);
+});
+
+test("el sitemap incluye subproyectos públicos y visibles sin duplicar rutas", () => {
+  const varios = {
+    a: {
+      nombre: "A",
+      carpetas: ["a"],
+      subproyectos: [
+        { nombre: "S1", inicio: "a/s1.html" },
+        { nombre: "S2", inicio: "a/s1.html" },
+        { nombre: "S3", inicio: "a/oculto.html", oculto: true },
+        { nombre: "S4", inicio: "a/priv.html", privado: true },
+      ],
+    },
+    b: {
+      nombre: "B",
+      carpetas: ["b"],
+      privado: true,
+      subproyectos: [{ nombre: "B1", inicio: "b/s1.html" }],
+    },
+  };
+  const xml = generarSitemap(varios, { url: "https://x.github.io/web" });
+  const urls = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+  assert.deepEqual(urls, ["https://x.github.io/web/", "https://x.github.io/web/a/", "https://x.github.io/web/a/s1.html"]);
+});
+
 test("cada proyecto usa un area y un tipo declarados", () => {
   const registro = JSON.parse(fs.readFileSync(path.join(RAIZ_REAL, "proyectos.json"), "utf8"));
   const areas = Object.keys(registro.areas ?? {});
@@ -189,6 +256,11 @@ test("cada proyecto usa un area y un tipo declarados", () => {
   for (const [id, p] of Object.entries(registro.proyectos)) {
     assert.ok(areas.includes(p.area), `«${id}» usa el area «${p.area}», que no está declarada.`);
     assert.ok(tipos.includes(p.tipo), `«${id}» usa el tipo «${p.tipo}», que no está declarado.`);
+    for (const s of p.subproyectos ?? []) {
+      assert.ok(s.nombre && s.inicio, `Subproyecto inválido en «${id}»: falta nombre o inicio.`);
+      const destino = s.inicio.endsWith("/") ? `${s.inicio}index.html` : s.inicio;
+      assert.ok(fs.existsSync(path.join(RAIZ_REAL, destino)), `No existe ${destino} para el subproyecto «${s.nombre}» de «${id}».`);
+    }
   }
 });
 

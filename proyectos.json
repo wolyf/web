@@ -39,7 +39,7 @@
       ],
       "corto": "Calculadoras",
       "inicio": "calculadoras/",
-      "descripcion": "Herramientas de hidráulica e ingeniería civil: caudal en tuberías con unidades configurables y gráfica interactiva, e Hidráulica de canales (HCanales) para flujo uniforme, crítico, secciones óptimas, resalto, curvas de remanso y estructuras.",
+      "descripcion": "Herramientas de cálculo hidráulico con unidades configurables, gráficos interactivos y ecuaciones en LaTeX.",
       "anio": 2026,
       "icono": "🧮",
       "area": "ingenieria",
@@ -48,6 +48,20 @@
         "hidráulica",
         "calculadoras",
         "canales"
+      ],
+      "subproyectos": [
+        {
+          "nombre": "Caudal en tuberías (Q = A·v)",
+          "corto": "Caudal en tuberías",
+          "inicio": "calculadoras/caudal.html",
+          "descripcion": "Cálculo del caudal volumétrico a partir del diámetro y la velocidad, con unidades configurables, ecuación en LaTeX y gráfica con límites normativos."
+        },
+        {
+          "nombre": "Hidráulica de canales (HCanales)",
+          "corto": "HCanales",
+          "inicio": "calculadoras/hcanales/",
+          "descripcion": "Flujo uniforme y cauces naturales, flujo crítico, secciones óptimas, resalto hidráulico, curvas de remanso (5 métodos) y estructuras."
+        }
       ]
     },
     "catalogo": {

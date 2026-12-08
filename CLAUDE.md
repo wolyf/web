@@ -80,6 +80,7 @@ Campos de cada proyecto en `proyectos.json` (en el orden en que aparecen en la p
 | `visibleSinSesion: true` | Un proyecto `privado` solo aparece en la portada (tarjeta, menú, su área si queda vacía y el total) con la sesión del sitio iniciada (`data-solo-sesion`); este campo lo deja visible para todos. Hoy solo el catálogo lo lleva. Es cosmético: la tarjeta sigue en el HTML y `proyectos.json` es público. |
 | `codigo: false` | Quita el enlace «Código» a GitHub. |
 | `oculto: true` | Deja el proyecto fuera de la portada (en construcción). |
+| `subproyectos` | Lista opcional de subproyectos (`nombre`, `corto`, `inicio`, `descripcion`, `privado`, `visibleSinSesion`, `oculto`) que se muestran anidados en la tarjeta y en el menú lateral (p. ej. `1.1.1`), y se enlazan en `sitemap.xml` cuando son públicos y visibles. |
 
 `areas` (id → `nombre`, `orden`) y `tipos` (lista) se declaran al principio de `proyectos.json`: la portada agrupa menú y tarjetas por área, en su orden. Hoy hay `ingenieria`, `filosofia`, `estudio` y `herramientas`, y los tipos son `herramienta`, `notas`, `biblioteca`, `app` y `estudio`; agregar uno nuevo (por ejemplo para tarjetas de estudio) es solo declararlo ahí.
 
@@ -91,7 +92,7 @@ Meta: que al buscar «Wolfgang Reséndiz» o «Wolfgang Resendiz» salga primero
 
 - El nombre va donde lo lee Google, no en grande en la portada: `<title>`, descripción y JSON-LD de `index.html`, la marca y el pie. La página de perfil es `sobre-mi.html` (título «Wolfgang Reséndiz · Sobre mí», nombre completo con y sin acento, profesión, UNAM, tesis, foto y bitácora). Darwin no va en títulos ni descripciones.
 - `index.html` tiene en el `<head>` `canonical`, Open Graph (imagen `img/vista-previa.png`, 1200 × 630), `rel="me"` y un JSON-LD (`WebSite` + `Person` + `Thesis`); `sobre-mi.html` lleva `ProfilePage` + los mismos `Person` y `Thesis` (una prueba exige que sean iguales) con `sameAs` a LinkedIn, ResearchGate y GitHub, y a la tesis en el Repositorio UNAM y Ptolomeo. Si hay un perfil nuevo, agrégalo en el JSON-LD y `rel="me"` de ambas páginas y en «Sobre mí».
-- `sitemap.xml` se genera con `npm run proyectos -- portada` (portada, las páginas generales de `sitio.paginas` como `sobre-mi.html` y la página de inicio de cada proyecto público); una prueba revisa que esté al día. `robots.txt` solo sirve en la raíz del dominio, así que no hay.
+- `sitemap.xml` se genera con `npm run proyectos -- portada` (portada, las páginas generales de `sitio.paginas` como `sobre-mi.html` y la página de inicio de cada proyecto y subproyecto público visible); una prueba revisa que esté al día. `robots.txt` solo sirve en la raíz del dominio, así que no hay.
 - Si el sitio cambia de dominio, cambia `sitio.url`, el `canonical`, `og:url`, `og:image` y los `@id`/`url` del JSON-LD de la portada y de `calculadoras/caudal.html`, corre `npm run proyectos -- portada` y `node manuales-conagua/herramientas/seo.mjs`, y regenera la imagen de vista previa. Una prueba exige que cada `canonical` apunte a su propia página según `sitio.url`.
 - Las plantillas de proyecto no llevan `canonical` (sus copias lo tendrían repetido); cada página lo agrega con su propia URL.
 - `manuales-conagua/sitemap.xml` es aparte (lo genera ese proyecto) y también se envía en Search Console.
