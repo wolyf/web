@@ -1,0 +1,17 @@
+{
+  "name": "Wolfgang Reséndiz",
+  "short_name": "Wolfgang",
+  "description": "Sitio personal de Wolfgang Reséndiz: calculadoras de hidráulica, manuales de agua potable, notas de estudio y herramientas.",
+  "lang": "es",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fafbfd",
+  "theme_color": "#fafbfd",
+  "icons": [
+    { "src": "img/icono-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "img/icono-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "img/icono-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

@@ -144,9 +144,10 @@ Con la sesión iniciada se puede subrayar texto en **cualquier página de cualqu
 |---|---|
 | `index.html` | Portada: barra lateral (en celular, barra superior) y tarjetas de proyectos (generadas), directo, sin presentación. |
 | `sobre-mi.html` | «Sobre mí» (foto, formación, tesis, perfiles) y Bitácora; página de perfil para buscadores. Enlazada desde el pie de la portada. |
+| `manifest.webmanifest`, `sw.js` | PWA ligera del sitio completo: manifiesto instalable y service worker con caché para los recursos comunes (`wr-sitio-*`, respeta a `anki/`). |
 | `css/styles.css` | Reúne con `@import` las partes: `fuentes.css`, `base.css` (variables, tipografía, encabezado), `ajustes.css` (botones de `.ajustes` y panel de sesión; `ajustes-aislado.css` lo da a páginas sin `styles.css`), `componentes.css`, `portada.css` y `calculadoras.css`. Los proyectos solo enlazan `styles.css`. |
 | `css/fuentes/`, `js/vendor/katex/` | Fuentes y KaTeX copiados al repo (ver «Endurecimiento del sitio»). |
-| `js/tema.js` | Tema claro/oscuro y color de acento elegidos por quien visita (se guardan en `localStorage`), botón para quitar a Darwin. También carga la sesión, los subrayados y renderiza `[data-latex]` si la página cargó KaTeX. |
+| `js/tema.js` | Tema claro/oscuro y color de acento elegidos por quien visita (se guardan en `localStorage`), botón para quitar a Darwin, respaldo de etiquetas PWA y registro de `sw.js`. También carga la sesión, los subrayados y renderiza `[data-latex]` si la página cargó KaTeX. |
 | `js/sesion.mjs`, `js/llaves.mjs` | Sesión del sitio: botón de inicio de sesión y partes privadas (ver «Sesión y partes privadas»). |
 | `js/accesos.mjs`, `js/accesos-nucleo.mjs` | Registro cifrado de inicios de sesión en `accesos.enc` (rama `subrayados`); visor en el panel de sesión solo para `wolfgang`. |
 | `js/subrayados.mjs`, `js/subrayados-nucleo.mjs`, `js/subrayados-sync.mjs`, `js/subrayados-coord.mjs` | Subrayados sincronizados en todas las páginas (ver «Subrayados»): interfaz y pintado, lógica pura (mezcla, anclaje, formato), sincronización con GitHub y coordinación entre pestañas. |
@@ -154,7 +155,9 @@ Con la sesión iniciada se puede subrayar texto en **cualquier página de cualqu
 | `herramientas/sesion.mjs` | Usuarios, fragmentos cifrados, token y rama de subrayados (`npm run sesion -- ayuda`). |
 | `js/darwin.js` | Darwin, la gatita del sitio: aparece en cada página, responde a clics y lleva accesorios de temporada. |
 | `img/darwin.svg`, `img/darwin-cara.svg` | Retrato de Darwin y su cara (marca y favicon), sacados de su sprite de `js/darwin.js`. |
+| `img/icono-192.png`, `img/icono-512.png`, `img/icono-maskable-512.png`, `img/apple-touch-icon.png` | Iconos PNG de la PWA generados desde `img/darwin-cara.svg` con `node herramientas/iconos.mjs`. |
 | `proyectos.json` | Registro de proyectos: carpetas (zonas) y datos de su tarjeta en la portada. |
+| `herramientas/iconos.mjs` | Genera los iconos PNG de la PWA del sitio en `img/` (Node.js puro, sin dependencias externas). |
 | `herramientas/proyectos.mjs` | Zonas y portada: comandos de arriba, hook y revisión de GitHub. Pruebas en `herramientas/pruebas/`. |
 | `herramientas/plantilla/`, `herramientas/plantilla-notas/` | Plantillas de proyecto nuevo (`{{ID}}`, `{{NOMBRE}}`): la general y la de notas de estudio (`nuevo <id> --tipo notas`). |
 | `.claude/settings.json` | Hooks de zona (`SessionStart` y `PreToolUse`). |
