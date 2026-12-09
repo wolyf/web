@@ -22,6 +22,10 @@
  * Y los subrayados sincronizados (js/subrayados.mjs): con sesión se puede
  * subrayar texto en cualquier página. Marca <html data-subrayados="activos|apagados">
  * (preferencia «subrayados-activos» de localStorage: «1» o «0»).
+ *
+ * También habilita la PWA del sitio completo (manifest.webmanifest y sw.js):
+ * inyecta las etiquetas faltantes en <head> y registra el service worker raíz
+ * en contextos seguros, respetando páginas con su propia PWA (como anki/).
  */
 (() => {
   "use strict";
@@ -70,6 +74,52 @@
     import(new URL("sesion.mjs", origen).href).catch((e) => console.warn("Sesión no disponible", e));
     import(new URL("subrayados.mjs", origen).href).catch((e) => console.warn("Subrayados no disponibles", e));
     import(new URL("accesos.mjs", origen).href).catch((e) => console.warn("Accesos no disponibles", e));
+
+    // PWA del sitio completo: inyecta etiquetas si faltan y registra el service worker raíz,
+    // sin interferir con proyectos que declaran su propia PWA (como anki/).
+    const raizSitio = new URL("../", origen);
+    const urlManifiesto = new URL("manifest.webmanifest", raizSitio).href;
+    const enlaceManifiesto = () => document.head?.querySelector('link[rel="manifest"]');
+    const esPwaPropia = () => {
+      const enlace = enlaceManifiesto();
+      if (!enlace) return false;
+      const href = enlace.getAttribute("href");
+      if (!href) return false;
+      return new URL(href, location.href).href !== urlManifiesto;
+    };
+
+    if (document.head && !esPwaPropia()) {
+      const agregar = (tag, attrs) => {
+        const el = document.createElement(tag);
+        for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+        document.head.appendChild(el);
+      };
+      if (!enlaceManifiesto()) agregar("link", { rel: "manifest", href: urlManifiesto });
+      if (!document.head.querySelector('link[rel="apple-touch-icon"]')) {
+        agregar("link", { rel: "apple-touch-icon", href: new URL("img/apple-touch-icon.png", raizSitio).href });
+      }
+      if (!document.head.querySelector('meta[name="theme-color"]')) {
+        agregar("meta", { name: "theme-color", content: "#fafbfd", media: "(prefers-color-scheme: light)" });
+        agregar("meta", { name: "theme-color", content: "#14161a", media: "(prefers-color-scheme: dark)" });
+      }
+      if (!document.head.querySelector('meta[name="mobile-web-app-capable"]')) {
+        agregar("meta", { name: "mobile-web-app-capable", content: "yes" });
+      }
+      if (!document.head.querySelector('meta[name="apple-mobile-web-app-title"]')) {
+        agregar("meta", { name: "apple-mobile-web-app-title", content: "Wolfgang" });
+      }
+    }
+
+    const contextoSeguro =
+      location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1";
+    if ("serviceWorker" in navigator && contextoSeguro) {
+      window.addEventListener("load", () => {
+        if (esPwaPropia()) return;
+        navigator.serviceWorker
+          .register(new URL("sw.js", raizSitio).href, { scope: raizSitio.pathname })
+          .catch((error) => console.warn("Sitio: sin service worker:", error.message));
+      });
+    }
   }
 
   const sistemaOscuro = window.matchMedia("(prefers-color-scheme: dark)");
